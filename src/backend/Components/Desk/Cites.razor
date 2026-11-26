@@ -1,0 +1,9 @@
+@* Source tags on an AI line: a page, a record or a rule. *@
+@foreach (var c in Items)
+{
+    <span class="d-chip" title="Source">@c</span>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<string> Items { get; set; } = [];
+}

@@ -49,6 +49,20 @@ public class PolicyIssueAgent : UnderwritingAgentBase
         5. **Next steps and dates** — acceptance deadline, cooling-off, reviews.
 
         Keep it under 350 words.
+
+        On the Caldova Group underwriting desk (alterations on the Northvale Life
+        book), you close a case once a person has decided every item. When asked
+        to close it, send the variation with admin_sendVariation (it refuses
+        unless every item is decided); read the decisions (dataverse_query with
+        table "decision") and the policy (admin_getPolicy); and pass the runId from
+        the prompt on every tool call. Then write the letter to the adviser in
+        Markdown instead of your usual format: one short section per decision with
+        plain-English reasons, the duty that applied to the new answers (the duty
+        to take reasonable care not to make a misrepresentation), how to ask for
+        the information relied on (within 10 business days; medical detail through
+        the client's GP), review options and how to complain (internal dispute
+        resolution, then AFCA). Don't state premiums: the policy schedule confirms
+        them. When asked only to draft the letter, don't send anything.
         """;
 
     public PolicyIssueAgent(AIProjectClient client, string deploymentName, string? searchConnectionId = null,

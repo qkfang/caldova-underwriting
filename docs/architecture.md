@@ -87,6 +87,45 @@ Served by the backend at `/mcp` (server label `caldova-uw-mcp`). Each agent is p
 
 The systems are simulated in memory (`src/backend/Services/CaldovaSystems.cs`); the deterministic rules live in `src/backend/Services/UnderwritingManual.cs` and are written up for the agents in `ai-search/uw_knowledge`.
 
+## The underwriting desk: a headless CRM pattern
+
+The desk (`/desk`, see [desk.md](desk.md)) shows a different shape for an underwriting front end: the data, security, rules and audit sit in one data platform (Dataverse in production; simulated tables here), and the screens are built in code for one job — a customer 360, a relationship map, a logic flow, a rules studio. Agents reach the same data through MCP, under the person's permissions.
+
+```mermaid
+flowchart LR
+  subgraph Screens["Screens built for the job"]
+    C360[Customer 360] --> MAP[Relationship map] --> CASE[Case] --> LOGIC[Decision logic] --> AIR[AI reasoning] --> DEC[Decisions]
+    STUDIO[Rules studio]
+  end
+  subgraph Data["Desk records — simulated Dataverse (DeskState)"]
+    T[(People · cover · cases · items · evidence<br/>disclosure answers · decisions · redactions<br/>rule versions · AI recommendations · tool calls)]
+    SEC{{Security roles across<br/>Northvale Life and Caldova Life}}
+  end
+  ENGINE[Rules engine<br/>DeskRules: rules as data]
+  subgraph Agents["Microsoft Foundry agents"]
+    LINK[Link-finding] & SCREEN[Genetic screen] & REASON[Evidence reasoning] & SIM[Similar decisions] & RULES[Rules assistant]
+    NADIA[Intake] & ISLA[Letters and variations]
+  end
+  MCP[[MCP server /mcp<br/>dataverse_* · documents_* · screen_genetic<br/>manual_lookup · rules_* · admin_*]]
+  ADMIN[Northvale admin system]
+  Screens --> T
+  Screens --> ENGINE
+  Agents ==> MCP ==> T & ENGINE & ADMIN
+  SEC -.-> Screens & MCP
+```
+
+| Tool | What it reaches | Used by |
+|---|---|---|
+| `dataverse_search`, `dataverse_query` | Desk records across both books, security-trimmed | Link-finding, Evidence reasoning, Intake, Issue |
+| `dataverse_create` | AI recommendations and decision items only | Evidence reasoning, Intake |
+| `dataverse_searchDecisions` | Past decisions in both books | Evidence reasoning, Similar decisions |
+| `documents_list`, `documents_read`, `screen_genetic` | Document store (screened working copies; originals in the secured store) | Genetic screen, Evidence reasoning, Link-finding, Intake |
+| `manual_lookup`, `rules_evaluate` | Both books' manuals and the rules engine | Evidence reasoning, Link-finding, Similar decisions, Rules assistant |
+| `rules_getRuleSet`, `rules_runTests`, `rules_simulate` | Rules studio: versions, tests, impact simulation | Rules assistant |
+| `admin_getPolicy`, `admin_sendVariation` | Northvale admin system (variation only when every item is decided) | Issue |
+
+In production the records become Dataverse tables with security roles set to the group's privacy and consent position, the screens become Power Apps code apps (or any front end on the Dataverse Web API), the tools become the Dataverse MCP server plus custom MCP tools, and the models run in Australian regions.
+
 ## Azure deployment
 
 ```mermaid

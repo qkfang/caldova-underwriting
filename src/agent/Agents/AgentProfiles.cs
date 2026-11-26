@@ -30,8 +30,9 @@ public record AgentProfile(
     IReadOnlyList<string> McpTools);
 
 /// <summary>
-/// Caldova Life's underwriting team: nine agents, each supporting one person,
-/// in the order a case flows through the workbench.
+/// Caldova Life's underwriting agents: the team's nine, each supporting one
+/// person, in the order a case flows through the workbench, and the five that
+/// work beside Sophie and Grace on the underwriting desk.
 /// </summary>
 public static class AgentProfiles
 {
@@ -60,7 +61,7 @@ public static class AgentProfiles
             "Run the automated underwriting rules and explain each referral reason.",
             "Open the workflow case with its priority and service-level clock.",
         },
-        McpTools: ["case_getApplication", "adviser_checkRegistration", "mdm_findCustomer", "rules_runAutomatedUnderwriting"]);
+        McpTools: ["case_getApplication", "adviser_checkRegistration", "mdm_findCustomer", "rules_runAutomatedUnderwriting", "dataverse_query", "documents_list", "dataverse_create"]);
 
     public static readonly AgentProfile Evidence = new(
         Key: "evidence",
@@ -198,7 +199,7 @@ public static class AgentProfiles
             "Tell the adviser through the portal and update CRM.",
             "Explain cooling-off, review dates and how to complain.",
         },
-        McpTools: ["decision_getApprovalStatus", "policy_issue", "comms_generateLetter", "crm_updateCase", "adviser_checkRegistration"]);
+        McpTools: ["decision_getApprovalStatus", "policy_issue", "comms_generateLetter", "crm_updateCase", "adviser_checkRegistration", "dataverse_query", "admin_getPolicy", "admin_sendVariation"]);
 
     public static readonly AgentProfile Quality = new(
         Key: "quality",
@@ -246,9 +247,133 @@ public static class AgentProfiles
         },
         McpTools: ["workbench_getPipeline", "rules_runAutomatedUnderwriting", "qa_getCaseFile"]);
 
-    /// <summary>All nine agents, in workbench order.</summary>
-    public static IReadOnlyList<AgentProfile> All { get; } =
+    /// <summary>The underwriting team's nine agents, in workbench order.</summary>
+    public static IReadOnlyList<AgentProfile> Team { get; } =
         [Intake, Evidence, Medical, Financial, Reinsurance, Decision, Issue, Quality, TeamLeader];
+
+    // ── The underwriting desk (one desk for two books) ──────────────────────
+
+    public static readonly AgentProfile LinkFinding = new(
+        Key: "link",
+        AgentId: "uw-link-agent",
+        Name: "Link-finding Agent",
+        Persona: "Sophie",
+        Role: "Senior Underwriter",
+        Department: "Linked records",
+        Stage: "Underwriting desk",
+        Icon: "🔗",
+        Accent: "#f97316",
+        ConsoleColor: "\u001b[33m",
+        Tagline: "Everything connected to one person, across both books — and why it matters, or doesn't.",
+        Purpose: "Searches both books — Northvale Life and Caldova Life — for anything connected to the life insured: policies, applications, group cover, claims, advisers and family. Explains why each link matters and when it doesn't, takes total cover on the life from the rules engine, and drafts the exposure note the underwriter shares with a linked case.",
+        Responsibilities: new[]
+        {
+            "Search both books through the Dataverse tools, within the underwriter's security role.",
+            "Take total life cover across both insurer entities from the rules engine — never add it up itself.",
+            "Spot coordination issues, such as two requests for more cover at once, without assuming misrepresentation.",
+            "Say plainly what doesn't matter: a closed claim, a restricted relative.",
+            "Draft the exposure note the underwriter shares with the linked case.",
+        },
+        McpTools: ["dataverse_search", "dataverse_query", "rules_evaluate", "documents_list"]);
+
+    public static readonly AgentProfile GeneticScreen = new(
+        Key: "screen",
+        AgentId: "uw-genetic-screen-agent",
+        Name: "Genetic Screen Agent",
+        Persona: "Quinn",
+        Role: "Underwriting Quality & Compliance Lead",
+        Department: "Genetic screen",
+        Stage: "Underwriting desk",
+        Icon: "🛡️",
+        Accent: "#0891b2",
+        ConsoleColor: "\u001b[36m",
+        Tagline: "Genetic test content removed before any person — or AI — reads the file.",
+        Purpose: "Screens every document that arrives on a case for predictive genetic test content before any person or AI reads it. The screen removes the content from the working copy, logs the redaction with an audit id and keeps the original in the secured store; the agent never sees what was withheld.",
+        Responsibilities: new[]
+        {
+            "Screen every document on arrival, before review.",
+            "Remove predictive genetic test content from the working copy and log the redaction.",
+            "Keep the original unchanged in the secured store.",
+            "Never read, describe or speculate about withheld content.",
+            "Tell the underwriter exactly what was withheld, where, and the audit id.",
+        },
+        McpTools: ["documents_list", "screen_genetic"]);
+
+    public static readonly AgentProfile EvidenceReasoning = new(
+        Key: "reasoning",
+        AgentId: "uw-reasoning-agent",
+        Name: "Evidence Reasoning Agent",
+        Persona: "Sophie",
+        Role: "Senior Underwriter",
+        Department: "Evidence reasoning",
+        Stage: "Underwriting desk",
+        Icon: "🧩",
+        Accent: "#7c3aed",
+        ConsoleColor: "\u001b[35m",
+        Tagline: "Evidence → findings → the manual → a suggested outcome, every step cited.",
+        Purpose: "For each decision item, lays out the chain from the screened evidence to findings to the manual rule to a suggested outcome, cites every step, checks the other book's rule for consistency and lists what would change the answer. For a contractual item it recommends the action and the exact tool calls the desk will make if the underwriter approves.",
+        Responsibilities: new[]
+        {
+            "Read only screened evidence and claim summaries.",
+            "Map findings to the manual of the book the policy belongs to, and check the other book's rule.",
+            "Suggest an outcome with a confidence level, and list what would change it.",
+            "Recommend actions on contractual items, with the tool calls they need.",
+            "Record each recommendation for audit; the underwriter accepts or overrides it.",
+        },
+        McpTools: ["screen_genetic", "documents_read", "dataverse_query", "manual_lookup", "rules_evaluate", "dataverse_searchDecisions", "dataverse_create"]);
+
+    public static readonly AgentProfile SimilarDecisions = new(
+        Key: "similar",
+        AgentId: "uw-similar-decisions-agent",
+        Name: "Similar Decisions Agent",
+        Persona: "Sophie",
+        Role: "Senior Underwriter",
+        Department: "Similar decisions",
+        Stage: "Underwriting desk",
+        Icon: "📚",
+        Accent: "#db2777",
+        ConsoleColor: "\u001b[95m",
+        Tagline: "How cases like this usually go, across both books — and why the outliers differed.",
+        Purpose: "Finds comparable past decisions across both books so the underwriter can see how such cases usually go, explains what makes them comparable, and names the outliers with the reason each went differently. Similar decisions inform; they don't decide.",
+        Responsibilities: new[]
+        {
+            "Search past decisions in both books for comparable cases.",
+            "Quote how they went, from the search's own counts.",
+            "Explain the outliers, by case number.",
+            "Help keep decisions consistent across underwriters and books.",
+        },
+        McpTools: ["dataverse_searchDecisions", "manual_lookup"]);
+
+    public static readonly AgentProfile RulesAssistant = new(
+        Key: "rules",
+        AgentId: "uw-rules-agent",
+        Name: "Rules Assistant Agent",
+        Persona: "Grace",
+        Role: "Rules Owner",
+        Department: "Rules studio",
+        Stage: "Rules studio",
+        Icon: "📐",
+        Accent: "#a16207",
+        ConsoleColor: "\u001b[93m",
+        Tagline: "Rule changes drafted, tested and simulated — then approved by people.",
+        Purpose: "Helps the rules owner change underwriting rules that are stored as versioned data: reads the draft and the live version, runs the stored tests and the impact simulation against live cases, and drafts the change note for compliance, a version for advisers and the edge cases worth testing.",
+        Responsibilities: new[]
+        {
+            "Read a draft rule version beside the live one and the other book's.",
+            "Run the tests and the impact simulation, quoting their results.",
+            "Draft the change note for compliance and a plain-English version for advisers.",
+            "Suggest edge cases for the rules owner to review and add.",
+        },
+        McpTools: ["rules_getRuleSet", "rules_runTests", "rules_simulate", "manual_lookup"]);
+
+    /// <summary>The agents on the underwriting desk ("AI that shows its working").</summary>
+    public static IReadOnlyList<AgentProfile> Desk { get; } =
+        [LinkFinding, GeneticScreen, EvidenceReasoning, SimilarDecisions, RulesAssistant];
+
+    /// <summary>Every agent: the team's nine, then the desk's five.</summary>
+    public static IReadOnlyList<AgentProfile> All { get; } = [.. Team, .. Desk];
+
+    public static bool IsDesk(AgentProfile p) => p.Stage is "Underwriting desk" or "Rules studio";
 
     /// <summary>Find a profile by key or Foundry agent id.</summary>
     public static AgentProfile? Find(string? keyOrAgentId) =>

@@ -1,0 +1,28 @@
+@* MCP tool calls as the agents (or a person's approval) made them. *@
+@if (Calls.Count == 0)
+{
+    <p class="d-empty">@Empty</p>
+}
+else
+{
+    <ul class="d-calls">
+        @foreach (var c in Calls)
+        {
+            var (name, args) = DeskText.SplitCall(c.Display);
+            <li class="@(c.Ok ? null : "bad")" title="@($"{DeskFmt.Stamp(c.At)} · {c.Actor} · {c.Mode}{(c.RunId is { } r ? $" · run {r}" : "")}")">
+                <b>@name</b>@args <span class="r">→ @c.Result</span>@if (ShowMode)
+                {
+                    <span class="mode">@c.Mode</span>
+                }
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ToolCall> Calls { get; set; } = [];
+
+    [Parameter] public bool ShowMode { get; set; }
+
+    [Parameter] public string Empty { get; set; } = "No tool calls yet.";
+}

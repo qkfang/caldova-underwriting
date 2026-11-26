@@ -7,11 +7,14 @@ using CaldovaUnderwriting.Agents;
 // Underwriting Team in a Day — Caldova Life — .NET 10 Foundry agents
 //
 // Each member of Caldova Life's underwriting team is supported by a Microsoft
-// Foundry declarative agent. This console host publishes the agents to the
-// Foundry project and lets you run any one of them from the command line.
+// Foundry declarative agent, and five more agents work beside Sophie and Grace
+// on the underwriting desk (link-finding, genetic screen, evidence reasoning,
+// similar decisions and the rules assistant). This console host publishes the
+// agents to the Foundry project and lets you run any one of them from the
+// command line.
 //
 // Usage:
-//   dotnet run -- --publish                       Publish all nine agents as Foundry agent versions
+//   dotnet run -- --publish                       Publish all the agents (the team's nine and the desk's five) as Foundry agent versions
 //   dotnet run -- --intake      "Triage UW-20261116-NB001"
 //   dotnet run -- --evidence    "What evidence is outstanding on UW-20261117-NB002, and what has the GP report told us?"
 //   dotnet run -- --medical     "Rate Sarah Mitchell's hypertension and BMI on UW-20261117-NB002"
@@ -21,6 +24,8 @@ using CaldovaUnderwriting.Agents;
 //   dotnet run -- --issue       "Has UW-20261116-NB001 been approved, and what letter goes to the adviser?"
 //   dotnet run -- --quality     "QA review of UW-20261120-NB005"
 //   dotnet run -- --team-leader "Plan UW-20261119-NB004 after intake"
+//   dotnet run -- --link        "What is linked to Aisha Khan across both books on UW-2026-10277?"
+//   dotnet run -- --rules       "What would aligning FIN-NV ages 18–49 with Caldova Life change?"
 var config = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
     .AddJsonFile("appsettings.json", optional: false)
@@ -97,7 +102,7 @@ static void PrintUsage()
     Console.WriteLine("Underwriting Team in a Day — Caldova Life — Foundry agents");
     Console.WriteLine();
     Console.WriteLine("Usage:");
-    Console.WriteLine("  dotnet run -- --publish                      Publish all nine agents to the Foundry project");
+    Console.WriteLine($"  dotnet run -- --publish                      Publish all {AgentProfiles.All.Count} agents to the Foundry project");
     foreach (var p in AgentProfiles.All)
         Console.WriteLine($"  dotnet run -- --{p.Key,-13} \"<message>\"   {p.Persona,-6} — {p.Department}");
     Console.WriteLine();

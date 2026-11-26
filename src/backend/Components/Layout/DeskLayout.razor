@@ -1,0 +1,81 @@
+@* The underwriting desk's shell, as in the screens: a navy rail on the left
+   and a top bar with the wordmark, the app (Underwriting or Rules Studio),
+   search, the data source and the signed-in person. *@
+@inherits LayoutComponentBase
+@inject NavigationManager Nav
+@inject CaldovaUnderwriting.App.Desk.DeskAgentRunner Runner
+
+<div class="desk">
+    <aside class="d-rail" aria-label="Underwriting desk">
+        <div class="d-rail-inner">
+            <a class="d-logo" href="desk" title="Caldova Group — underwriting desk">c</a>
+            <nav class="d-rail-nav">
+                @foreach (var (key, href, icon, label) in Rail)
+                {
+                    <a class="d-rail-item @(Section == key ? "active" : null)" href="@href" aria-label="@label">
+                        <DeskIcon Name="@icon" />
+                        <span class="d-rail-tip">@label</span>
+                    </a>
+                }
+            </nav>
+            <a class="d-rail-item" href="" aria-label="Back to the underwriting console">
+                <DeskIcon Name="back" />
+                <span class="d-rail-tip">Back to the underwriting console</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="d-main">
+        <header class="d-top">
+            <a class="d-wordmark" href="desk">caldova</a>
+            <span class="d-app-pill">@(IsRules ? "Rules Studio" : "Underwriting")</span>
+            <form class="d-search" action="desk/search" method="get" role="search">
+                <input type="search" name="q" placeholder="Search customers, policies, claims..." aria-label="Search customers, policies and claims" />
+            </form>
+            <div class="d-top-right">
+                <span class="d-env" title="The desk's records are simulated Dataverse tables held in memory. @(Runner.McpConnected ? "Foundry agents reach them through the MCP server." : "")">
+                    <span class="d-env-dot @(Runner.LiveAvailable ? null : "off")"></span>
+                    Dataverse (simulated) · @(Runner.LiveAvailable ? "agents on Foundry" : "agents offline")
+                </span>
+                <a class="d-tag" href="desk" title="Scenario: the case, people and records are fictional">Scenario</a>
+                <span class="d-avatar" title="@(IsRules ? $"{DeskSeed.RulesOwner}, {DeskSeed.RulesOwnerRole}" : $"{DeskSeed.Underwriter}, {DeskSeed.UnderwriterRole}")">@(IsRules ? DeskSeed.RulesOwnerInitials : DeskSeed.UnderwriterInitials)</span>
+            </div>
+        </header>
+        <main class="d-body">
+            @Body
+        </main>
+    </div>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private static readonly (string Key, string Href, string Icon, string Label)[] Rail =
+    [
+        ("home", "desk", "home", "Desk home · the scenario"),
+        ("customers", $"desk/customers/{DeskSeed.Aisha.Id}", "users", "Customers"),
+        ("cases", $"desk/cases/{DeskSeed.CaseNumber}", "folder", "Underwriting cases"),
+        ("audit", "desk/audit", "shield", "Audit and screening"),
+        ("agents", "desk/agents", "chart", "Agents and their working"),
+        ("rules", "desk/rules", "sun", "Rules studio"),
+    ];
+
+    private string Path => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/').ToLowerInvariant();
+
+    private string Section => Path.Split('/') switch
+    {
+        [_, "customers", ..] => "customers",
+        [_, "cases", ..] => "cases",
+        [_, "audit", ..] => "audit",
+        [_, "agents", ..] => "agents",
+        [_, "rules", ..] => "rules",
+        [_, "search", ..] => "",
+        _ => "home",
+    };
+
+    private bool IsRules => Section == "rules";
+}

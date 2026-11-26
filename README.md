@@ -4,6 +4,8 @@ A demo for **Caldova Life**, a fictional Australian life insurer, showing its un
 
 The heart of the demo is the **Underwriting Workbench** (`/workbench`): pick a case, run the team, and watch each agent work its step, the systems it touches, and the decision wait for a human approver before anything is issued.
 
+The **underwriting desk** (`/desk`) shows the same idea for an alteration across two insurer entities — **AI that shows its working**: a customer 360, a relationship map, decision logic drawn as a flow with what-if, the AI's evidence chain with every step cited, decisions with the disclosure record, and a rules studio. See [docs/desk.md](docs/desk.md).
+
 ![Underwriting Workbench](docs/res/workbench.png)
 
 ---
@@ -28,6 +30,24 @@ People approve every loading, per mille, exclusion, reduced benefit and postpone
 
 See [docs/agents.md](docs/agents.md) for the design, tools and orchestration, and [docs/background.md](docs/background.md) for how underwriting teams work and the agentic operating model.
 
+## The underwriting desk — AI that shows its working
+
+Caldova Group bought Northvale Life's retail book. Sophie Turner underwrites an alteration on it for **Aisha Khan** (`UW-2026-10277`): increase her life cover under a guaranteed insurability option, remove a lumbar spine exclusion and review a build loading — while a new Caldova Life application for her, lodged by a different adviser, takes total life cover to $2.46m against a $2.03m guideline. Five more Foundry agents work beside Sophie and Grace, the rules owner:
+
+| Agent | Foundry name | What it does on the desk |
+|---|---|---|
+| 🔗 Link-finding | `uw-link-agent` | Finds everything connected to the person across both books, says why it matters (and when it doesn't), drafts the exposure note |
+| 🛡️ Genetic Screen | `uw-genetic-screen-agent` | Removes predictive genetic test content before any person or AI reads the file, and logs it |
+| 🧩 Evidence Reasoning | `uw-reasoning-agent` | Evidence → findings → manual rule → suggested outcome, every step cited; what would change it; the recommended action and its tool calls |
+| 📚 Similar Decisions | `uw-similar-decisions-agent` | How comparable cases went across both books, and why the outliers differed |
+| 📐 Rules Assistant | `uw-rules-agent` | Change note, version for advisers and edge cases for a rule change that's tested and simulated as data |
+
+Nadia's agent splits the request into decision items and Isla's sends the variation and drafts the adviser letter. The rules engine produces every figure; every AI suggestion is stored with its model, prompt version and sources, and who accepted or changed it; people decide every item.
+
+| Relationship map | AI reasoning | Rules studio |
+|---|---|---|
+| ![Relationship map](docs/res/desk-relationship-map.png) | ![AI reasoning](docs/res/desk-ai-reasoning.png) | ![Rules studio](docs/res/desk-rules-studio.png) |
+
 ## Scenarios
 
 | # | Case | Path | Outcome |
@@ -44,9 +64,9 @@ Details in [docs/scenarios.md](docs/scenarios.md); presenter click-path in [docs
 
 | Capability | How the demo uses it |
 |---|---|
-| **Declarative agents** (`Azure.AI.Projects` 2.0) | Nine agents created from C# on a shared base class, published as Foundry agent versions (fingerprinted, pinned) and run with the Responses API |
-| **Azure AI Search grounding** | `uw_knowledge`: Caldova Life's underwriting guides, the reinsurance treaty summary, the rules (Insurance Contracts Act, Life Code, genetic testing, APRA, privacy, anti-discrimination, LIF) and the case files — cited by title |
-| **MCP tools** | Backend MCP server at `/mcp` (label `caldova-uw-mcp`) with 18 tools over simulated systems: adviser portal, document capture, rules engine, workflow, policy admin, customer master, archive, adviser register, reinsurer portal, correspondence, CRM, data platform; each agent gets an allowed-tools filter |
+| **Declarative agents** (`Azure.AI.Projects` 2.0) | Fourteen agents (the team's nine and the desk's five) created from C# on a shared base class, published as Foundry agent versions (fingerprinted, pinned) and run with the Responses API |
+| **Azure AI Search grounding** | `uw_knowledge`: Caldova Life's underwriting guides, the reinsurance treaty summary, the rules (Insurance Contracts Act, Life Code, genetic testing, APRA, privacy, anti-discrimination, LIF), the desk's guides for both books and the case files — cited by title |
+| **MCP tools** | Backend MCP server at `/mcp` (label `caldova-uw-mcp`) with 32 tools over simulated systems: 18 for the workbench (adviser portal, document capture, rules engine, workflow, policy admin, customer master, archive, adviser register, reinsurer portal, correspondence, CRM, data platform) and 14 for the desk (Dataverse-style records, documents and the genetic screen, the rules engine and rules studio, the Northvale admin system); each agent gets an allowed-tools filter |
 | **Web search (Web IQ)** | Current public references, never client details |
 | **Multi-agent orchestration** | The workbench runs the team as a workflow: sequential steps, a parallel fan-out (medical ∥ financial), an LLM plan guarded by rules, and a human-in-the-loop approval gate |
 | **Tracing** | Application Insights connected to the Foundry project — every run shows in the portal's Traces tab |
@@ -56,8 +76,8 @@ Details in [docs/scenarios.md](docs/scenarios.md); presenter click-path in [docs
 ```
 bicep/                 Azure infrastructure (Foundry + gpt-5.5, AI Search, App Service, monitoring, storage, Key Vault, RBAC)
 ai-search/             uw_knowledge documents and setup-index.ps1
-src/agent/             The nine Foundry agents (class library + CLI: --publish, --<agent> "message")
-src/backend/           Blazor .NET 10 app: console, workbench, agent pages, architecture, APIs, MCP server, simulated systems
+src/agent/             The Foundry agents — the team's nine and the desk's five (class library + CLI: --publish, --<agent> "message")
+src/backend/           Blazor .NET 10 app: console, workbench, underwriting desk, agent pages, architecture, APIs, MCP server, simulated systems
 docs/                  Background research, architecture, agents, scenarios, presenter walkthrough
 .github/workflows/     Deploy infrastructure; build, deploy the backend and publish the agents
 ```
@@ -78,7 +98,7 @@ dotnet publish src/backend/uw-backend.csproj -c Release -o publish
 Compress-Archive -Path publish/* -DestinationPath backend.zip -Force
 az webapp deploy --resource-group rg-caldova-underwriting --name app-caldovauw-backend --src-path backend.zip --type zip
 
-# 4. Publish the nine agents to Foundry (with the MCP tool pointing at the web app)
+# 4. Publish the agents to Foundry (with the MCP tool pointing at the web app)
 cd src/agent; dotnet run -- --publish
 ```
 
@@ -105,7 +125,7 @@ dotnet run -- --medical "Rate Sarah Mitchell's hypertension and BMI on UW-202611
 |---|---|---|
 | ![Console](docs/res/console.png) | ![Agent page](docs/res/agent-page.png) | ![Architecture](docs/res/architecture.png) |
 
-A live run of a referred case takes about four minutes (each Foundry agent streams its step, searches `uw_knowledge` and calls its MCP tools); tick **Replay offline** on the workbench for a 15-second run.
+A live run of a referred case takes about four minutes (each Foundry agent streams its step, searches `uw_knowledge` and calls its MCP tools); tick **Replay offline** on the workbench for a 15-second run. On the desk, **Replay the request arriving** runs all seven of its agents live in one to two minutes.
 
 ## Principles
 

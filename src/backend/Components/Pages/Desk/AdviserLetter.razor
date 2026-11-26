@@ -1,0 +1,65 @@
+@page "/desk/cases/{CaseNumber}/letter"
+@layout DeskLayout
+@rendermode InteractiveServer
+@inherits DeskComponent
+
+<PageTitle>Adviser letter — @DeskSeed.CaseNumber</PageTitle>
+
+<div class="d-crumbs"><a href="desk">Underwriting</a> / <a href="@Base">@DeskSeed.CaseNumber</a> / <a href="@($"{Base}/decisions")">Decisions</a> / <strong>Adviser letter</strong></div>
+
+<div class="d-head">
+    <h1>Letter to @DeskSeed.Moretti.Name</h1>
+    @if (Rec is null)
+    {
+        <span class="d-pill">Preview from the decisions so far</span>
+    }
+    else
+    {
+        <span class="d-ai-pill">Drafted by @Rec.AgentName · @DeskFmt.Stamp(Rec.CompletedAt)</span>
+        <span class="d-pill @(S.Variation is not null ? "green" : "amber")">@(S.Variation is not null ? $"Sent with variation {S.Variation.Id}" : "Draft — not sent")</span>
+    }
+    <div class="d-actions">
+        <a class="d-btn" href="@($"{Base}/decisions")">Back to decisions</a>
+        <button type="button" class="d-btn primary" disabled="@(Running("letter") || Running("close"))" @onclick="Draft">
+            @if (Running("letter") || Running("close"))
+            {
+                <span class="d-spin"></span>
+            }
+            @(Rec is null ? "Draft with Isla's agent" : "Redraft")
+        </button>
+    </div>
+</div>
+
+<div class="d-hero" style="grid-template-columns:minmax(0, 1.6fr) minmax(280px, 0.8fr)">
+    <section class="d-card ai">
+        <div class="d-md d-letter">@DeskText.Markdown(Text)</div>
+        <AiProv TaskKey="@(Rec?.Task ?? "letter")" ShowRun="false" Empty="Not drafted by the agent yet: this preview is built from the decisions recorded so far." />
+    </section>
+    <section class="d-card">
+        <div class="d-card-head"><h2>What the letter must do</h2></div>
+        <ul class="d-need d-small">
+            <li>Explain each decision in plain English, with the evidence relied on.</li>
+            <li>Say which duty applied to the new answers: the duty to take reasonable care not to make a misrepresentation.</li>
+            <li>Offer the information relied on within 10 business days, with medical detail through the client's GP.</li>
+            <li>Offer a review, internal dispute resolution and AFCA.</li>
+            <li>No premiums: the policy schedule confirms them.</li>
+            <li>Nothing from the withheld genetic passage, and nothing from Omar Khan's records.</li>
+        </ul>
+        @if (Rec is { GuardNotes.Count: > 0 })
+        {
+            <div class="d-alert" style="margin-top:12px">The guardrails replaced the agent's draft: it contained a figure that isn't from the rules engine or the records.</div>
+        }
+    </section>
+</div>
+
+@code {
+    [Parameter] public string CaseNumber { get; set; } = "";
+
+    private static string Base => $"desk/cases/{DeskSeed.CaseNumber}";
+
+    private AiRec? Rec => new[] { S.Rec("letter"), S.Rec("close") }.Where(r => r is not null).OrderBy(r => r!.CompletedAt).LastOrDefault();
+
+    private string Text => Rec?.As<LetterPayload>()?.Markdown ?? DeskOffline.Letter(S).Markdown;
+
+    private void Draft() => Act.DraftLetter(live: true);
+}

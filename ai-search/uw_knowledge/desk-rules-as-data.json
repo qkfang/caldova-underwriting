@@ -1,0 +1,19 @@
+{
+  "id": "desk-rules-as-data",
+  "title": "Caldova Group — Rules as data: versions, tests, simulation and approval",
+  "category": "Operations",
+  "caseNumber": "",
+  "owner": "Rules Owner",
+  "content": "Purpose: how underwriting rules are stored as versioned data, and how the rules owner changes them. Used by the Rules Assistant Agent and Grace Liu, Rules Owner.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\n1. Rules as data: option conditions (NV-GIO-2012), financial guidelines (FIN-NV, FIN-CL), exposure (EXP-01), treaty limits (TRT-NV-2012, TRT-CL-2023), musculoskeletal rules (MSK) and build rules (BUILD) are rows in a Rule Version table. Each row links to its policy clause or manual section and has a version, a status (Draft, In review, Approved, Live) and an effective date.\n2. The engine: same inputs, same answer, every time. Every check on a case records the rule set, version, inputs and result. Agents explain the results; they never produce a figure.\n3. Changing a rule:\n• Draft: the rules owner drafts a new version beside the live one.\n• Tests: stored test cases, with their expected results held as data, run against the draft. 36 existing cases, plus edge cases suggested by AI and reviewed by the rules owner: band boundaries (such as ages 29 and 30), group cover counted in full, pending applications and income from two jobs. Every test must pass.\n• Simulation: the draft is re-run against the last 12 months' decisions and the open cases; the result lists the open cases that would change.\n• Change note: the rules assistant drafts a change note for compliance, a plain-English version for advisers and edge cases worth testing. The rules owner edits and owns it.\n• Approval: compliance (the Underwriting Quality & Compliance Lead) approves the draft or returns it. Nothing changes until it's approved and effective, and then for new requests only unless the note says otherwise.\n4. Guardrails: a rule change needs passing tests, a simulation and approval. Changes to underwriting limits for ages 50 and over under the Northvale treaty need Reinsurer A's agreement (TRT-NV-2012 cl. 4.2).",
+  "tags": [
+    "rules-as-data",
+    "rule-versions",
+    "tests",
+    "simulation",
+    "approval",
+    "change-note",
+    "rules-studio",
+    "compliance"
+  ],
+  "lastUpdated": "2026-11-26T00:00:00Z"
+}

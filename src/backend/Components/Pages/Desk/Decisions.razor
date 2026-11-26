@@ -1,0 +1,258 @@
+@page "/desk/cases/{CaseNumber}/decisions"
+@layout DeskLayout
+@rendermode InteractiveServer
+@inherits DeskComponent
+
+<PageTitle>Decisions — @DeskSeed.CaseNumber</PageTitle>
+
+<div class="d-crumbs"><a href="desk">Underwriting</a> / <a href="@Base">@DeskSeed.CaseNumber</a> / <strong>Decisions</strong></div>
+
+<div class="d-head">
+    <h1>Decisions and disclosure record</h1>
+    <span class="d-pill @(Decided == Total ? "green" : "amber")">@Decided of @Total decided</span>
+    <div class="d-actions">
+        <a class="d-btn" href="@($"{Base}/letter")">Preview adviser letter</a>
+        @if (S.Variation is { } v)
+        {
+            <span class="d-pill green" style="height:40px; padding:0 16px">✓ Variation @v.Id sent · @DeskFmt.Stamp(v.At)</span>
+        }
+        else if (Running("close"))
+        {
+            <button type="button" class="d-btn orange" disabled><span class="d-spin"></span> Sending…</button>
+        }
+        else
+        {
+            <button type="button" class="d-btn orange" disabled="@(Decided < Total)" title="@(Decided < Total ? "A person decides every item before the admin system changes." : "Isla's agent sends the variation through the admin system's MCP tool and drafts the adviser letter.")" @onclick="Send">Send variation to admin system</button>
+        }
+    </div>
+</div>
+
+@if (S.Item(1) is { } i1)
+{
+    <section class="d-card d-item1-strip">
+        <span class="d-num">1</span>
+        <strong>@i1.Title</strong>
+        <span class="d-sub">Guaranteed insurability option · contractual right</span>
+        @if (i1.Decision is { } d1)
+        {
+            <span class="d-pill green">@d1.Outcome · agrees with AI</span>
+            <span class="d-sub">@d1.By · @DeskFmt.Stamp(d1.At)</span>
+        }
+        else
+        {
+            <span class="d-pill amber">Needs decision</span>
+        }
+        <a class="d-btn sm" style="margin-left:auto" href="@($"{Base}/items/1")">Decision logic</a>
+    </section>
+}
+
+<div class="d-dec-grid">
+    <section class="d-card">
+        <div class="d-card-head"><h2>Exclusion review · lumbar spine</h2></div>
+        <div class="d-tl" style="margin-bottom:14px">
+            <div class="d-tl-item"><span class="d-tl-dot"></span><div><strong>2011 · mechanical lumbar strain</strong><div class="d-sub">GP report p.1</div></div></div>
+            <div class="d-tl-item"><span class="d-tl-dot"></span><div><strong>2012 · exclusion applied at issue</strong><div class="d-sub">Policy schedule</div></div></div>
+            <div class="d-tl-item"><span class="d-tl-dot green"></span><div><strong>2019 · physio discharge, full function</strong><div class="d-sub">Physio summary p.1</div></div></div>
+            <div class="d-tl-item"><span class="d-tl-dot green"></span><div><strong>2020–2026 · no back consultations, no imaging</strong><div class="d-sub">GP report p.2</div></div></div>
+        </div>
+        <table class="d-kv">
+            <tr><td>AI suggestion</td><td><strong>@(Chain?.Outcome ?? "—")</strong></td></tr>
+            <tr>
+                <td>Underwriter</td>
+                <td>
+                    @if (S.Item(2)?.Decision is { } d2)
+                    {
+                        <span class="d-pill @(d2.AgreesWithAi ? "green" : "orange")">@d2.Outcome.Split(' ')[0] · @(d2.AgreesWithAi ? "agrees" : "overrides")</span>
+                    }
+                    else if (S.Item(2) is null)
+                    {
+                        <span class="d-muted">Item not created yet</span>
+                    }
+                    else
+                    {
+                        <select class="d-select" @bind="ExclusionOutcome">
+                            <option>Remove exclusion</option>
+                            <option>Narrow exclusion</option>
+                            <option>Keep exclusion</option>
+                        </select>
+                    }
+                </td>
+            </tr>
+            @if (S.Item(2)?.Decision is { } dd)
+            {
+                @if (dd.Reason is { } why)
+                {
+                    <tr><td>Reason</td><td>@why</td></tr>
+                }
+                <tr><td>Decided by</td><td>@dd.By · @DeskFmt.Stamp(dd.At)</td></tr>
+            }
+        </table>
+        @if (S.Item(2) is { Decided: false })
+        {
+            @if (Chain is not null && ExclusionOutcome != Chain.Outcome)
+            {
+                <label class="d-label" for="why2">Reason (required)</label>
+                <textarea id="why2" class="d-textarea" @bind="ExclusionReason" placeholder="Why the evidence supports a different outcome"></textarea>
+            }
+            <div class="d-row" style="margin-top:12px">
+                <button type="button" class="d-btn primary" disabled="@(Chain is null)" @onclick="DecideExclusion">Record decision</button>
+                <a class="d-btn ghost" href="@($"{Base}/items/2")">AI reasoning</a>
+            </div>
+        }
+    </section>
+
+    <section class="d-card" id="loading">
+        <div class="d-card-head"><h2>Loading review · BMI</h2></div>
+        @{
+            var d3 = S.Item(3)?.Decision;
+            var ai3 = Loading?.Suggestion ?? "—";
+            var chosen = d3?.Outcome ?? LoadingOutcome;
+            var overrides = Loading is not null && !chosen.Equals(ai3, StringComparison.OrdinalIgnoreCase);
+        }
+        <div class="d-compare">
+            <div>
+                <div class="k">AI suggestion</div>
+                <div class="v">@ai3</div>
+            </div>
+            <div class="@(overrides ? "override" : "agree")">
+                <div class="k">Underwriter decision</div>
+                @if (d3 is not null)
+                {
+                    <div class="v">@d3.Outcome</div>
+                }
+                else
+                {
+                    <select class="d-select" style="margin-top:4px; width:100%" value="@LoadingOutcome" @onchange="ChooseLoading" disabled="@(S.Item(3) is null)">
+                        <option>Remove loading</option>
+                        <option>Reduce to +25%</option>
+                        <option>Keep +50%</option>
+                    </select>
+                }
+            </div>
+        </div>
+        @if (d3 is not null)
+        {
+            @if (d3.Reason is { } why3)
+            {
+                <span class="d-label">Override reason</span>
+                <div class="d-quote">@why3</div>
+            }
+            @if (d3.ReviewTask)
+            {
+                <div class="d-checkline"><input type="checkbox" checked disabled /> Review task created for @DeskSeed.ReviewMonth and the adviser told</div>
+            }
+            <p class="d-sub d-small" style="margin-top:8px">@(d3.AgreesWithAi ? "Agreement" : "Override") stored against AI recommendation @(d3.AiRecommendationId ?? "—"), with @(d3.AgreesWithAi ? "" : "reason and ")approver: @d3.By · @DeskFmt.Stamp(d3.At).</p>
+        }
+        else if (S.Item(3) is not null)
+        {
+            <label class="d-label" for="why3">Override reason @(overrides ? "(required)" : "(only if you differ from the AI)")</label>
+            <textarea id="why3" class="d-textarea" @bind="LoadingReason" disabled="@(!overrides)" placeholder="Why your decision differs from the suggestion"></textarea>
+            <label class="d-checkline"><input type="checkbox" @bind="ReviewTask" /> Create review task for @DeskSeed.ReviewMonth and tell the adviser</label>
+            <div class="d-row">
+                <button type="button" class="d-btn primary" disabled="@(Loading is null)" @onclick="DecideLoading">Record decision</button>
+                <a class="d-btn ghost" href="@($"{Base}/items/3")">AI reasoning</a>
+            </div>
+            <p class="d-sub d-small" style="margin-top:10px">An override is stored against the AI recommendation, with reason and approver.</p>
+        }
+        <AiProv TaskKey="item3" ShowRun="false" />
+    </section>
+
+    <section class="d-card">
+        <div class="d-card-head">
+            <h2>Disclosure record</h2>
+            @if (S.DisclosureStored)
+            {
+                <a class="d-link" href="desk/audit#disclosure">Stored as data</a>
+            }
+            else
+            {
+                <span class="d-muted d-small">captured on the alteration form</span>
+            }
+        </div>
+        <p class="d-sub" style="margin-bottom:10px">Duty: <strong style="color:var(--d-ink-2)">@DeskSeed.AlterationDisclosure.Duty.ToLowerInvariant()</strong> (@DeskSeed.AlterationDisclosure.Note)</p>
+        <table class="d-table tight">
+            <thead><tr><th>Question (exact wording)</th><th>Answer</th></tr></thead>
+            <tbody>
+                @foreach (var qa in DeskSeed.AlterationDisclosure.Answers)
+                {
+                    <tr><td>@qa.Question</td><td><strong>@qa.Answer</strong></td></tr>
+                }
+            </tbody>
+        </table>
+        <div class="d-quote d-small" style="margin-top:12px">At claim time, the claims workbench reads these answers directly, so it knows exactly what was asked, when and under which duty.</div>
+        <p class="d-sub d-small" style="margin-top:8px">@(S.DisclosureStored ? $"{DeskSeed.AlterationDisclosure.Answers.Count} rows written to Dataverse with the variation · {DeskFmt.Stamp(S.DisclosureStoredAt!.Value)}" : "Written to Dataverse when the variation is sent.")</p>
+    </section>
+</div>
+
+@if (S.Variation is not null || Running("close") || S.Rec("close") is not null)
+{
+    <section class="d-card ai d-closed">
+        <div class="d-card-head"><span class="d-ai-pill">Close</span><a class="d-link" href="@($"{Base}/letter")">Adviser letter →</a></div>
+        @if (S.Variation is { } sent)
+        {
+            <p><strong>@sent.Summary</strong> (@sent.Id)</p>
+            <ul class="d-need" style="margin-top:6px">
+                @foreach (var line in sent.Lines)
+                {
+                    <li>@line</li>
+                }
+            </ul>
+        }
+        <div class="d-sep"></div>
+        <ToolCalls Calls="CloseCalls" Empty="Isla's agent is starting…" />
+        <AiProv TaskKey="close" ShowRun="false" />
+    </section>
+}
+
+<DeskToast Message="@Toast" OnClose="() => Toast = null" />
+
+@code {
+    [Parameter] public string CaseNumber { get; set; } = "";
+
+    private const string ScenarioReason = "Weight loss is recent (9 months). Reduce now and review in 12 months if the new weight holds.";
+
+    private static string Base => $"desk/cases/{DeskSeed.CaseNumber}";
+    private static int Total => DeskSeed.RequestLines.Count;
+    private int Decided => S.DecidedCount();
+
+    private ChainPayload? Chain => S.Rec("item2")?.As<ChainPayload>();
+    private LoadingPayload? Loading => S.Rec("item3")?.As<LoadingPayload>();
+
+    private string ExclusionOutcome { get; set; } = "Remove exclusion";
+    private string ExclusionReason { get; set; } = "";
+    private string LoadingOutcome { get; set; } = "Remove loading";
+    private string LoadingReason { get; set; } = "";
+    private bool ReviewTask { get; set; }
+
+    private IReadOnlyList<ToolCall> CloseCalls
+    {
+        get
+        {
+            var runId = S.ActiveRun("close")?.Id ?? S.Rec("close")?.RunId;
+            return runId is null ? [] : S.ToolCallsForRun(runId);
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        if (Chain is { } c) ExclusionOutcome = c.Outcome;
+        if (Loading is { } l) LoadingOutcome = l.Suggestion;
+    }
+
+    private void ChooseLoading(ChangeEventArgs e)
+    {
+        LoadingOutcome = e.Value?.ToString() ?? LoadingOutcome;
+        if (LoadingOutcome.Contains("+25") && string.IsNullOrWhiteSpace(LoadingReason))
+        {
+            LoadingReason = ScenarioReason;
+            ReviewTask = true;
+        }
+        if (Loading is { } l && LoadingOutcome == l.Suggestion) LoadingReason = "";
+    }
+
+    private void DecideExclusion() => Report(Act.DecideExclusion(ExclusionOutcome, ExclusionReason));
+
+    private void DecideLoading() => Report(Act.DecideLoading(LoadingOutcome, LoadingReason, ReviewTask));
+
+    private void Send() => Report(Act.SendVariation(live: true));
+}

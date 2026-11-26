@@ -1,0 +1,77 @@
+@* Where an AI result came from: live (Foundry) or offline, the agent, model,
+   prompt version, agent version, the AI recommendation id and its status,
+   any guardrail corrections, and a button to run the agent again. *@
+@inherits DeskComponent
+
+<div class="d-prov">
+    @if (ActiveRun is { } run)
+    {
+        <span class="d-pill live"><span class="d-spin"></span> @(run.Mode == "live" ? "Running live" : "Running")</span>
+        <span>@AgentName is working · @run.Id@(run.Note is { } n ? $" · {n}" : "")</span>
+    }
+    else if (Rec is { } rec)
+    {
+        <span class="d-pill @(rec.Mode == "live" ? "live" : null)">@(rec.Mode == "live" ? "Live" : "Offline")</span>
+        <span title="@Title(rec)">@rec.AgentName@(rec.Mode == "live" ? $" · {rec.Model}" : "") · @rec.PromptVersion@(rec.AgentVersion is { } v ? $" · agent v{v}" : "") · @rec.Id · @DeskFmt.Stamp(rec.CompletedAt) · @rec.Status@(rec.DecidedBy is { } by && rec.Status is "Accepted" or "Overridden" ? $" by {by}" : "")</span>
+    }
+    else
+    {
+        <span>@Empty</span>
+    }
+    @if (ShowRun)
+    {
+        <button type="button" class="d-btn sm ghost d-prov-run" disabled="@(ActiveRun is not null || Blocked)" @onclick="Run"
+                title="@(Live ? "Run the Foundry agent on this again; the result replaces this one and is stored as a new AI recommendation." : "Foundry isn't configured here: runs the offline replay again.")">
+            @(Live ? "Run live" : "Run again (offline)")
+        </button>
+    }
+    @if (LastRun?.Note is { } note && ActiveRun is null && note.StartsWith("Live run failed", StringComparison.Ordinal))
+    {
+        <span class="d-prov-note">@note</span>
+    }
+    @if (Rec is { GuardNotes.Count: > 0 } g && ActiveRun is null)
+    {
+        <details>
+            <summary>@g.GuardNotes.Count guardrail note@(g.GuardNotes.Count == 1 ? "" : "s")</summary>
+            <ul>
+                @foreach (var gn in g.GuardNotes)
+                {
+                    <li>@gn</li>
+                }
+            </ul>
+        </details>
+    }
+</div>
+
+@code {
+    /// <summary>The task whose result this is, e.g. "link" or "item2".</summary>
+    [Parameter, EditorRequired] public string TaskKey { get; set; } = "";
+
+    /// <summary>Tasks to run again (comma-separated); defaults to <see cref="TaskKey"/>.</summary>
+    [Parameter] public string? RunTasks { get; set; }
+
+    [Parameter] public bool ShowRun { get; set; } = true;
+
+    /// <summary>Disables running again (e.g. once the item is decided).</summary>
+    [Parameter] public bool Blocked { get; set; }
+
+    [Parameter] public string Empty { get; set; } = "The agent hasn't worked on this yet.";
+
+    private IEnumerable<string> Tasks => (RunTasks ?? TaskKey).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    private AiRec? Rec => S.Rec(TaskKey);
+
+    private DeskRun? ActiveRun => Tasks.Select(t => S.ActiveRun(t)).FirstOrDefault(r => r is not null);
+
+    private DeskRun? LastRun => S.Runs().LastOrDefault(r => r.Task == TaskKey);
+
+    private string AgentName => AgentProfiles.Find(DeskAgentRunner.Tasks[TaskKey].Agent)?.Name ?? "The agent";
+
+    private static string Title(AiRec r) =>
+        $"{r.Id} · {r.Task} · run {r.RunId} · {r.DurationMs / 1000.0:0.0} s{(r.ResponseId is { } id ? $" · response {id}" : "")} · sources: {string.Join(", ", r.Sources)}";
+
+    private void Run()
+    {
+        foreach (var t in Tasks) Runner.Start(t, live: true);
+    }
+}

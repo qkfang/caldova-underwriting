@@ -15,11 +15,13 @@ public record UnderwritingAgentSettings(
     string? McpServerUri);
 
 /// <summary>
-/// Creates (and so publishes, as a Foundry agent version) any of the nine
-/// underwriting agents by key: <c>intake</c>, <c>evidence</c>, <c>medical</c>,
-/// <c>financial</c>, <c>reinsurance</c>, <c>decision</c>, <c>issue</c>,
-/// <c>quality</c> or <c>team-leader</c>. Foundry agent names (e.g.
-/// <c>uw-intake-agent</c>) are accepted as aliases.
+/// Creates (and so publishes, as a Foundry agent version) any of the
+/// underwriting agents by key — the team's nine (<c>intake</c>, <c>evidence</c>,
+/// <c>medical</c>, <c>financial</c>, <c>reinsurance</c>, <c>decision</c>,
+/// <c>issue</c>, <c>quality</c>, <c>team-leader</c>) and the underwriting desk's
+/// five (<c>link</c>, <c>screen</c>, <c>reasoning</c>, <c>similar</c>,
+/// <c>rules</c>). Foundry agent names (e.g. <c>uw-intake-agent</c>) are
+/// accepted as aliases.
 /// </summary>
 public static class UnderwritingAgents
 {
@@ -42,6 +44,11 @@ public static class UnderwritingAgents
             "issue" => new PolicyIssueAgent(client, d, c, i, w, m, logger),
             "quality" => new QualityAgent(client, d, c, i, w, m, logger),
             "team-leader" => new TeamLeaderAgent(client, d, c, i, w, m, logger),
+            "link" => new LinkFindingAgent(client, d, c, i, w, m, logger),
+            "screen" => new GeneticScreenAgent(client, d, c, i, w, m, logger),
+            "reasoning" => new EvidenceReasoningAgent(client, d, c, i, w, m, logger),
+            "similar" => new SimilarDecisionsAgent(client, d, c, i, w, m, logger),
+            "rules" => new RulesAssistantAgent(client, d, c, i, w, m, logger),
             _ => throw new ArgumentException($"Unknown underwriting agent '{keyOrAgentId}'.", nameof(keyOrAgentId)),
         };
     }
@@ -58,6 +65,11 @@ public static class UnderwritingAgents
         "issue" => PolicyIssueAgent.Instructions,
         "quality" => QualityAgent.Instructions,
         "team-leader" => TeamLeaderAgent.Instructions,
+        "link" => LinkFindingAgent.Instructions,
+        "screen" => GeneticScreenAgent.Instructions,
+        "reasoning" => EvidenceReasoningAgent.Instructions,
+        "similar" => SimilarDecisionsAgent.Instructions,
+        "rules" => RulesAssistantAgent.Instructions,
         _ => string.Empty,
     }) + UnderwritingAgentBase.SharedGuardrails;
 }

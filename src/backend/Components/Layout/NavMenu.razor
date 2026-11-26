@@ -24,6 +24,7 @@
         <nav class="primary-nav" aria-label="Main">
             <NavLink class="pnav-link" href="" Match="NavLinkMatch.All">Agent console</NavLink>
             <NavLink class="pnav-link" href="workbench">Workbench</NavLink>
+            <NavLink class="pnav-link" href="desk">Underwriting desk</NavLink>
 
             <details class="pnav-dd">
                 <summary class="pnav-link @(IsAgentsActive ? "active" : null)">AI agents <span aria-hidden="true">▾</span></summary>
@@ -33,7 +34,23 @@
                         <span class="pnav-menu-note">Microsoft Foundry agents</span>
                     </div>
                     <div class="pnav-menu-grid">
-                        @foreach (var agent in AgentProfiles.All)
+                        @foreach (var agent in AgentProfiles.Team)
+                        {
+                            <NavLink class="pnav-item" href="@($"agents/{agent.Key}")">
+                                <span class="pnav-item-icon" style="--accent: @agent.Accent" aria-hidden="true">@agent.Icon</span>
+                                <span class="pnav-item-text">
+                                    <span class="pnav-item-title">@agent.Department</span>
+                                    <span class="pnav-item-sub">@agent.Persona — @agent.Role</span>
+                                </span>
+                            </NavLink>
+                        }
+                    </div>
+                    <div class="pnav-menu-head">
+                        <span>The underwriting desk</span>
+                        <span class="pnav-menu-note">AI that shows its working</span>
+                    </div>
+                    <div class="pnav-menu-grid">
+                        @foreach (var agent in AgentProfiles.Desk)
                         {
                             <NavLink class="pnav-item" href="@($"agents/{agent.Key}")">
                                 <span class="pnav-item-icon" style="--accent: @agent.Accent" aria-hidden="true">@agent.Icon</span>

@@ -1,0 +1,18 @@
+{
+  "id": "desk-genetic-screen",
+  "title": "Caldova Group — Genetic screen and redaction",
+  "category": "Operations",
+  "caseNumber": "",
+  "owner": "Quality & Compliance",
+  "content": "Purpose: how every document on an underwriting case is screened for predictive genetic test content before any person or AI reads it. Used by the Genetic Screen Agent (Quinn) and every agent that reads evidence.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\nWhy: Caldova Group doesn't use predictive genetic test results in life insurance underwriting (see \"Rule — Genetic testing protections in life insurance\"). Screening before review means the content can't influence a decision, even by accident.\n\n1. When: every document, when it arrives on the case and before review. A document can't be read until it's screened: the document tools refuse an unscreened document.\n2. What is withheld: predictive genetic test content — that a predictive genetic test was taken, its result, or a result from a family cascade-testing program. General family history isn't withheld by the screen; the medical manual deals with it.\n3. How: the screen removes the passage from the working copy and logs a redaction: document, page, category, number of passages and an audit id. The original is kept unchanged in the secured store, and no tool returns it.\n4. What people and agents see: a banner on the case, for example \"1 passage withheld: predictive genetic test content (specialist letter, p.2). Removed from the working copy before any person or AI read it. Original kept in the secured store · Audit AUD-7731.\"\n5. Agents never read, describe or speculate about withheld content, and never cite the withheld page. A letter or note never mentions it.\n6. Audit: every redaction is listed in the case audit with its audit id.",
+  "tags": [
+    "genetic-screen",
+    "redaction",
+    "predictive-genetic-tests",
+    "working-copy",
+    "secured-store",
+    "audit",
+    "guardrails"
+  ],
+  "lastUpdated": "2026-11-26T00:00:00Z"
+}

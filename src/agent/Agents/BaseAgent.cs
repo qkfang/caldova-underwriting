@@ -113,6 +113,9 @@ public abstract class BaseAgent
     /// <summary>The Foundry agent id used to create this agent version.</summary>
     public string AgentId => _agentId;
 
+    /// <summary>The Foundry agent version this instance is pinned to.</summary>
+    public string? Version { get; private set; }
+
     /// <summary>The system instructions/prompt the agent was created with.</summary>
     public string Instructions { get; }
 
@@ -152,6 +155,7 @@ public abstract class BaseAgent
         configureAgent?.Invoke(agentDefinition);
 
         var agentVersion = GetOrCreateVersion(aiProjectClient, agentId, agentDefinition, _logger);
+        Version = agentVersion.Version;
 
         // Pin this instance to the version it just created. A name-only
         // reference resolves to the latest version on every request, so a

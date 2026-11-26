@@ -1,0 +1,242 @@
+@page "/desk/cases/{CaseNumber}/items/1"
+@layout DeskLayout
+@rendermode InteractiveServer
+@inherits DeskComponent
+
+<PageTitle>Decision logic — item 1 · @DeskSeed.CaseNumber</PageTitle>
+
+<div class="d-crumbs">
+    <a href="desk">Underwriting</a> / <a href="@Base">@DeskSeed.CaseNumber</a> / <a href="@Base">Item 1</a> / <strong>Decision logic</strong>
+</div>
+
+<div class="d-head">
+    <h1>@(S.Item(1)?.Title ?? DeskSeed.RequestLines[0].Title)</h1>
+    <span class="d-pill">Rule set @DeskRules.GioSet @DeskRules.GioVersion · effective @DeskFmt.ShortYear(DeskRules.GioEffective)</span>
+    <span class="d-pill">Engine run @(LastGioRun is { } run ? DeskFmt.Stamp(run.At) : "—")</span>
+    <div class="d-actions">
+        <button type="button" class="d-btn" @onclick="() => ShowTrace = !ShowTrace">@(ShowTrace ? "Hide full trace" : "Show full trace")</button>
+        @if (Decision is { } d)
+        {
+            <span class="d-pill green" style="height:40px; padding:0 16px">✓ @d.Outcome by @d.By · @DeskFmt.Stamp(d.At)</span>
+        }
+        else
+        {
+            <button type="button" class="d-btn orange" disabled="@(!E.Gio.Eligible || S.Item(1) is null)" @onclick="() => Approve(false)">Approve increase</button>
+        }
+    </div>
+</div>
+
+@if (ShowTrace)
+{
+    <section class="d-card d-trace">
+        <div class="d-card-head"><h2>Full trace</h2><span class="d-muted d-small">rules engine runs and every tool call on this item</span></div>
+        <table class="d-table tight">
+            <thead><tr><th>When</th><th>Rule set</th><th>Version</th><th>Result</th><th>By</th></tr></thead>
+            <tbody>
+                @foreach (var er in S.EngineRuns().AsEnumerable().Reverse())
+                {
+                    <tr><td class="num">@DeskFmt.Stamp(er.At)</td><td>@er.RuleSet</td><td>@er.Version</td><td>@er.Summary</td><td class="d-src">@er.By</td></tr>
+                }
+            </tbody>
+        </table>
+        <div class="d-sep"></div>
+        <ToolCalls Calls="TraceCalls" ShowMode="true" Empty="No tool calls on this item yet." />
+    </section>
+}
+
+<section class="d-card d-lanes">
+    <div class="d-lane-title"><strong>Contractual</strong> · <strong>guaranteed insurability option</strong> · if all pass, the increase must be granted</div>
+    <div class="d-flow">
+        @foreach (var c in E.Gio.Checks)
+        {
+            <div class="d-rule @c.Result">
+                <div class="d-rule-id">@c.Id · @c.Clause</div>
+                <div class="d-rule-q">@c.Question</div>
+                <div class="d-rule-r">@Mark(c.Result) @c.Detail</div>
+                @if (c.Sub is { } sub)
+                {
+                    <div class="d-rule-s">@sub</div>
+                }
+            </div>
+            <span class="d-arrow">→</span>
+        }
+        <div class="d-outcome @E.Gio.OutcomeKind">
+            <div class="h">@E.Gio.Outcome</div>
+            <div class="s">@E.Gio.OutcomeSub</div>
+        </div>
+    </div>
+    <div class="d-sep"></div>
+    <div class="d-lane-title"><strong>Guidelines</strong> · <strong>exposure checks</strong> · inform the underwriter, don't override the contract</div>
+    <div class="d-flow">
+        @foreach (var c in E.Guidelines.Checks)
+        {
+            <div class="d-rule @c.Result">
+                <div class="d-rule-id">@c.Id@(c.Id.StartsWith("FIN") ? $" · {DeskRules.FinNorthvaleLive.Version}" : "")</div>
+                <div class="d-rule-q">@c.Question</div>
+                <div class="d-rule-r">@Mark(c.Result) @c.Detail</div>
+                @if (c.Sub is { } sub)
+                {
+                    <div class="d-rule-s">@sub</div>
+                }
+            </div>
+            <span class="d-arrow">→</span>
+        }
+        <div class="d-outcome @E.Guidelines.OutcomeKind">
+            <div class="h">@E.Guidelines.Outcome</div>
+            <div class="s">@E.Guidelines.OutcomeSub</div>
+        </div>
+    </div>
+</section>
+
+<div class="d-logic-bottom">
+    <section class="d-card">
+        <div class="d-card-head"><h2>Inputs</h2><span class="d-link">each value traced to its source</span></div>
+        <table class="d-table">
+            <thead><tr><th>Input</th><th>Value</th><th>Source</th></tr></thead>
+            <tbody>
+                @foreach (var i in E.Inputs)
+                {
+                    <tr><td>@i.Input</td><td class="num">@i.Value</td><td class="d-src">@i.Source</td></tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    <section class="d-card">
+        <div class="d-card-head"><h2>What if…</h2></div>
+        <label class="d-toggle"><input type="checkbox" checked="@W.CountPending" @onchange="e => W = W with { CountPending = (bool)e.Value! }" /> Count the pending application</label>
+        <label class="d-toggle"><input type="checkbox" checked="@W.GroupAt50" @onchange="e => W = W with { GroupAt50 = (bool)e.Value! }" /> Count group cover at 50%</label>
+        <div class="d-range">
+            <div class="d-range-head"><span>Increase requested</span><strong>@DeskFmt.Money(W.Increase)</strong></div>
+            <input type="range" min="0" max="1000000" step="50000" value="@W.Increase" aria-label="Increase requested" @oninput="SetIncrease" />
+            <div class="ends"><span>$0</span><span>$1m</span></div>
+        </div>
+        <div class="d-try">
+            <p><strong>Try: </strong>@string.Join(" ", E.Hints.Select((h, i) => i == 0 ? h : char.ToUpperInvariant(h[0]) + h[1..]))</p>
+        </div>
+        @if (W != new WhatIf())
+        {
+            <button type="button" class="d-btn sm ghost" style="margin-top:8px" @onclick="() => W = new WhatIf()">Reset to the case's inputs</button>
+        }
+    </section>
+
+    <section class="d-card ai">
+        <div class="d-card-head"><span class="d-ai-pill">Recommended action</span></div>
+        @if (Action is { } a)
+        {
+            <p>
+                @a.Recommendation
+                @foreach (var r in a.Reasons)
+                {
+                    @(" " + r.Text)<Cites Items="r.Cites" />
+                }
+            </p>
+            <p style="font-weight:600; margin:12px 0 6px">@(Decision is null ? "Agent will" : "On your approval the desk ran")</p>
+            <div class="d-agentwill">
+                <ul class="d-calls">
+                    @foreach (var call in a.PlannedCalls)
+                    {
+                        var (name, args) = DeskText.SplitCall(call);
+                        <li><b>@name</b>@args @if (Ran(call))
+                            {
+                                <span class="r">✓</span>
+                            }</li>
+                    }
+                </ul>
+            </div>
+            @if (EditNote)
+            {
+                <label class="d-label" for="note">Exposure note for @DeskSeed.ApplicationNumber</label>
+                <textarea id="note" class="d-textarea" @bind="NoteText"></textarea>
+            }
+            <div class="d-row" style="margin-top:12px">
+                @if (Decision is null)
+                {
+                    <button type="button" class="d-btn orange" disabled="@(!E.Gio.Eligible)" @onclick="() => Approve(true)">@(S.ExposureShared ? "Approve increase" : "Approve and share note")</button>
+                    @if (!S.ExposureShared)
+                    {
+                        @if (EditNote)
+                        {
+                            <button type="button" class="d-btn" @onclick="SaveNote">Save note</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="d-btn" @onclick="StartEdit">Edit note</button>
+                        }
+                    }
+                }
+                else
+                {
+                    <span class="d-pill green">✓ Approved@(S.ExposureShared ? " · exposure note shared" : "")</span>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="d-empty">@(Running("item1") ? "The evidence reasoning agent is running the rules engine…" : "No recommendation yet.")</p>
+        }
+        <AiProv TaskKey="item1" Blocked="Decision is not null" />
+    </section>
+</div>
+
+<DeskToast Message="@Toast" OnClose="() => Toast = null" />
+
+@code {
+    [Parameter] public string CaseNumber { get; set; } = "";
+
+    private static string Base => $"desk/cases/{DeskSeed.CaseNumber}";
+
+    private WhatIf W { get; set; } = new();
+    private bool ShowTrace { get; set; }
+    private bool EditNote { get; set; }
+    private string NoteText { get; set; } = "";
+
+    private EngineResult E => DeskRules.Evaluate(W, S);
+    private ItemDecision? Decision => S.Item(1)?.Decision;
+    private ActionPayload? Action => S.Rec("item1")?.As<ActionPayload>();
+    private EngineRunRecord? LastGioRun => S.EngineRuns().LastOrDefault(r => r.RuleSet == DeskRules.GioSet);
+
+    private IReadOnlyList<ToolCall> TraceCalls
+    {
+        get
+        {
+            var runId = S.Rec("item1")?.RunId;
+            return S.ToolCalls().Where(t => (runId is not null && t.RunId == runId) || t.Display.Contains("item 1") || (t.Mode == "approval" && t.Display.Contains(DeskSeed.ApplicationNumber))).ToList();
+        }
+    }
+
+    private static string Mark(string result) => result switch { "pass" => "✓", "warn" => "⚠", "fail" => "✕", _ => "" };
+
+    private bool Ran(string call) => call switch
+    {
+        var c when c.StartsWith("rules.evaluate", StringComparison.Ordinal) => LastGioRun is not null,
+        var c when c.StartsWith("dataverse.create", StringComparison.Ordinal) => S.ExposureShared,
+        var c when c.StartsWith("dataverse.update", StringComparison.Ordinal) => Decision is not null,
+        _ => false,
+    };
+
+    private void SetIncrease(ChangeEventArgs e)
+    {
+        if (decimal.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v))
+            W = W with { Increase = v };
+    }
+
+    private void StartEdit()
+    {
+        NoteText = S.NoteDraft ?? DeskOffline.ExposureNote(S);
+        EditNote = true;
+    }
+
+    private void SaveNote()
+    {
+        if (!string.IsNullOrWhiteSpace(NoteText)) Act.SaveNoteDraft(NoteText.Trim());
+        EditNote = false;
+    }
+
+    private void Approve(bool share)
+    {
+        if (EditNote && !string.IsNullOrWhiteSpace(NoteText)) Act.SaveNoteDraft(NoteText.Trim());
+        Report(Act.ApproveIncrease(share));
+        EditNote = false;
+    }
+}

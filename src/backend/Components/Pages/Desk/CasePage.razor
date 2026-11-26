@@ -1,0 +1,184 @@
+@page "/desk/cases/{CaseNumber}"
+@layout DeskLayout
+@rendermode InteractiveServer
+@inherits DeskComponent
+
+<PageTitle>@DeskSeed.CaseNumber — Aisha Khan · alteration request</PageTitle>
+
+<div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>@DeskSeed.CaseNumber</strong></div>
+
+<div class="d-head">
+    <h1>@DeskSeed.Aisha.Name · alteration request</h1>
+    @if (!S.RequestArrived)
+    {
+        <span class="d-pill">Awaiting the request</span>
+    }
+    else if (S.Variation is not null)
+    {
+        <span class="d-pill green">Closed · variation sent</span>
+    }
+    else
+    {
+        <span class="d-pill indigo">In progress</span>
+    }
+    <span class="d-pill">Day @Day</span>
+    <span class="d-pill orange">Linked: @DeskSeed.ApplicationNumber</span>
+    <div class="d-actions">
+        <a class="d-btn" href="@($"desk/customers/{DeskSeed.Aisha.Id}/map")">Relationship map</a>
+        <a class="d-btn primary" href="@($"{Base}/decisions")">Finalise case</a>
+    </div>
+</div>
+
+@if (S.Redactions().FirstOrDefault() is { } r)
+{
+    var doc = DeskSeed.Document(r.DocumentId);
+    <div class="d-banner">
+        <DeskIcon Name="shield-check" />
+        <div class="txt">
+            <strong>@S.Redactions().Sum(x => x.Passages) passage withheld: @r.Category</strong> (@doc.ShortName.ToLowerInvariant(), p.@r.Page).
+            Removed from the working copy before any person or AI read it. Original kept in the secured store · Audit @r.AuditId.
+            <AiProv TaskKey="screen" />
+        </div>
+        <a class="d-link" href="desk/audit#redactions">View audit</a>
+    </div>
+}
+else if (S.RequestArrived)
+{
+    <div class="d-banner pending">
+        <DeskIcon Name="shield" />
+        <div class="txt">
+            @(Running("screen") ? "Screening every document for genetic test content before anyone reads it…" : "Documents are screened for genetic test content before review.")
+            <AiProv TaskKey="screen" />
+        </div>
+    </div>
+}
+
+@if (!S.RequestArrived)
+{
+    <section class="d-card"><p class="d-empty">The adviser's request hasn't arrived yet. Replay it from the <a href="desk">desk home</a>.</p></section>
+}
+else
+{
+    <div class="d-items">
+        @* Item 1: contractual — the insurability option *@
+        <section class="d-card d-item c1">
+            <div class="d-item-head">
+                <span class="d-num">1</span>
+                <h2>@Title(1)</h2>
+                @Status(1, "Ready")
+            </div>
+            <div class="d-sub">Guaranteed insurability option · contractual right</div>
+            <ul class="d-checks grow">
+                <li>
+                    <span class="d-ck @(Gio.Eligible ? "ok" : "bad")">@(Gio.Eligible ? "✓" : "✕")</span>
+                    <div><strong>@Gio.Checks.Count option conditions</strong><span class="d-sub">Event, 90-day window, @DeskFmt.Compact(DeskRules.GioCap) cap, age, no open claim: @(Gio.Eligible ? "all met" : "not all met")</span></div>
+                </li>
+                <li>
+                    <span class="d-ck @(Gl.TreatyInside ? "ok" : "warn")">@(Gl.TreatyInside ? "✓" : "!")</span>
+                    <div><strong>Treaty (Northvale Life)</strong><span class="d-sub">New total @DeskFmt.Compact(Gl.Exposure.NorthvaleTotal) · within @DeskFmt.Compact(DeskSeed.TreatyNorthvale.AutoLimit) auto limit</span></div>
+                </li>
+                <li>
+                    <span class="d-ck @(Gl.Over > 0 ? "warn" : "ok")">@(Gl.Over > 0 ? "!" : "✓")</span>
+                    <div><strong>Exposure across group</strong><span class="d-sub">@DeskFmt.Compact(Gl.Exposure.Total) vs @DeskFmt.Compact(Gl.Limit) guideline · @(S.ExposureShared ? "note sent to linked case" : "note not shared yet")</span></div>
+                </li>
+            </ul>
+            @if (S.Item(1)?.Decision is { } d1)
+            {
+                <div class="d-sub">@d1.Outcome by @d1.By · @DeskFmt.Stamp(d1.At)</div>
+            }
+            <div><a class="d-btn" href="@($"{Base}/items/1")">Open decision logic</a></div>
+        </section>
+
+        @* Item 2: judgement — the exclusion review *@
+        <section class="d-card d-item c2">
+            <div class="d-item-head">
+                <span class="d-num">2</span>
+                <h2>@Title(2)</h2>
+                @Status(2, "Reasoning ready")
+            </div>
+            <div class="d-sub">Medical underwriting · 3 documents (screened) and 1 claim summary</div>
+            @if (Chain is { } c)
+            {
+                <div><span class="d-ai-pill">Suggested: @Verb(c.Outcome)</span></div>
+                <p class="grow">
+                    @Summary(c). Matches manual rule @RuleShort(c.Manual.Rule).
+                    <span class="d-chip">@c.Evidence.Count sources</span>
+                </p>
+                @if (S.Rec("similar2") is not null)
+                {
+                    <div class="d-quote"><strong>@Removed of @DeskSeed.PastDecisions.Count</strong> similar decisions across both books removed the exclusion.</div>
+                }
+            }
+            else
+            {
+                <p class="d-empty grow">@(Running("item2") ? "The evidence reasoning agent is reading the screened evidence…" : "No reasoning yet.")</p>
+            }
+            <div><a class="d-btn primary" href="@($"{Base}/items/2")">Open AI reasoning</a></div>
+        </section>
+
+        @* Item 3: judgement — the build loading review *@
+        <section class="d-card d-item c3">
+            <div class="d-item-head">
+                <span class="d-num">3</span>
+                <h2>@Title(3)</h2>
+                @Status(3, "Needs decision")
+            </div>
+            <div class="d-sub">Loading applied 2012 for BMI @Build.Bmi2012</div>
+            <table class="d-table d-measure">
+                <thead><tr><th>Measure</th><th>2012</th><th>Now</th></tr></thead>
+                <tbody>
+                    <tr><td>Weight</td><td>@DeskSeed.Weight2012.ToString("0") kg</td><td><strong>@DeskSeed.Aisha.WeightKg.ToString("0") kg</strong></td></tr>
+                    <tr><td>BMI</td><td>@Build.Bmi2012</td><td><strong>@Build.BmiNow</strong></td></tr>
+                    <tr><td>Measured</td><td class="d-sub">Application</td><td class="d-sub">GP, @DeskFmt.ShortYear(DeskSeed.GpMeasured)</td></tr>
+                </tbody>
+            </table>
+            <p class="d-sub grow">Weight loss over the last 9 months. <span class="d-chip">GP p.1</span></p>
+            <div class="d-row">
+                <a class="d-btn primary" href="@($"{Base}/decisions#loading")">Open decision</a>
+                <a class="d-btn ghost" href="@($"{Base}/items/3")">AI reasoning</a>
+            </div>
+        </section>
+    </div>
+}
+
+<DeskToast Message="@Toast" OnClose="() => Toast = null" />
+
+@code {
+    [Parameter] public string CaseNumber { get; set; } = "";
+
+    private static string Base => $"desk/cases/{DeskSeed.CaseNumber}";
+
+    private static int Day
+    {
+        get
+        {
+            var today = DateOnly.FromDateTime(DeskFmt.Local(DateTimeOffset.UtcNow).DateTime);
+            return Math.Max(1, today.DayNumber - DeskSeed.Received.DayNumber + 1);
+        }
+    }
+
+    private static GioResult Gio => DeskRules.EvaluateGio(DeskRules.GioCap);
+    private GuidelineResult Gl => DeskRules.EvaluateGuidelines(new WhatIf(), S);
+    private static BuildResult Build => DeskRules.EvaluateBuild();
+    private ChainPayload? Chain => S.Rec("item2")?.As<ChainPayload>();
+    private static int Removed => DeskSeed.PastDecisions.Count(d => d.Outcome == "Removed");
+
+    private string Title(int n) => S.Item(n)?.Title ?? DeskSeed.RequestLines.First(l => l.N == n).Title;
+
+    private RenderFragment Status(int n, string ready) => S.Item(n) switch
+    {
+        null => @<span class="d-pill">Intake…</span>,
+        { Decision: { } d } => @<span class="d-pill green">@(n == 1 ? d.Outcome : $"Decided · {d.Outcome}")</span>,
+        _ when S.ActiveRun($"item{n}") is not null => @<span class="d-pill indigo"><span class="d-spin"></span> Working</span>,
+        _ when n == 3 || S.Rec($"item{n}") is null => @<span class="d-pill amber">Needs decision</span>,
+        _ => @<span class="d-pill indigo">@ready</span>,
+    };
+
+    private static string Verb(string outcome) => outcome.Split(' ')[0].ToLowerInvariant();
+
+    private static string RuleShort(string rule) => rule.Contains('·') ? rule.Split('·')[1].Trim() : rule;
+
+    /// <summary>The first findings as one sentence: "Mechanical lumbar strain, 2011; one flare-up in 2019…".</summary>
+    private static string Summary(ChainPayload c) =>
+        string.Join("; ", c.Findings.Take(3).Select((f, i) => i == 0 || f.Text.Length < 2 || char.IsUpper(f.Text[1]) ? f.Text.TrimEnd('.') : char.ToLowerInvariant(f.Text[0]) + f.Text[1..].TrimEnd('.')));
+}

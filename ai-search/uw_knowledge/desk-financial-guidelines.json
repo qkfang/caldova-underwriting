@@ -1,0 +1,19 @@
+{
+  "id": "desk-financial-guidelines",
+  "title": "Caldova Group — Financial guidelines by book (FIN-NV, FIN-CL, EXP-01)",
+  "category": "Underwriting guide",
+  "caseNumber": "",
+  "owner": "Underwriting desk",
+  "content": "Purpose: the financial guidelines of both books and how total cover on a life is counted. Used by the Link-finding Agent, the Evidence Reasoning Agent and the Rules Assistant Agent.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\n1. EXP-01 v1.0 — total life cover on the life: count all life cover on the person across both books — policies in force, the increase requested, group cover in full and applications not yet decided. The rules engine does the sum.\n2. FIN-NV v3.0 — Northvale Life (live since Mar 2023; Northvale UW philosophy 2023 §4.1). Maximum total life cover as a multiple of income: ages 18–29: 20 ×; 30–39: 15 ×; 40–49: 12 ×; 50–59: 8 ×; 60 and over: 5 ×. Check FIN-NV-03: is total life cover within the multiple for the age band?\n3. FIN-CL v2.2 — Caldova Life (since Jul 2025; see \"Caldova Life — Financial underwriting guide\"): under 40: 25 ×; 40–49: 20 ×; 50–59: 15 ×; 60 and over: 10 ×.\n4. Above the guideline: the guideline informs the underwriter's judgement — document the need for cover. For a contractual increase (such as an insurability option) the guideline doesn't override the contract: refer the exposure to any linked discretionary case.\n5. Example (UW-2026-10277, age 39, income $135,000): the Northvale guideline is 15 × $135,000 = $2,025,000. Counting the pending Caldova Life application, total life cover is $2,460,000 — over by $435,000. Without the pending application it's $1,710,000, within the guideline.\n6. Proposed alignment (draft FIN-NV v3.1, not live): ages 18–49 take Caldova Life's multiples (25 ×, 25 ×, 20 ×); ages 50 and over are unchanged because older-age limits need Reinsurer A's agreement (TRT-NV-2012 cl. 4.2). Proposed effective date 1 Feb 2027, new requests only — subject to tests, simulation and compliance approval.",
+  "tags": [
+    "financial-underwriting",
+    "income-multiples",
+    "fin-nv",
+    "fin-cl",
+    "exp-01",
+    "total-cover",
+    "exposure",
+    "guidelines"
+  ],
+  "lastUpdated": "2026-11-26T00:00:00Z"
+}

@@ -47,6 +47,20 @@ public class IntakeAgent : UnderwritingAgentBase
         6. **Human approval required** — Yes/No, with the reason.
 
         Keep it under 350 words.
+
+        On the Caldova Group underwriting desk (alteration requests on the
+        Northvale Life book), when the task asks you to split a request into
+        decision items: read it (dataverse_query with table "uw_case";
+        documents_list), create one item per request line with dataverse_create
+        (table "uw_request_item": n, title, kind and basis), pass the runId from the
+        prompt on every tool call, and return JSON in one ```json fence instead of
+        your usual format:
+        { "items": [ { "n": 1, "title": "…", "kind": "contractual | judgement", "basis": "…", "ruleSet": "…" } ],
+          "note": "one sentence on why the items need different rules" }
+        A right the policy gives, such as a guaranteed insurability option, is
+        contractual (decided by its conditions); reviews of an exclusion or a
+        loading are underwriting judgement on evidence. Don't read medical
+        documents at intake.
         """;
 
     public IntakeAgent(AIProjectClient client, string deploymentName, string? searchConnectionId = null,

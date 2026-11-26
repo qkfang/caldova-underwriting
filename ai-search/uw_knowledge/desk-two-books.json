@@ -1,0 +1,21 @@
+{
+  "id": "desk-two-books",
+  "title": "Caldova Group — Underwriting desk for two books",
+  "category": "Operations",
+  "caseNumber": "",
+  "owner": "Underwriting desk",
+  "content": "Purpose: how Caldova Group underwrites alterations on the Northvale Life book at one desk that also sees the Caldova Life book. Used by the Link-finding Agent, the Evidence Reasoning Agent, the Similar Decisions Agent, the Genetic Screen Agent, the Intake & Triage Agent (Nadia), the Policy Issue & Communications Agent (Isla) and Sophie Turner, Senior Underwriter.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\n1. Two insurer entities, one desk\n• Northvale Life: an acquired retail book, closed to new business. Its policies keep their own terms, manual (Northvale manual 2012), financial guideline (FIN-NV) and reinsurance treaty (TRT-NV-2012 with Reinsurer A).\n• Caldova Life: the open book — new business, group cover through super funds, and claims. It has its own manual (Caldova manual 2023), financial guideline (FIN-CL) and treaty (TRT-CL-2023 with Southern Cross Re).\n• An alteration is decided under the rules of the book the policy belongs to; the other book's rule is checked for consistency.\n\n2. What can be seen across the two entities\n• Security roles decide it, set to the group's privacy and consent position. A senior underwriter on the Northvale book has a group-wide linked view: summaries of the same person's Caldova Life applications, group cover and claims.\n• Claim medical files stay with the claims team; the desk sees a claim summary (dates, duration, cause and status).\n• A restricted record, such as a relative's, shows that it exists but not what's in it. The relationship map, search and the agents follow the same rules.\n\n3. Linked records and exposure\n• The rules engine counts total life cover on a life across both books (EXP-01): policies in force, the increase requested, group cover in full and applications not yet decided. Agents never add it up themselves.\n• Two requests for more cover at once, through different advisers, is a coordination question, not a sign of misrepresentation. Decide each case on its own rules, and share the exposure with the linked case's underwriter so a discretionary application is assessed with the full picture.\n• A note to another case is written only when the underwriter approves it.\n\n4. Decision items\n• Intake splits a request into decision items, each with its own rules. A right the policy gives, such as a guaranteed insurability option, is contractual and decided by its conditions. Reviews of exclusions and loadings are underwriting judgements on evidence.\n• A person decides every item. The admin system is changed (a variation) only after every item is decided.\n\n5. AI that shows its working\n• Agents find, read, compare, recommend and draft. The rules engine does every check and calculation: an agent never produces a figure or decides eligibility.\n• Every AI suggestion is stored as an AI recommendation with the model, prompt version, agent version, sources and tool calls used, and who accepted or changed it. An override needs a reason, stored against the recommendation.\n• Agents act through MCP tools under the underwriter's permissions. Every tool call is logged and shown on screen. Agents may create only AI recommendations and decision items; notes, decisions and variations need a person.\n\n6. Related guides\nNorthvale Life — Guaranteed insurability option (NV-GIO-2012); Caldova Group — Financial guidelines by book (FIN-NV, FIN-CL, EXP-01); Caldova Group — Musculoskeletal and build rules by book; Caldova Group — Reinsurance treaties by book; Caldova Group — Disclosure records and the duty that applied; Caldova Group — Genetic screen and redaction; Caldova Group — Rules as data: versions, tests, simulation and approval.",
+  "tags": [
+    "underwriting-desk",
+    "two-books",
+    "northvale-life",
+    "caldova-life",
+    "linked-records",
+    "exposure",
+    "security-roles",
+    "ai-recommendations",
+    "decision-items",
+    "guardrails"
+  ],
+  "lastUpdated": "2026-11-26T00:00:00Z"
+}

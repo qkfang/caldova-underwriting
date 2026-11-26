@@ -22,11 +22,16 @@ public static class AgentsApi
     public static void MapAgentEndpoints(this WebApplication app)
     {
         app.MapPost("/agents/{key}/process", async (HttpContext ctx, string key, AgentProcessRequest request,
-            UnderwritingAgentFactory factory, CaldovaSystems systems, ILoggerFactory loggerFactory) =>
+            UnderwritingAgentFactory factory, CaldovaSystems systems, Desk.DeskAgentRunner desk, Desk.DeskState deskState, ILoggerFactory loggerFactory) =>
         {
             var logger = loggerFactory.CreateLogger("AgentsApi");
             var profile = AgentProfiles.Find(key);
             if (profile is null) { ctx.Response.StatusCode = 404; await ctx.Response.WriteAsJsonAsync(new { error = $"Unknown agent '{key}'." }); return; }
+            if (string.Equals(request.CaseNumber, Desk.DeskSeed.CaseNumber, StringComparison.OrdinalIgnoreCase) || (AgentProfiles.IsDesk(profile) && string.IsNullOrWhiteSpace(request.CaseNumber)))
+            {
+                await RunOnDeskAsync(ctx, profile, desk, deskState);
+                return;
+            }
             var c = ScenarioCases.Find(request.CaseNumber);
             if (c is null) { ctx.Response.StatusCode = 400; await ctx.Response.WriteAsJsonAsync(new { error = "Pick a case." }); return; }
 
@@ -91,6 +96,71 @@ public static class AgentsApi
             }
             await WriteAsync(ctx, "done", envelope, ct);
         });
+    }
+
+    /// <summary>
+    /// Runs the agent's task on the underwriting desk's case (live when Foundry
+    /// is configured). The result is stored on the desk like any other run, so
+    /// the desk's screens show it too.
+    /// </summary>
+    private static async Task RunOnDeskAsync(HttpContext ctx, AgentProfile profile, Desk.DeskAgentRunner desk, Desk.DeskState state)
+    {
+        var ct = ctx.RequestAborted;
+        var task = Desk.DeskRender.TaskFor(profile.Key);
+        ctx.Response.StatusCode = 200;
+        ctx.Response.Headers.ContentType = "text/event-stream";
+        ctx.Response.Headers.CacheControl = "no-cache";
+        ctx.Response.Headers["X-Accel-Buffering"] = "no";
+
+        string? refusal = task switch
+        {
+            null => $"{profile.Name} doesn't work on the underwriting desk.",
+            "changenote" when state.Draft is null => "Grace hasn't drafted a rule change yet. Open the rules studio (/desk/rules) and draft an alignment first.",
+            "changenote" when state.RuleStatus != "Draft" => "The rule change is past drafting: it's with compliance or approved.",
+            _ when !state.RequestArrived => "The adviser's request hasn't arrived on the desk yet. Replay it from /desk first.",
+            _ => null,
+        };
+        if (refusal is not null)
+        {
+            await WriteAsync(ctx, "done", new { mode = "offline", agentNotes = refusal, agentInput = (string?)null, agentRawOutput = (object?)null, note = refusal }, ct);
+            return;
+        }
+
+        var rec = await desk.RunAsync(task!, live: true);
+        if (rec is null)
+        {
+            // Already running on the desk: wait for that run to finish.
+            for (var i = 0; i < 600 && state.ActiveRun(task!) is not null && !ct.IsCancellationRequested; i++)
+                await Task.Delay(500, ct);
+            rec = state.Rec(task!);
+        }
+        if (rec is null)
+        {
+            await WriteAsync(ctx, "done", new { mode = "offline", agentNotes = "No result.", note = "No result." }, ct);
+            return;
+        }
+
+        var run = state.Runs().LastOrDefault(r => r.Id == rec.RunId);
+        var envelope = new
+        {
+            mode = rec.Mode,
+            agentNotes = Desk.DeskRender.Markdown(rec),
+            agentInput = rec.Prompt,
+            agentRawOutput = new
+            {
+                text = rec.RawText,
+                citations = Array.Empty<object>(),
+                responseId = rec.ResponseId,
+                durationMs = rec.DurationMs,
+                sources = rec.Sources,
+                guardNotes = rec.GuardNotes,
+                toolCalls = state.ToolCallsForRun(rec.RunId).Select(t => new { t.Display, t.Result, t.Mode, t.Actor, t.Ok }),
+            },
+            note = rec.Mode == "live"
+                ? $"Live — stored on the desk as AI recommendation {rec.Id}."
+                : run?.Note ?? $"Foundry isn't configured here — offline result, stored on the desk as AI recommendation {rec.Id}.",
+        };
+        await WriteAsync(ctx, "done", envelope, ct);
     }
 
     public static string DefaultQuestion(AgentProfile p, UwCase c) => p.Key switch

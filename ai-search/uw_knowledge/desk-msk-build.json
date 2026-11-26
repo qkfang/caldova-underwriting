@@ -1,0 +1,20 @@
+{
+  "id": "desk-msk-build",
+  "title": "Caldova Group — Musculoskeletal and build rules by book",
+  "category": "Underwriting guide",
+  "caseNumber": "",
+  "owner": "Underwriting desk",
+  "content": "Purpose: the back (musculoskeletal) and build rules of both books, for reviewing exclusions and loadings on Northvale policies. Used by the Evidence Reasoning Agent and the Similar Decisions Agent.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\n1. Back pain\n• NV-2012 · MSK-07 (Northvale manual 2012): back pain, mechanical. No recurrence for 5+ years and no current treatment: consider removing exclusion.\n• NV-2012 · MSK-08 (Northvale manual 2012): back pain with imaging showing disc degeneration or nerve involvement, or surgery: keep or narrow the exclusion (for example to surgery only).\n• CL-2023 · MSK-04 (Caldova manual 2023): back pain, single episode, recovered: 3 years or more symptom-free — standard terms (no exclusion); 12–35 months — lumbar spine exclusion on TPD and income protection; under 12 months — postpone TPD and income protection.\n• Evidence: GP report (history, consultations, imaging, treatment, current duties), physiotherapy discharge, and any claim summary. Claim medical files are restricted to the claims team.\n\n2. Build\n• BUILD-NV-02 (Northvale manual 2012): BMI 18.5–29.9 standard; 30–32.9 +25%; 33–36.9 +50%; 37–39.9 +75%; 40 or more refer. A build loading may be reviewed on GP-measured height and weight, rating on the current build.\n• CL-2023 · BUILD-01 (Caldova manual 2023): BMI 18.5–32.4 standard; 32.5–34.9 +25%; 35–39.9 +50%; 40 or more +100% and refer.\n• Recency is a judgement: when the weight loss is under 12 months old, underwriters have often reduced the loading and set a 12-month review with a new GP measurement, rather than removing it.\n\n3. Similar decisions (both books)\n• Lumbar exclusion reviews, 2021–26: 23 — 19 removed, 3 narrowed (surgery: discectomy, disc surgery, spinal fusion), 1 kept (MRI showed degeneration, UW-2024-3391).\n• Build loading reviews after weight loss, 2022–26: 14 — 8 removed, 5 reduced with a 12-month review (loss under 12 months), 1 kept (weight regained).\nSimilar decisions inform; they don't decide.",
+  "tags": [
+    "musculoskeletal",
+    "back-pain",
+    "lumbar-exclusion",
+    "msk-07",
+    "msk-04",
+    "build",
+    "bmi",
+    "loading-review",
+    "similar-decisions"
+  ],
+  "lastUpdated": "2026-11-26T00:00:00Z"
+}

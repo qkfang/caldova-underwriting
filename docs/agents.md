@@ -5,7 +5,7 @@
 ## Shared design
 
 - **Base class** — `UnderwritingAgentBase` adds the same tools to every agent: Azure AI Search over `uw_knowledge` (simple query, top 5), web search (Web IQ, no connection needed), and the MCP tool `caldova-uw-mcp` filtered to the agent's own tools. It appends the **shared guardrails** to every agent's instructions (people decide; no genetic test results; manual-based decisions; never accuse; minimise health information; cite by title; never invent figures).
-- **Publishing** — `BaseAgent` publishes each distinct definition once (`CreateAgentVersion`, fingerprinted and cached, retrying 409/412 conflicts) and pins the responses client to that version. `dotnet run -- --publish` in `src/agent` publishes all nine; the backend publishes on first use.
+- **Publishing** — `BaseAgent` publishes each distinct definition once (`CreateAgentVersion`, fingerprinted and cached, retrying 409/412 conflicts) and pins the responses client to that version. `dotnet run -- --publish` in `src/agent` publishes all fourteen; the backend publishes on first use.
 - **Running** — streaming Responses API calls; MCP tool approvals are auto-approved because every tool is read-only or guarded by the workflow (for example `policy_issue` refuses without a human approval).
 - **Profiles** — `AgentProfiles` holds each agent's key, Foundry name, person, role, stage, accent and allowed MCP tools, shared by the CLI and the backend.
 
@@ -22,6 +22,20 @@
 | 7 | Policy Issue & Communications | `uw-issue-agent` | Isla, Policy Issue & Communications Officer | Issue | `decision_getApprovalStatus`, `policy_issue`, `comms_generateLetter`, `crm_updateCase`, `adviser_checkRegistration` | Approval check, policy admin actions, letters, adviser message, next steps |
 | 8 | Quality Assurance | `uw-quality-agent` | Quinn, Quality & Compliance Lead | Assure | `qa_getCaseFile`, `decision_checkAuthority` | QA scorecard, score, findings, coaching |
 | 9 | Team Leader | `uw-team-leader-agent` | Tessa, Underwriting Team Leader | All stages | `workbench_getPipeline`, `rules_runAutomatedUnderwriting`, `qa_getCaseFile` | Case plan (JSON + plain English); pipeline review |
+
+## The underwriting desk
+
+Five more agents work on the underwriting desk (`/desk`, see [desk.md](desk.md)), where Caldova Group underwrites alterations on the acquired Northvale Life book with the Caldova Life book in view. They append the **desk guardrails** (`UnderwritingAgentBase.DeskGuardrails`): security roles across two entities, the rules engine does every figure, screened copies only, a person decides, cite every finding, pass the run id, short JSON for screen panels.
+
+| # | Agent | Foundry name | Supports | MCP tools | Output (JSON) |
+|---|---|---|---|---|---|
+| 10 | Link-finding | `uw-link-agent` | Sophie, Senior Underwriter | `dataverse_search`, `dataverse_query`, `rules_evaluate`, `documents_list` | What you need to know, link found, suggested step, why / why not, exposure note |
+| 11 | Genetic Screen | `uw-genetic-screen-agent` | Quinn, Quality & Compliance Lead | `documents_list`, `screen_genetic` | Banner and documents screened |
+| 12 | Evidence Reasoning | `uw-reasoning-agent` | Sophie, Senior Underwriter | `screen_genetic`, `documents_read`, `dataverse_query`, `manual_lookup`, `rules_evaluate`, `dataverse_searchDecisions`, `dataverse_create` | Action (contractual item), evidence chain (exclusion) or loading suggestion — cited, with confidence and what would change it |
+| 13 | Similar Decisions | `uw-similar-decisions-agent` | Sophie, Senior Underwriter | `dataverse_searchDecisions`, `manual_lookup` | How comparable cases went and why the outliers differed |
+| 14 | Rules Assistant | `uw-rules-agent` | Grace, Rules Owner | `rules_getRuleSet`, `rules_runTests`, `rules_simulate`, `manual_lookup` | Change note, version for advisers, edge cases, impact |
+
+Nadia's and Isla's agents also work on the desk: their instructions have a desk section, and their allow-lists add `dataverse_query`, `documents_list`, `dataverse_create` (intake) and `admin_getPolicy`, `admin_sendVariation`, `dataverse_query` (issue). `DeskAgentRunner` runs each desk task (live through MCP, live with the tool results in the prompt, or offline), parses the JSON, applies `DeskGuard` and stores the result as an AI recommendation; people accept or override it on the screens.
 
 ## How the workbench orchestrates them
 

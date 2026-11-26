@@ -5,7 +5,9 @@ using CaldovaUnderwriting.App.Services;
 
 // Underwriting Team in a Day — the Caldova Life underwriting workbench.
 // Hosts the agent console (/), the Underwriting Workbench (/workbench) where the
-// agent team works a case end to end, one page per agent (/agents/{key}), the
+// agent team works a case end to end, the underwriting desk (/desk: one desk for
+// two books — customer 360, relationship map, decision logic, AI reasoning,
+// decisions and the rules studio), one page per agent (/agents/{key}), the
 // architecture view (/architecture), the APIs behind them, the generated
 // letters (/letters/{id}) and the MCP server the Foundry agents call (/mcp).
 
@@ -36,13 +38,24 @@ builder.Services.AddSingleton<CaseStateStore>();
 builder.Services.AddSingleton<CaldovaSystems>();
 builder.Services.AddSingleton<WorkbenchService>();
 
+// The underwriting desk (one desk for two books): simulated Dataverse tables,
+// the rules engine, the desk's MCP tools and the agents that show their working.
+builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskState>();
+builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskTools>();
+builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskAgentRunner>();
+builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskActions>();
+
 // MCP server (label caldova-uw-mcp) with the tools the agents call.
 builder.Services.AddMcpServer()
     .WithHttpTransport(options => { options.Stateless = true; })
-    .WithTools<UnderwritingMcpTools>();
+    .WithTools<UnderwritingMcpTools>()
+    .WithTools<DeskMcpTools>();
 builder.Services.AddCors();
 
 var app = builder.Build();
+
+// The desk starts on the morning the request arrived, with the agents' offline results in.
+app.Services.GetRequiredService<CaldovaUnderwriting.App.Desk.DeskAgentRunner>().ResetMorning();
 
 if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error", createScopeForErrors: true);

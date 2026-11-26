@@ -1,0 +1,19 @@
+{
+  "id": "desk-disclosure-records",
+  "title": "Caldova Group — Disclosure records and the duty that applied",
+  "category": "Operations",
+  "caseNumber": "",
+  "owner": "Quality & Compliance",
+  "content": "Purpose: how disclosure answers are kept as data with the exact wording and the duty that applied, so claims can rely on them. Used by the Policy Issue & Communications Agent (Isla), the Intake & Triage Agent and the claims workbench.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\n1. Which duty applied: the duty of disclosure for consumer life insurance contracts entered into before 5 Oct 2021; the duty to take reasonable care not to make a misrepresentation for contracts entered into, or varied, from 5 Oct 2021 (see \"Rule — Duty to take reasonable care (Insurance Contracts Act)\").\n2. What's stored: each question's exact wording, the answer, the date, the duty that applied and how it was explained. An alteration's new answers are stored when the variation is sent. A 2012 application's 42 questions are held as data under the duty of disclosure.\n3. At claim time: the claims workbench reads the answers directly, so it knows exactly what was asked, when and under which duty.\n4. Letters: say which duty applied to the new answers; offer the information relied on within 10 business days (medical detail through the client's GP); offer a review, then internal dispute resolution, then AFCA. Don't state premiums: the policy schedule confirms them.\n5. Never: suggest misrepresentation or fraud without evidence, or mention withheld genetic content.",
+  "tags": [
+    "disclosure",
+    "duty-of-disclosure",
+    "reasonable-care",
+    "misrepresentation",
+    "variation",
+    "claims",
+    "letters",
+    "afca"
+  ],
+  "lastUpdated": "2026-11-26T00:00:00Z"
+}

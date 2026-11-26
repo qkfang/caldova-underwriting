@@ -1,0 +1,74 @@
+@page "/desk/search"
+@layout DeskLayout
+@inject DeskState S
+
+<PageTitle>Search — underwriting desk</PageTitle>
+
+<div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>Search</strong></div>
+<div class="d-head">
+    <h1>@(string.IsNullOrWhiteSpace(Q) ? "Search" : $"Results for \u201c{Q}\u201d")</h1>
+    <span class="d-pill">@Results.Count result@(Results.Count == 1 ? "" : "s")</span>
+</div>
+
+<section class="d-card" style="max-width:980px">
+    @if (Results.Count == 0)
+    {
+        <p class="d-empty">Nothing found. Try a name, a policy, case or application number, or a document.</p>
+    }
+    else
+    {
+        <ul class="d-linked">
+            @foreach (var r in Results)
+            {
+                <li>
+                    <span class="d-pill sq @(r.Book == Books.Northvale ? "nv" : r.Book == Books.Caldova ? "cl" : null)">@r.Kind</span>
+                    <div>
+                        @if (r.Href is { } href)
+                        {
+                            <a href="@href"><strong>@r.Title</strong></a>
+                        }
+                        else
+                        {
+                            <strong>@r.Title</strong>
+                        }
+                        <div class="d-sub">@r.Sub</div>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    <p class="d-small d-muted" style="margin-top:12px">Search follows your security role: restricted records show that they exist, not what's in them.</p>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] public string? Q { get; set; }
+
+    private record Hit(string Kind, string Title, string Sub, string? Book, string? Href, string Text);
+
+    private List<Hit> Results
+    {
+        get
+        {
+            var q = (Q ?? "").Trim();
+            if (q.Length == 0) return [];
+            var c = $"desk/cases/{DeskSeed.CaseNumber}";
+            var all = new List<Hit>
+            {
+                new("Person", DeskSeed.Aisha.Name, $"{DeskRules.AishaAge} · {DeskSeed.Aisha.Suburb} {DeskSeed.Aisha.State} · {DeskSeed.Aisha.Occupation} · customer since {DeskSeed.Aisha.CustomerSince}", null, $"desk/customers/{DeskSeed.Aisha.Id}", "aisha khan customer person"),
+                new("Person", DeskSeed.Omar.Name, "Restricted: a related record exists; your role can't open it", null, $"desk/customers/{DeskSeed.Omar.Id}", "omar khan spouse person"),
+                new("Policy", S.CurrentPolicy.Number, $"{S.CurrentPolicy.Product} · {S.CurrentPolicy.Status} · life {DeskFmt.Money(S.CurrentPolicy.Benefits[0].SumInsured)}", Books.Northvale, $"desk/customers/{DeskSeed.Aisha.Id}", "policy northvale protect aisha"),
+                new("Case", DeskSeed.CaseNumber, $"Alteration request · {DeskSeed.Aisha.Name} · {S.DecidedCount()} of {DeskSeed.RequestLines.Count} decided", Books.Northvale, c, "case alteration aisha uw"),
+                new("Application", DeskSeed.ApplicationNumber, $"{DeskFmt.Money(DeskSeed.Application.Life)} life · {DeskSeed.Application.Status} · lodged {DeskFmt.Short(DeskSeed.ApplicationLodged)} by {DeskSeed.Nair.Name}", Books.Caldova, $"desk/customers/{DeskSeed.Aisha.Id}/map?select=application", "application new business aisha"),
+                new("Group cover", DeskSeed.Group.Fund, $"{DeskSeed.Group.Id} · death and TPD {DeskFmt.Money(DeskSeed.Group.DeathTpd)} · {DeskSeed.Group.Extra}", Books.Caldova, $"desk/customers/{DeskSeed.Aisha.Id}/map?select=group", "group cover super kestrel aisha"),
+                new("Claim", $"{DeskSeed.Claim.Type} {DeskSeed.Claim.Year}", $"{DeskSeed.Claim.Id} · {DeskSeed.Claim.Status} · summary only", Books.Caldova, $"desk/customers/{DeskSeed.Aisha.Id}/map?select=claim", "claim salary continuance lumbar aisha"),
+                new("Adviser", DeskSeed.Moretti.Name, $"{DeskSeed.Moretti.Practice} · {DeskSeed.Moretti.Id}", Books.Northvale, $"desk/customers/{DeskSeed.Aisha.Id}/map?select=moretti", "adviser daniel moretti"),
+                new("Adviser", DeskSeed.Nair.Name, $"{DeskSeed.Nair.Practice} · {DeskSeed.Nair.Id}", Books.Caldova, $"desk/customers/{DeskSeed.Aisha.Id}/map?select=nair", "adviser priya nair"),
+                new("Employer", DeskSeed.Employer.Name, $"{DeskSeed.Employer.Id} · since {DeskSeed.Employer.Since}", null, $"desk/customers/{DeskSeed.Aisha.Id}/map?select=employer", "employer pharmacy"),
+                new("Rule set", "FIN-NV · financial guideline", "Northvale Life · income multiples by age", Books.Northvale, "desk/rules", "rules fin guideline multiple"),
+            };
+            all.AddRange(DeskSeed.Documents.Select(d => new Hit("Document", d.Title, $"{d.FileName} · {d.Source}{(S.Redactions().Any(r => r.DocumentId == d.Id) ? " · 1 passage withheld (genetic)" : "")}", null, c, $"document {d.FileName} {d.ShortName}")));
+            all.AddRange(DeskSeed.PastDecisions.Concat(DeskSeed.PastBuildDecisions).Select(p => new Hit("Past decision", p.Case, $"{p.Year} · {p.Book} · {p.Outcome} · {p.Summary}", p.Book, null, $"decision {p.Topic}")));
+            return all.Where(h => $"{h.Title} {h.Sub} {h.Text}".Contains(q, StringComparison.OrdinalIgnoreCase)).Take(40).ToList();
+        }
+    }
+}

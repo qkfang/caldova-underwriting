@@ -13,6 +13,7 @@
         </p>
         <div class="uw-hero-actions">
             <a class="uw-btn uw-btn-solid" href="workbench">Open the Underwriting Workbench →</a>
+            <a class="uw-btn uw-btn-outline" href="desk">Open the underwriting desk</a>
             <a class="uw-btn uw-btn-outline" href="#team">Meet the agents</a>
         </div>
     </div>
@@ -35,7 +36,37 @@
                     </a>
                 </li>
             }
+            <li>
+                <a href="desk">
+                    <span class="uw-board-icon" style="--accent:#f97316">🔗</span>
+                    <span>
+                        <span class="uw-board-name">@DeskSeed.Aisha.Name</span><br />
+                        <span class="uw-board-meta">Alteration across two books · @DeskSeed.CaseNumber</span>
+                    </span>
+                    <span class="uw-pill info">Underwriting desk</span>
+                </a>
+            </li>
         </ul>
+    </div>
+</section>
+
+<section class="uw-section">
+    <div class="uw-section-head">
+        <h2>The underwriting desk: AI that shows its working</h2>
+        <p>
+            One desk for two books. Caldova Group bought Northvale Life's retail book; @DeskSeed.Underwriter underwrites alterations on it
+            and sees everything linked to the same person in Caldova Life's book — a customer 360, a relationship map, decision logic drawn
+            as a flow with what-if, the AI's reasoning with every step cited, decisions with the disclosure record, and a rules studio.
+            <a href="desk">Open the desk →</a>
+        </p>
+    </div>
+    <div class="uw-systems">
+        @foreach (var agent in AgentProfiles.Desk)
+        {
+            <a class="uw-chip" style="--accent:@agent.Accent" href="@($"agents/{agent.Key}")">@agent.Icon @agent.Department</a>
+        }
+        <span class="uw-chip" style="--accent:#0f766e">📥 Intake (Nadia)</span>
+        <span class="uw-chip" style="--accent:#0f766e">📨 Letters and variations (Isla)</span>
     </div>
 </section>
 
@@ -88,7 +119,7 @@
         <p>Each agent supports one person. Open an agent to see its instructions and tools, and try it on any case.</p>
     </div>
     <div class="uw-agent-grid">
-        @foreach (var agent in AgentProfiles.All)
+        @foreach (var agent in AgentProfiles.Team)
         {
             <a class="uw-card uw-agent-card" style="--accent:@agent.Accent" href="@($"agents/{agent.Key}")">
                 <div class="uw-agent-top">

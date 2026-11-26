@@ -1,0 +1,20 @@
+{
+  "id": "case-uw-2026-10277",
+  "title": "Case file — UW-2026-10277 (Aisha Khan)",
+  "category": "Case file",
+  "caseNumber": "UW-2026-10277",
+  "owner": "Underwriting desk",
+  "content": "Case UW-2026-10277: an alteration request on Northvale Protect (2012) policy NV-LT-2012-118843, received Tue 24 Nov 2026 from Daniel Moretti (Northside Wealth, ADV-NV-2207, adviser since 2012). Worked on the underwriting desk by Sophie Turner, Senior Underwriter.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\nLife insured and owner: Aisha Khan, born 9 Jun 1987 (39), Brunswick VIC, pharmacist with Brunswick Pharmacy Group (full time, standing role), declared income $135,000, customer since 2012. Her husband, Omar Khan, is the policy's beneficiary; his own records are restricted.\nPolicy (issued 14 Mar 2012): Life $900,000 (+50% loading, BMI); TPD own occupation $900,000 (lumbar spine exclusion, +50% loading); Trauma $150,000 (+50% loading). Guaranteed insurability option: up to $500,000 per event, life events including a home purchase, within 90 days, before age 55. Treaty TRT-NV-2012 (Reinsurer A).\nRequest (three decision items):\n1. Increase life cover by $500,000 under the insurability option — home purchase settled Fri 30 Oct 2026 (contract of sale uploaded). Contractual: NV-GIO-2012.\n2. Remove the lumbar spine exclusion — mechanical strain in 2011, one episode in Jul 2019 (6 weeks off work, physiotherapy, full recovery), nothing since. Judgement: MSK rules.\n3. Review the +50% build loading — 95 kg at issue (BMI 34.1); 77 kg GP-measured on 12 Nov 2026 (BMI 27.6), 18 kg lost over 9 months through a supervised program. Judgement: BUILD rules.\nDocuments: alteration form, contract of sale, GP report (Dr Hannah Ito, 12 Nov 2026), physiotherapy discharge (16 Aug 2019), specialist letter (endocrinologist, 20 Aug 2026). Every document is screened for genetic test content before review; one passage on the specialist letter, p.2, is withheld (audit AUD-7731).\nLinked records (Caldova Life): new application CL-NB-88120 for $750,000 life, lodged Fri 20 Nov 2026 by a different adviser, Priya Nair (Harbour Advice), referred by automated underwriting and not yet decided; Kestrel Super group cover GRP-KS-30718 (default death and TPD $310,000, salary continuance) through her employer since 2017; salary continuance claim SC-2019-00417 (closed, 6 weeks, lumbar strain, summary only).\nRules engine results: all five option conditions pass (event, 26 days, $500k of $500k, age 39, no claim open). Total life cover on her life $2,460,000 against the Northvale guideline of $2,025,000 (15 × income) — over by $435,000; $1,710,000 without the pending application. Northvale cover after the increase $1,400,000, within Reinsurer A's $2,500,000 automatic limit.\nDisclosure: the alteration's four questions are answered under the duty to take reasonable care not to make a misrepresentation.\nPeople decide every item; the variation goes to the Northvale admin system only when all three are decided.",
+  "tags": [
+    "case-file",
+    "uw-2026-10277",
+    "aisha-khan",
+    "alteration",
+    "northvale-life",
+    "insurability-option",
+    "lumbar-exclusion",
+    "build-loading",
+    "linked-application"
+  ],
+  "lastUpdated": "2026-11-26T00:00:00Z"
+}

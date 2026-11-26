@@ -1,0 +1,295 @@
+@page "/desk/rules"
+@layout DeskLayout
+@rendermode InteractiveServer
+@inherits DeskComponent
+
+<PageTitle>Rules studio — FIN-NV · Northvale Life</PageTitle>
+
+<div class="d-crumbs"><a href="desk/rules">Rules Studio</a> / <a href="desk/rules">Financial underwriting</a> / <strong>FIN-NV · @Books.Northvale</strong></div>
+
+<div class="d-head">
+    <h1>@(S.Draft is null ? "Northvale Life's financial guideline" : "Align Northvale Life's financial guideline with Caldova Life")</h1>
+    @if (S.Draft is { } draft)
+    {
+        <span class="d-pill @(S.RuleStatus switch { "Approved" => "green", "In review" => "indigo", _ => "amber" })">@(S.RuleStatus == "Draft" ? $"Draft {draft.Version}" : $"{draft.Version} · {S.RuleStatus.ToLowerInvariant()}")</span>
+    }
+    <span class="d-pill">Live: @Live0.Version since @Live0.Since</span>
+    <div class="d-actions">
+        @switch (S.RuleStatus)
+        {
+            case "None":
+                <button type="button" class="d-btn orange" @onclick="CreateDraft">Draft an alignment</button>
+                break;
+            case "Draft":
+                <button type="button" class="d-btn" @onclick="() => Act.RunTests()">Run tests again</button>
+                <button type="button" class="d-btn orange" disabled="@(S.Tests is not { AllPass: true } || S.Simulation is null)" title="Every test must pass and the simulation must have run" @onclick="() => Report(Act.SendForReview())">Send for compliance review</button>
+                break;
+            case "In review":
+                <button type="button" class="d-btn" @onclick="() => Act.ReturnToDraft()">Return to draft</button>
+                <button type="button" class="d-btn primary" title="As @DeskSeed.ComplianceReviewer, @DeskSeed.ComplianceRole" @onclick="() => Report(Act.ApproveAsCompliance())">Approve as compliance</button>
+                break;
+            default:
+                <span class="d-pill green" style="height:40px; padding:0 16px">✓ Approved by @S.RuleApprovedBy · effective @DeskFmt.ShortYear(DeskSeed.ProposedEffective)</span>
+                break;
+        }
+    </div>
+</div>
+
+<div class="d-rules-grid">
+    <section class="d-card a-sets">
+        <div class="d-card-head"><h2>Rule sets</h2></div>
+        <ul class="d-sets">
+            @foreach (var set in DeskRules.RuleSets(S))
+            {
+                <li class="@(SelectedSet == set.Id ? "on" : null)" style="cursor:pointer" @onclick="() => SelectedSet = set.Id">
+                    <strong>@set.Id · @set.Name</strong>
+                    <span class="d-sub">@set.Scope · @set.Version</span>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="d-card a-table">
+        @if (SelectedSet == "FIN-NV")
+        {
+            <div class="d-card-head">
+                <h2>Maximum life cover as a multiple of income</h2>
+                <span class="d-link">rows in Dataverse · Rule Version table</span>
+            </div>
+            <table class="d-table d-mult">
+                <thead>
+                    <tr>
+                        <th>Age band</th><th>Live @Live0.Version</th>
+                        @if (S.Draft is { } dh)
+                        {
+                            <th>Draft @dh.Version</th>
+                        }
+                        <th>Caldova Life @DeskRules.FinCaldova.Version</th><th>Source</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Live0.Bands.Count; i++)
+                    {
+                        var live = Live0.Bands[i];
+                        var cl = DeskRules.FinCaldova.Bands[i];
+                        var row = S.Draft?.Bands[i];
+                        <tr>
+                            <td><strong>@live.Band</strong></td>
+                            <td>@live.Multiple ×</td>
+                            @if (row is not null)
+                            {
+                                <td>
+                                    @if (Editing && S.RuleStatus == "Draft")
+                                    {
+                                        <input type="number" min="1" max="40" value="@row.Multiple" aria-label="@($"Draft multiple for {row.Band}")" @onchange="e => SetMultiple(row.Band, e.Value)" /> <span>×</span>
+                                    }
+                                    else if (row.Multiple != live.Multiple)
+                                    {
+                                        <span class="d-old">@live.Multiple ×</span><span class="d-new">@row.Multiple ×</span>
+                                    }
+                                    else
+                                    {
+                                        <span title="@row.Note">@row.Multiple ×</span>
+                                    }
+                                </td>
+                            }
+                            <td>@cl.Multiple ×</td>
+                            <td class="d-src">@(row?.Source ?? live.Source)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (S.Draft is { } dn)
+            {
+                <div class="d-row" style="margin-top:10px">
+                    <span class="d-sub d-small">@(dn.Bands.FirstOrDefault(b => b.Note is not null)?.Note is { } note ? $"50 and over: {note.Replace("Unchanged: ", "unchanged — ")}." : "")</span>
+                    @if (S.RuleStatus == "Draft")
+                    {
+                        <button type="button" class="d-btn sm ghost" style="margin-left:auto" @onclick="() => Editing = !Editing">@(Editing ? "Done editing" : "Edit rows")</button>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="d-sub d-small" style="margin-top:10px">Aisha Khan's case shows the gap: at 39 the Northvale guideline allows @DeskRules.Multiple(Live0, 39) × income; Caldova Life allows @DeskRules.Multiple(DeskRules.FinCaldova, 39) ×. Draft an alignment to test it.</p>
+            }
+        }
+        else
+        {
+            var info = DeskRules.RuleSets(S).First(r => r.Id == SelectedSet);
+            <div class="d-card-head"><h2>@info.Id · @info.Name</h2><span class="d-link">@info.Scope · @info.Version</span></div>
+            <table class="d-table">
+                <thead><tr><th>Rule</th><th>Source</th><th>Rule as stored</th></tr></thead>
+                <tbody>
+                    @foreach (var r in info.Rules)
+                    {
+                        <tr><td class="num"><strong>@r.Id</strong></td><td class="d-src">@r.Clause</td><td>@r.Text</td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section class="d-card a-sim">
+        <div class="d-card-head">
+            <h2>Impact simulation</h2>
+            @if (S.Simulation is { } sim)
+            {
+                <span class="d-link">live Dataverse data · @DeskFmt.Stamp(sim.At)</span>
+            }
+        </div>
+        @if (S.Simulation is { } s)
+        {
+            <div class="d-big">
+                <div><div class="n">@s.DecisionsRerun</div><div class="d-sub">decisions in the last 12 months re-run</div></div>
+                <div><div class="n orange">@s.Changes.Count</div><div class="d-sub">open cases that would change if this were live today</div></div>
+            </div>
+            <table class="d-table tight">
+                <thead><tr><th>Case</th><th>Life</th><th>Now</th><th>Draft</th></tr></thead>
+                <tbody>
+                    @foreach (var c in s.Changes.Take(ShowAllCases ? s.Changes.Count : 3))
+                    {
+                        <tr class="@(c.Case == DeskSeed.CaseNumber ? "hl" : null)">
+                            <td><strong>@c.Case</strong></td>
+                            <td>@c.Life</td>
+                            <td><span class="d-pill @(c.Now == "Over" ? "amber" : "green")">@c.Now</span></td>
+                            <td><span class="d-pill @(c.Draft == "Over" ? "amber" : "green")">@c.Draft</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (s.Changes.Count > 3)
+            {
+                <button type="button" class="d-btn sm ghost" style="margin-top:6px" @onclick="() => ShowAllCases = !ShowAllCases">@(ShowAllCases ? "Show fewer" : $"+ {s.Changes.Count - 3} more")</button>
+            }
+            <p class="d-sub d-small" style="margin-top:8px">@s.DecisionsChanged past decisions would have gone the other way. Nothing changes until the version is approved and effective.</p>
+        }
+        else
+        {
+            <p class="d-empty">@(S.Draft is null ? "Draft a change to simulate it against live data." : "Run the simulation.")</p>
+        }
+    </section>
+
+    <div class="a-low">
+        <section class="d-card">
+            <div class="d-card-head">
+                <h2>Tests</h2>
+                @if (S.Tests is { } t)
+                {
+                    <span class="d-pill @(t.AllPass ? "green" : "red")">@t.Passed of @t.Total pass</span>
+                }
+            </div>
+            <p>@Existing existing test cases</p>
+            <p>@Suggested edge cases suggested by AI and reviewed by @DeskSeed.RulesOwner.Split(' ')[0]: band boundaries (age 29 / 30), group cover counting, pending applications, income from two jobs</p>
+            @if (S.Tests is { } run)
+            {
+                <button type="button" class="d-btn sm ghost" style="margin-top:8px" @onclick="() => ShowTests = !ShowTests">@(ShowTests ? "Hide the tests" : $"Show the {run.Total} tests")</button>
+                @if (ShowTests)
+                {
+                    <table class="d-table tight d-small" style="margin-top:6px">
+                        <thead><tr><th>Test</th><th>Expected</th><th>Result</th></tr></thead>
+                        <tbody>
+                            @foreach (var o in run.Results.OrderBy(o => o.Pass))
+                            {
+                                <tr><td>@o.Test.Id · @o.Test.Name</td><td>@o.Test.Expected</td><td><span class="d-pill @(o.Pass ? "green" : "red")">@(o.Pass ? "pass" : o.Actual)</span></td></tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            }
+        </section>
+
+        <section class="d-card">
+            <div class="d-card-head"><h2>Approval</h2></div>
+            <div class="d-tl">
+                <div class="d-tl-item">
+                    <span class="d-tl-dot @(S.Draft is null ? "grey" : "green")"></span>
+                    <div><strong>Drafted · @DeskSeed.RulesOwner, @DeskSeed.RulesOwnerRole</strong><div class="d-sub">@(S.DraftAt is { } at ? DeskFmt.Stamp(at) : "Not started")</div></div>
+                </div>
+                <div class="d-tl-item">
+                    <span class="d-tl-dot @(S.RuleStatus switch { "Approved" => "green", "In review" => "orange", _ => "" })"></span>
+                    <div>
+                        <strong>Compliance review</strong>
+                        <div class="d-sub">@(S.RuleStatus switch { "In review" => $"With {DeskSeed.ComplianceReviewer} since {DeskFmt.Stamp(S.SentForReviewAt!.Value)}", "Approved" => $"Approved by {S.RuleApprovedBy} · {DeskFmt.Stamp(S.RuleApprovedAt!.Value)}", _ => "Not started" })</div>
+                    </div>
+                </div>
+                <div class="d-tl-item">
+                    <span class="d-tl-dot"></span>
+                    <div><strong>Effective</strong><div class="d-sub">Proposed @DeskFmt.ShortYear(DeskSeed.ProposedEffective) · new requests only</div></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="d-card ai a-note">
+        <div class="d-card-head"><span class="d-ai-pill">Change note</span></div>
+        @if (Note is { } n)
+        {
+            @if (EditingNote)
+            {
+                <textarea class="d-textarea" @bind="NoteText"></textarea>
+                <div class="d-row" style="margin-top:8px">
+                    <button type="button" class="d-btn sm primary" @onclick="SaveNote">Save</button>
+                    <button type="button" class="d-btn sm ghost" @onclick="() => EditingNote = false">Cancel</button>
+                </div>
+            }
+            else
+            {
+                <p class="d-quote-ai">@(S.ChangeNoteText ?? n.ChangeNote)</p>
+            }
+            @if (ShowAdviser)
+            {
+                <div class="d-quote d-small" style="margin-top:10px"><strong>For advisers:</strong> @n.AdviserVersion</div>
+            }
+            <div class="d-row" style="margin-top:12px">
+                @if (!EditingNote && S.RuleStatus == "Draft")
+                {
+                    <button type="button" class="d-btn" @onclick="StartEditNote">Edit</button>
+                }
+                <button type="button" class="d-btn ghost" @onclick="() => ShowAdviser = !ShowAdviser">@(ShowAdviser ? "Hide adviser version" : "Version for advisers")</button>
+            </div>
+        }
+        else
+        {
+            <p class="d-empty">@(Running("changenote") ? "The rules assistant is reading the draft, the tests and the simulation…" : S.Draft is null ? "The rules assistant drafts the change note once there's a draft." : "No change note yet.")</p>
+        }
+        <AiProv TaskKey="changenote" Blocked="@(S.Draft is null || S.RuleStatus != "Draft")" Empty="Not run yet." />
+    </section>
+</div>
+
+<DeskToast Message="@Toast" OnClose="() => Toast = null" />
+
+@code {
+    private static FinTable Live0 => DeskRules.FinNorthvaleLive;
+
+    private string SelectedSet { get; set; } = "FIN-NV";
+    private bool Editing { get; set; }
+    private bool ShowAllCases { get; set; }
+    private bool ShowTests { get; set; }
+    private bool ShowAdviser { get; set; }
+    private bool EditingNote { get; set; }
+    private string NoteText { get; set; } = "";
+
+    private ChangeNotePayload? Note => S.Rec("changenote")?.As<ChangeNotePayload>();
+    private static int Existing => DeskSeed.TestCases.Count(t => t.Origin.StartsWith("Existing", StringComparison.Ordinal));
+    private static int Suggested => DeskSeed.TestCases.Count - Existing;
+
+    private void CreateDraft() => Act.CreateDraft(live: true);
+
+    private void SetMultiple(string band, object? value)
+    {
+        if (int.TryParse(value?.ToString(), out var m)) Act.SetMultiple(band, m);
+    }
+
+    private void StartEditNote()
+    {
+        NoteText = S.ChangeNoteText ?? Note?.ChangeNote ?? "";
+        EditingNote = true;
+    }
+
+    private void SaveNote()
+    {
+        if (!string.IsNullOrWhiteSpace(NoteText)) Act.EditChangeNote(NoteText);
+        EditingNote = false;
+    }
+}

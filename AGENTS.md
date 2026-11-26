@@ -2,7 +2,7 @@
 
 ## Project
 
-**Underwriting Team in a Day** is a demo for **Caldova Life**, a fictional Australian life insurer. It shows a retail life underwriting operation — new business, increases and underwriting follow-ups — run by nine specialised Microsoft Foundry agents, each supporting a named person, working through the insurer's systems, with people approving every decision that matters. Use these names consistently in UI, code and docs.
+**Underwriting Team in a Day** is a demo for **Caldova Life**, a fictional Australian life insurer. It shows a retail life underwriting operation — new business, increases and underwriting follow-ups — run by nine specialised Microsoft Foundry agents, each supporting a named person, working through the insurer's systems, with people approving every decision that matters. The **underwriting desk** (`/desk`) adds five more agents for **Caldova Group**, which also owns the acquired **Northvale Life** book: one desk for two books, where AI shows its working (link-finding, genetic screen, evidence reasoning, similar decisions, rules assistant). Use these names consistently in UI, code and docs.
 
 If you are in VS Code, read the vscode-microsoft-foundry skill first.
 
@@ -18,21 +18,26 @@ If you are in VS Code, read the vscode-microsoft-foundry skill first.
 | `src/backend/Mcp/UnderwritingMcpTools.cs` | MCP tools (server label `caldova-uw-mcp`) |
 | `src/backend/Services/WorkbenchService.cs` | Orchestration: intake → plan (guarded) → evidence → medical ∥ financial → reinsurance → decision → human gate → issue → QA; live and offline |
 | `src/backend/Services/OfflineNarratives.cs` | Deterministic agent outputs for offline runs |
+| `src/backend/Desk/` | The underwriting desk: `DeskSeed` (the Aisha Khan scenario's records), `DeskRules` (rules engine and rules as data — **the source of every desk figure**), `DeskState` (simulated Dataverse tables, AI recommendations, tool-call log), `DeskTools` (tool implementations, security trimming, genetic screen), `DeskAgentRunner` (live / prefetch / offline runs), `DeskGuard` (output guardrails) + `DeskOffline` (offline results), `DeskActions` (what people do) |
+| `src/backend/Mcp/DeskMcpTools.cs` | The desk's MCP tools (`dataverse_*`, `documents_*`, `screen_genetic`, `manual_lookup`, `rules_*`, `admin_*`) |
+| `src/backend/Components/Pages/Desk/`, `Components/Desk/`, `Components/Layout/DeskLayout.razor` | The desk's interactive screens (customer 360, relationship map, case, decision logic, AI reasoning, decisions, letter, rules studio, agents, audit) and shared panels |
+| `src/backend/wwwroot/css/desk.css` | The desk's one style file (brand tokens at the top) |
 | `ai-search/uw_knowledge/` | Knowledge documents the agents cite by title |
 
 ## Rules for changes
 
 - **Numbers live in one place.** Change rules in `UnderwritingManual.cs`, then update the matching `ai-search/uw_knowledge` guide and re-run `ai-search/setup-index.ps1`. Agent instructions cite documents by exact title — keep titles in sync.
-- **Add an agent** by adding a profile to `AgentProfiles`, a class deriving from `UnderwritingAgentBase`, a case in `UnderwritingAgents.Create/InstructionsFor`, an offline narrative, and (if it's part of the flow) a step in `WorkbenchService`.
-- **Add an MCP tool** in `UnderwritingMcpTools` (call `CaldovaSystems` so it's audited) and add it to the agent's `McpTools` allow-list.
-- **People decide.** Never let an agent or tool issue non-standard terms, postponements or declines without a recorded human approval (`policy_issue` enforces this). Only the STP mandate issues without a person.
-- **Guardrails.** No genetic test results; decisions based on the manual (actuarial/statistical data); never accuse anyone of misrepresentation or fraud; minimise health information; cite sources; never invent figures.
+- **The desk's numbers** live in `src/backend/Desk/DeskRules.cs` (Northvale rules, the option, exposure, tests, simulation) and `DeskSeed.cs` (the scenario's records); Caldova Life's rows there come from `UnderwritingManual`. Change them there, then update the `desk-*.json` / `case-uw-2026-10277.json` documents. Knowledge titles the desk agents may cite are listed in `DeskGuard.GuideTitles` and `UnderwritingAgentBase.DeskGuardrails` — keep both in sync with the documents.
+- **Add an agent** by adding a profile to `AgentProfiles`, a class deriving from `UnderwritingAgentBase`, a case in `UnderwritingAgents.Create/InstructionsFor`, an offline narrative, and (if it's part of the flow) a step in `WorkbenchService`. A desk agent goes in `AgentProfiles.Desk`, uses `DeskGuardrails`, and needs a task in `DeskAgentRunner.Tasks`, a tool plan and task text in `DeskPrompts`, an offline result in `DeskOffline` and a parser in `DeskAgentRunner.ParseLive`.
+- **Add an MCP tool** in `UnderwritingMcpTools` (call `CaldovaSystems` so it's audited) and add it to the agent's `McpTools` allow-list. Desk tools go in `DeskMcpTools` and call `DeskTools`, which logs every call against the agent's run (agents pass `runId`).
+- **People decide.** Never let an agent or tool issue non-standard terms, postponements or declines without a recorded human approval (`policy_issue` enforces this). Only the STP mandate issues without a person. On the desk, agents may create only AI recommendations and decision items; notes, decisions, the variation (`admin_sendVariation` refuses until every item is decided) and rule approvals need a person.
+- **Guardrails.** No genetic test results; decisions based on the manual (actuarial/statistical data); never accuse anyone of misrepresentation or fraud; minimise health information; cite sources; never invent figures. On the desk the rules engine produces every figure and `DeskGuard` checks every amount and citation an agent writes.
 - Use Australian English, AUD and dates like "Tue 17 Nov 2026". Use real Australian life underwriting terms: duty to take reasonable care, loading, per mille, exclusion, postponement, counter-offer, facultative, automatic acceptance limit, retention, PMAR, STP.
 - Never write "demo" in the UI; say "scenario", "case" or "offline".
 
 ## Fiction and confidentiality
 
-- Caldova Life, every person, adviser practice, business, policy number, premium and Southern Cross Re are fictional. Real laws, codes and regulator measures may be cited with sources.
+- Caldova Life, Caldova Group, Northvale Life, Reinsurer A, every person, adviser practice, business, policy number, premium and Southern Cross Re are fictional. Real laws, codes and regulator measures may be cited with sources.
 - **This repository is public.** Never commit customer documents, customer or vendor names, or details of any real insurer's systems. Describe systems by role (policy admin, customer master, workflow, document capture, correspondence, CRM). Confidential source documents in `docs/` are git-ignored (`docs/*.docx`, `docs/*.pdf`).
 
 ## Build, run, deploy

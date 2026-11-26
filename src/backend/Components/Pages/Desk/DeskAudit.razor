@@ -1,0 +1,163 @@
+@page "/desk/audit"
+@layout DeskLayout
+@rendermode InteractiveServer
+@inherits DeskComponent
+
+<PageTitle>Audit — underwriting desk</PageTitle>
+
+<div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>Audit</strong></div>
+
+<div class="d-head">
+    <h1>Audit</h1>
+    <span class="d-pill">@S.Recs().Count AI recommendations</span>
+    <span class="d-pill">@S.ToolCalls().Count tool calls</span>
+    <span class="d-pill">@S.Redactions().Count redaction@(S.Redactions().Count == 1 ? "" : "s")</span>
+</div>
+
+<section class="d-card d-audit-section" id="recs">
+    <div class="d-card-head"><h2>AI recommendations</h2><span class="d-muted d-small">stored with the model, prompt version and sources, and who accepted or changed them</span></div>
+    <table class="d-table tight">
+        <thead><tr><th>Id</th><th>Task</th><th>Agent</th><th>Model</th><th>Prompt</th><th>Completed</th><th>Status</th><th>Sources</th></tr></thead>
+        <tbody>
+            @foreach (var r in S.Recs().AsEnumerable().Reverse())
+            {
+                <tr>
+                    <td class="num"><strong>@r.Id</strong></td>
+                    <td>@DeskAgentRunner.Tasks[r.Task].Title</td>
+                    <td>@r.AgentName<div class="d-muted d-small">@r.AgentId@(r.AgentVersion is { } v ? $" v{v}" : "")</div></td>
+                    <td>@r.Model<div class="d-muted d-small">@r.Mode@(r.ResponseId is { } id ? $" · {id[..Math.Min(18, id.Length)]}…" : "")</div></td>
+                    <td class="num">@r.PromptVersion</td>
+                    <td class="num">@DeskFmt.Stamp(r.CompletedAt)</td>
+                    <td><span class="d-pill @(r.Status switch { "Accepted" => "green", "Overridden" => "orange", "Superseded" => null, _ => "indigo" })">@r.Status</span>@if (r.DecidedBy is { } by)
+                        {
+                            <div class="d-muted d-small">@by · @DeskFmt.Stamp(r.DecidedAt!.Value)@(r.DecisionNote is { } note ? $" · {note}" : "")</div>
+                        }
+                        @if (r.GuardNotes.Count > 0)
+                        {
+                            <div class="d-small" style="color:var(--d-amber)">@r.GuardNotes.Count guardrail note@(r.GuardNotes.Count == 1 ? "" : "s")</div>
+                        }
+                    </td>
+                    <td class="d-small">@string.Join(" · ", r.Sources)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+<div class="d-dec-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr)); margin-bottom:18px">
+    <section class="d-card" id="redactions">
+        <div class="d-card-head"><h2>Genetic screen</h2><span class="d-muted d-small">redactions · originals kept in the secured store</span></div>
+        <table class="d-table tight">
+            <thead><tr><th>Audit</th><th>Document</th><th>Withheld</th><th>By</th></tr></thead>
+            <tbody>
+                @foreach (var r in S.Redactions())
+                {
+                    <tr>
+                        <td class="num"><strong>@r.AuditId</strong></td>
+                        <td>@r.FileName, p.@r.Page</td>
+                        <td>@r.Passages passage · @r.Category</td>
+                        <td class="d-src">@r.By · @DeskFmt.Stamp(r.At)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p class="d-small d-muted" style="margin-top:8px">Screened: @string.Join(", ", DeskSeed.Documents.Where(d => S.IsScreened(d.Id)).Select(d => d.FileName))@(S.AllScreened() ? " (all documents)" : "")</p>
+    </section>
+
+    <section class="d-card" id="decisions">
+        <div class="d-card-head"><h2>Decisions</h2><span class="d-muted d-small">by a person, against the AI recommendation</span></div>
+        <table class="d-table tight">
+            <thead><tr><th>Item</th><th>Decision</th><th>AI</th><th>By</th></tr></thead>
+            <tbody>
+                @foreach (var i in S.Items().Where(i => i.Decided))
+                {
+                    var d = i.Decision!;
+                    <tr>
+                        <td>@i.N · @i.Title</td>
+                        <td><strong>@d.Outcome</strong>@if (d.Reason is { } why)
+                            {
+                                <div class="d-small d-sub">Reason: @why</div>
+                            }@if (d.ReviewTask)
+                            {
+                                <div class="d-small d-sub">Review task: @DeskSeed.ReviewMonth</div>
+                            }</td>
+                        <td><span class="d-pill @(d.AgreesWithAi ? "green" : "orange")">@(d.AgreesWithAi ? "agrees" : "overrides")</span><div class="d-small d-muted">@d.AiRecommendationId</div></td>
+                        <td class="d-src">@d.By · @DeskFmt.Stamp(d.At)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    <section class="d-card" id="notes">
+        <div class="d-card-head"><h2>Notes on linked cases</h2></div>
+        @if (S.Notes().Count == 0)
+        {
+            <p class="d-empty">No notes shared.</p>
+        }
+        @foreach (var n in S.Notes())
+        {
+            <p><strong>@n.Id → @n.To</strong> · @n.By · @DeskFmt.Stamp(n.At)@(n.AiRecommendationId is { } rec ? $" · from AI recommendation {rec}" : "")</p>
+            <p class="d-sub d-small" style="margin:4px 0 10px">@n.Text</p>
+        }
+    </section>
+
+    <section class="d-card" id="disclosure">
+        <div class="d-card-head"><h2>Disclosure answers</h2><span class="d-muted d-small">held as data</span></div>
+        @if (!S.DisclosureStored)
+        {
+            <p class="d-empty">Written when the variation is sent.</p>
+        }
+        else
+        {
+            <table class="d-table tight">
+                <thead><tr><th>Question (exact wording)</th><th>Answer</th></tr></thead>
+                <tbody>
+                    @foreach (var qa in DeskSeed.AlterationDisclosure.Answers)
+                    {
+                        <tr><td>@qa.Question</td><td>@qa.Answer</td></tr>
+                    }
+                </tbody>
+            </table>
+            <p class="d-small d-muted" style="margin-top:8px">@DeskSeed.AlterationDisclosure.Title · @DeskFmt.Date(DeskSeed.AlterationDisclosure.Date) · duty: @DeskSeed.AlterationDisclosure.Duty.ToLowerInvariant() · stored @DeskFmt.Stamp(S.DisclosureStoredAt!.Value)</p>
+            @if (S.Variation is { } v)
+            {
+                <p class="d-small" style="margin-top:6px"><strong>@v.Id</strong> · @v.Summary · by @v.By</p>
+            }
+        }
+    </section>
+</div>
+
+<section class="d-card d-audit-section" id="engine">
+    <div class="d-card-head"><h2>Rules engine runs</h2><span class="d-muted d-small">rule set, version and result</span></div>
+    <table class="d-table tight">
+        <thead><tr><th>When</th><th>Rule set</th><th>Version</th><th>Result</th><th>By</th></tr></thead>
+        <tbody>
+            @foreach (var e in S.EngineRuns().AsEnumerable().Reverse())
+            {
+                <tr><td class="num">@DeskFmt.Stamp(e.At)</td><td>@e.RuleSet</td><td>@e.Version</td><td>@e.Summary</td><td class="d-src">@e.By</td></tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+<section class="d-card d-audit-section" id="calls">
+    <div class="d-card-head"><h2>Tool calls</h2><span class="d-muted d-small">every MCP tool call and every action on a person's approval</span></div>
+    <table class="d-table tight">
+        <thead><tr><th>#</th><th>When</th><th>Call</th><th>Run</th><th>Mode</th><th>Actor</th></tr></thead>
+        <tbody>
+            @foreach (var c in S.ToolCalls().AsEnumerable().Reverse())
+            {
+                var (name, args) = DeskText.SplitCall(c.Display);
+                <tr>
+                    <td class="num">@c.Seq</td>
+                    <td class="num">@DeskFmt.Stamp(c.At)</td>
+                    <td class="d-calls"><b>@name</b>@args <span class="r">→ @c.Result</span></td>
+                    <td class="num">@c.RunId</td>
+                    <td>@c.Mode</td>
+                    <td class="d-src">@c.Actor</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
