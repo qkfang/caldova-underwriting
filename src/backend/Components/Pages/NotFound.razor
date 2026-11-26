@@ -1,0 +1,26 @@
+@page "/not-found"
+@layout MainLayout
+
+<PageTitle>Page not found — Underwriting Team in a Day</PageTitle>
+
+<div class="agent-header" style="--accent: #94a3b8">
+    <a class="back-link" href="/"><span aria-hidden="true">←</span> Back to the underwriting console</a>
+    <div class="agent-header-row">
+        <div class="agent-header-icon">🧭</div>
+        <div>
+            <div class="agent-header-dept">Caldova Life</div>
+            <h1>Page not found</h1>
+            <p class="tagline">Sorry, we couldn't find that page. Try the workbench or one of the agents.</p>
+        </div>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="uw-systems">
+        <a class="uw-chip" style="--accent:#0f766e" href="/workbench">🧠 Underwriting Workbench</a>
+        @foreach (var agent in AgentProfiles.All)
+        {
+            <a class="uw-chip" style="--accent:@agent.Accent" href="@($"/agents/{agent.Key}")">@agent.Icon @agent.Department</a>
+        }
+    </div>
+</section>

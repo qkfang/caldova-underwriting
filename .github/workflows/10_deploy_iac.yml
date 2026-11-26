@@ -1,0 +1,33 @@
+name: 10 Deploy Infrastructure
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bicep/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-dev:
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure CLI Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Deploy Bicep
+        working-directory: bicep
+        run: |
+          az group create --name 'rg-caldova-underwriting' --location 'eastus2'
+          az deployment group create \
+            --name 'caldova-underwriting-dev' \
+            --resource-group 'rg-caldova-underwriting' \
+            --template-file './main.bicep' \
+            --parameters './main.bicepparam'

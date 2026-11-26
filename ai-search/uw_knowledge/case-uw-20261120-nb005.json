@@ -1,0 +1,26 @@
+{
+  "id": "case-uw-20261120-nb005",
+  "title": "Case file — UW-20261120-NB005 (Emma Lawson)",
+  "category": "Case file",
+  "caseNumber": "UW-20261120-NB005",
+  "owner": "Intake & Triage",
+  "content": "Case file for UW-20261120-NB005 (Emma Lawson): the application, customer match, evidence, follow-ups and documents as recorded. Facts only — the team works out the decision, terms and approver. Used by every agent working the case.\nFictional case: all people, businesses, policy numbers and figures are made up. Contains sensitive health information — use the minimum needed, keep medical detail out of adviser messages, and offer to explain findings through the client's GP.\n\n1. Application\n• Request: New business. Channel: Adviser portal e-application.\n• Lodged: Fri 20 Nov 2026, 11:30 am. Application signed: Fri 20 Nov 2026.\n• Policy owner: Emma Lawson (self-owned, outside super)\n• Adviser: Priya Shah (ADV-27703), Westgate Advice Group — priya.shah@westgate-advice.example; registered relevant provider, authorised for life risk products; commission hybrid, 60% upfront and 20% ongoing of premium (+GST), within the LIF caps; client consent on file\n\n2. Life insured\n• Emma Lawson, female, born 12 Apr 1985, age 41, VIC\n• Marketing manager — office-based; manages a team of six; salaried\n• Annual income $145,000 (prior year $139,000); income basis: base salary (payslip at claim)\n• 168 cm, 68 kg (BMI 24.1, calculated); non-smoker; 5 standard drinks a week\n• Pursuits: none. Travel: none planned.\n\n3. Covers applied for\n• Life $1,200,000; TPD (own occupation, linked to life) $1,200,000; Trauma $400,000 — stepped premiums, self-owned\n• Annual premium quoted with the application, before underwriting: $3,115.50\n\n4. Disclosures (question — answer)\n• Health — In the last 5 years, have you had any illness, injury or condition, or seen a specialist? — No\n• Doctor — Have you seen a doctor in the last 5 years? — Yes: routine check-ups and flu vaccinations\n• Smoking — In the last 12 months, have you smoked or vaped tobacco or nicotine? — No\n• Family history — Has a parent or sibling had heart disease, stroke, cancer or diabetes before age 60? — No\n• Investigations — Are you awaiting the results of any tests or investigations, or have you been advised to have any? — No\n\n5. Customer master and existing cover\n• Matched SCV-1040022 (group life member through Southbank Super)\n• GL-SBS-0377129 — Caldova Group Life, Southbank Super (default cover); owner Southbank Super (trustee); in force since 1 Sep 2012; life $150,000, TPD $150,000\n\n6. Evidence requirements and follow-ups\n• REQ-1 Blood profile — grid: age 41–50, life and TPD $1m–$2m — Medilink Pathology — ordered Fri 20 Nov 2026, received Tue 24 Nov 2026 (DOC-NB005-PATH)\n• REQ-2 GP report (PMAR): full history for the last 5 years — grid: trauma $300,000 or more at age 41 or over — Dr Amir Haddad, Carlton Medical Centre — ordered Fri 20 Nov 2026, received Wed 25 Nov 2026 (DOC-NB005-PMAR)\n– Wed 25 Nov 2026, Evan's agent: business day 3 — reminder scheduled; report arrived by email the same afternoon\n\n7. Documents and extracted fields\n• DOC-NB005-PATH — blood profile, Medilink Pathology (pathology provider upload), received Tue 24 Nov 2026, confidence 98%: HbA1c 5.2%; total cholesterol 4.8 mmol/L; liver and kidney function normal; full blood count normal. Summary: all results within normal limits.\n• DOC-NB005-PMAR — GP report (PMAR), Dr Amir Haddad, Carlton Medical Centre (email capture, AI/OCR), received Wed 25 Nov 2026, confidence 95% (dates confirmed by Evan):\n– Consultations (5 years): routine check-ups 2022–2026; influenza vaccinations\n– Mon 2 Nov 2026: finding on breast examination; referred for diagnostic imaging and a specialist breast clinic\n– Investigation status: imaging booked Fri 27 Nov 2026; clinic appointment Thu 3 Dec 2026\n– Diagnosis: not yet established\n– GP comment: patient understandably anxious; results to follow\nSummary: routine history, but an investigation was arranged on 2 Nov 2026 and results are not yet available.\n\n8. Health facts recorded for assessment (no ratings)\n• Investigation under way (no diagnosis yet): finding on examination on 2 Nov 2026; referred for imaging (booked 27 Nov 2026) and a specialist clinic appointment (3 Dec 2026); no diagnosis yet. Source: GP report (Dr Amir Haddad, received Wed 25 Nov 2026).\n\n9. Reinsurance\n• No facultative referral recorded.",
+  "tags": [
+    "case-file",
+    "uw-20261120-nb005",
+    "emma-lawson",
+    "new-business",
+    "adviser-portal",
+    "trauma",
+    "gp-report",
+    "pmar",
+    "blood-profile",
+    "investigation-under-way",
+    "southbank-super",
+    "group-cover",
+    "marketing-manager",
+    "priya-shah",
+    "sensitive-health-information"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

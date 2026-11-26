@@ -1,0 +1,27 @@
+{
+  "id": "guide-stp-mandate",
+  "title": "Caldova Life — Automated underwriting (STP) mandate",
+  "category": "Underwriting guide",
+  "caseNumber": "",
+  "owner": "Intake & Triage",
+  "content": "Purpose: the checks a new application must pass to be accepted straight through (STP) by the rules engine without a person. Used by the Intake & Triage Agent (Nadia) with rules_runAutomatedUnderwriting, the Team Leader Agent (Tessa) for case plans and the STP rate, and the Quality Assurance Agent (Quinn) for the STP sample.\nCaldova Life is a fictional Australian life insurer; this mandate is illustrative.\n\n1. What STP means\n• The rules engine accepts a clean application at standard rates (on the smoker or non-smoker rate basis that applies) in minutes, and the policy is issued without a person.\n• The mandate is delegated by the Chief Underwriter. Every check must pass; if any check fails, the case is referred to the team with each referral reason.\n• STP cases are checked afterwards in the STP quality sample of 1 in 20 (“Caldova Life — Underwriting quality assurance framework”).\n\n2. The checks (all must pass)\n1. New business — an alteration (increase) is referred for underwriting.\n2. Digital application through the adviser portal — a paper application is referred, because its extracted fields need a person's check.\n3. Age 18–55.\n4. Life and TPD total on the life of $1,500,000 or less (the larger of total life and total TPD cover, counting existing Caldova Life cover, retail and group).\n5. Trauma total on the life of $500,000 or less.\n6. Income protection, if applied for, of $10,000 a month or less.\n7. Income protection, if applied for, on salaried income — self-employed income protection needs financial underwriting.\n8. Personal cover only — business cover (buy-sell or key person) needs financial underwriting.\n9. BMI 18.5–32.4.\n10. Occupation class AAA, AA, A or B (“Caldova Life — Occupation classes”).\n11. No health or pursuit disclosures to assess — a disclosed condition, symptom, treatment, family history, investigation or hazardous pursuit means referral. Routine check-ups and vaccinations aren't disclosures to assess. Smoker status and build have their own rules: smoker rates are a rate basis and don't stop STP; BMI is check 9.\n12. No evidence required by “Caldova Life — Evidence requirements grid” — any medical, financial or questionnaire requirement means referral.\n\n3. Results\n• “STP accept — standard rates”: every check passed. The policy is issued and the adviser told, with no person involved.\n• “Refer to underwriting”: one or more checks failed. Each referral reason and any evidence the grid requires go on the workflow case, and Tessa's agent plans the specialists.\n\n4. What STP never does\n• Apply a loading, per mille, exclusion, reduced benefit, postponement or decline — anything non-standard is referred to a person.\n• Use genetic test results or any factor outside the manual.\n\n5. Monitoring\n• Tessa's agent tracks the STP rate (the share of new applications accepted straight through) and the referral reasons on the pipeline.\n• Quinn's agent checks the STP sample: every check truly passed, the application was in good order, existing cover was counted, and the policy and letter were correct.\n• The Chief Underwriter approves changes to the mandate, which are tested before release.\n\n6. Example (illustrative)\nA 34-year-old salaried accountant applies through the adviser portal for $750,000 life and TPD and $6,000 a month income protection, with no disclosures, BMI 24 and no other cover. Every check passes: STP accept.",
+  "tags": [
+    "stp",
+    "straight-through-processing",
+    "automated-underwriting",
+    "rules-engine",
+    "mandate",
+    "referral-reasons",
+    "age-limit",
+    "life-and-tpd-limit",
+    "trauma-limit",
+    "income-protection-limit",
+    "bmi",
+    "occupation-class",
+    "disclosures",
+    "evidence-grid",
+    "stp-sample",
+    "stp-rate"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

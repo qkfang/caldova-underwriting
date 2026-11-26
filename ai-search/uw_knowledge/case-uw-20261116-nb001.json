@@ -1,0 +1,24 @@
+{
+  "id": "case-uw-20261116-nb001",
+  "title": "Case file — UW-20261116-NB001 (Josh Nguyen)",
+  "category": "Case file",
+  "caseNumber": "UW-20261116-NB001",
+  "owner": "Intake & Triage",
+  "content": "Case file for UW-20261116-NB001 (Josh Nguyen): the application, customer match, evidence and documents as recorded. Facts only — the team works out the decision, terms and approver. Used by every agent working the case.\nFictional case: all people, businesses, policy numbers and figures are made up.\n\n1. Application\n• Case number: UW-20261116-NB001\n• Request: New business\n• Channel: Adviser portal e-application\n• Lodged: Mon 16 Nov 2026, 9:12 am\n• Application signed: Mon 16 Nov 2026\n• Policy owner: Josh Nguyen (self-owned, outside super)\n\n2. Adviser\n• Amelia Park (ADV-20417), Harbourside Risk Advisers — amelia.park@harbourside-risk.example\n• Adviser register: registered relevant provider; authorised for life risk products\n• Commission basis: hybrid — 60% upfront and 20% ongoing of premium (+GST), within the LIF caps; client consent on file\n\n3. Life insured\n• Josh Nguyen, male, born 8 Mar 1995, age 31, NSW\n• Occupation: software engineer — office-based software development, hybrid work\n• Employment: salaried. Annual income $135,000 (prior year $128,000); income basis: base salary (payslip at claim)\n• Height 178 cm, weight 74 kg (BMI 23.4, calculated)\n• Smoker status: non-smoker (never smoked or vaped)\n• Alcohol: 4 standard drinks a week\n• Pursuits: none. Travel: none planned.\n\n4. Covers applied for\n• Life: $900,000 — stepped premiums — self-owned\n• TPD (own occupation, linked to life): $900,000 — stepped premiums — self-owned\n• Income protection: $7,000 a month — 90-day waiting period, benefit to age 65 — self-owned\n• Annual premium quoted with the application, before underwriting: $1,642.10\n\n5. Disclosures (question — answer)\n• Health — In the last 5 years, have you had any illness, injury or condition, or seen a specialist? — No\n• Smoking — In the last 12 months, have you smoked or vaped tobacco or nicotine? — No\n• Pursuits — Do you take part in hazardous pursuits (motor sport, diving below 40 m, aviation, climbing)? — No\n• Family history — Has a parent or sibling had heart disease, stroke, cancer or diabetes before age 60? — No\n• Investigations — Are you awaiting the results of any tests or investigations, or have you been advised to have any? — No\nHealth and lifestyle facts recorded for assessment: none.\n\n6. Customer master and existing cover\n• Customer master: no match — new single customer view record SCV-1048211 created\n• Existing Caldova Life policies on the life (retail or group): none\n\n7. Evidence requirements\n• None recorded on the case.\n\n8. Documents in the archive\n• The e-application only; no other documents received.\n\n9. Reinsurance\n• No facultative referral recorded.\n\n10. Where the facts come from\nApplication and disclosures: adviser portal (case_getApplication). Adviser: adviser register (adviser_checkRegistration). Customer match and existing cover: customer master (mdm_findCustomer).",
+  "tags": [
+    "case-file",
+    "uw-20261116-nb001",
+    "josh-nguyen",
+    "new-business",
+    "adviser-portal",
+    "e-application",
+    "life",
+    "tpd",
+    "income-protection",
+    "software-engineer",
+    "salaried",
+    "amelia-park",
+    "harbourside-risk-advisers"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

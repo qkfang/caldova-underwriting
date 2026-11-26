@@ -1,0 +1,28 @@
+{
+  "id": "guide-occupation-classes",
+  "title": "Caldova Life — Occupation classes",
+  "category": "Underwriting guide",
+  "caseNumber": "",
+  "owner": "Financial & Occupation Underwriting",
+  "content": "Purpose: how Caldova Life classifies occupations and what each class allows for TPD and income protection. Used by the Financial & Occupation Underwriting Agent (Fiona), the Intake & Triage Agent (Nadia) for the STP mandate, and the Decision Agent (Sophie).\nCaldova Life is a fictional Australian life insurer; these classes are illustrative.\n\n1. How to classify\n• Classify on the duties, not only the job title: the share of office, supervisory and manual work, tools, heights and other hazards.\n• Use the duties on the application; ask the adviser if they're unclear.\n• An occupation that isn't listed is treated as class A, to be confirmed by the underwriter, with standard options pending confirmation.\n• Classes AAA, AA, A and B are inside the STP mandate (if every other check passes). Classes C and D are not in the STP mandate: refer.\n• Premium rates for TPD and income protection differ by class.\n\n2. TPD definitions\n• Own occupation: pays if the life insured can't work again in their own occupation.\n• Any occupation: pays if they can't work again in any occupation suited to their education, training or experience.\n\n3. Class AAA — Professional, office-based\n• Examples: software engineers, accountants, lawyers.\n• Allows: own-occupation TPD up to the financial limit; income protection to age 65 with any waiting period.\n\n4. Class AA — Professional or managerial, non-manual\n• Examples: teachers, marketing professionals, managers who aren't company directors.\n• Allows: own-occupation or any-occupation TPD; income protection to age 65 with any waiting period.\n\n5. Class A — Managerial with up to 20% site supervision and no manual work\n• Examples: company directors and managing directors who visit sites but do no manual work.\n• Allows: own-occupation TPD; income protection to age 65.\n\n6. Class B — Skilled trade\n• Examples: electricians, plumbers, carpenters.\n• Allows: own-occupation TPD up to $1,000,000; income protection to age 65; waiting period 30 days or more.\n• Hazards that are part of the trade (for example ladders and roof spaces) are reflected in the class, not rated again as pursuits.\n\n7. Class C — Heavy manual (description only)\n• Examples: labourers, process workers, landscapers and other heavy manual work.\n• Not in the STP mandate: refer to the underwriter for the options and terms.\n\n8. Class D — Hazardous (description only)\n• Examples: work at heights or underground, demolition, commercial diving.\n• Not in the STP mandate: refer. Some hazardous occupations — for example professional aviation and underground mining — are special risks under the reinsurance treaty and always go facultative (“Southern Cross Re — Treaty summary”).\n\n9. Notes\n• Self-employment doesn't change the class; it changes the financial evidence (“Caldova Life — Financial underwriting guide”).\n• A cover option the class doesn't allow (for example own-occupation TPD above $1,000,000 for class B) is adjusted to what the class allows; the adjustment is a non-standard term approved by a person.\n• Hazardous pursuits outside work are assessed under “Caldova Life — Lifestyle, pursuits and smoking guide”.",
+  "tags": [
+    "occupation-classes",
+    "class-aaa",
+    "class-aa",
+    "class-a",
+    "class-b",
+    "class-c",
+    "class-d",
+    "own-occupation-tpd",
+    "any-occupation-tpd",
+    "income-protection",
+    "waiting-period",
+    "skilled-trade",
+    "managerial",
+    "professional",
+    "hazardous-occupation",
+    "stp-mandate",
+    "special-risks"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

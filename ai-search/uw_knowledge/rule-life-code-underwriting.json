@@ -1,0 +1,28 @@
+{
+  "id": "rule-life-code-underwriting",
+  "title": "Rule — Life Insurance Code of Practice: applications and underwriting",
+  "category": "Rule",
+  "caseNumber": "",
+  "owner": "Quality & Compliance",
+  "content": "Summary: what the Life Insurance Code of Practice expects when an insurer decides an application, and how Caldova Life applies the same standard to postponements and non-standard terms. Used by the Decision Agent (Sophie), the Policy Issue & Communications Agent (Isla) and the Quality Assurance Agent (Quinn).\nGeneral information for Caldova Life's underwriting team, not legal advice. The Code is real; Caldova Life (fictional) practice is illustrative.\n\n1. The Code\nThe Life Insurance Code of Practice 2023 (v2.1) is the life insurance industry's code of practice, published by the Council of Australian Life Insurers (CALI). Insurers that subscribe to it commit to its standards; Caldova Life follows it.\n\n2. When an insurer refuses to offer cover\nThe insurer tells the applicant within 5 business days, in plain language, with:\n• the reasons, based on the information disclosed and the risk;\n• the right to ask for the information relied on — provided within 10 business days, to the applicant or their doctor;\n• the right to correct information that is incorrect or out of date;\n• the right to a review, or to provide more information;\n• how to complain.\nSensitive medical findings may be explained through the applicant's doctor.\n\n3. Caldova Life's standard for postponements and non-standard terms\nCaldova Life applies the same standard to postponements and to non-standard terms (loadings, per mille, exclusions and reduced benefits): plain-language reasons; the right to the information relied on, within 10 business days, to the client or their doctor; correction, review or more information; and how to complain. Postponements, like declines, are communicated within 5 business days of the decision.\n\n4. Complaints\nComplaints go to Caldova Life's internal dispute resolution first. If the client isn't satisfied, they can take the complaint to the Australian Financial Complaints Authority (AFCA).\n\n5. Practice points for agents\n• Reasons in plain English: what was decided, why, what it means at claim time, and when it can be reviewed.\n• Every reason traces to the manual (“Caldova Life — Medical underwriting manual (summary)”); never mention unsupported factors.\n• Keep diagnoses out of adviser messages unless needed; offer to explain through the client's GP.\n• Record the dates: decision, letter sent, any request for information and when it was provided.\n• Take extra care with customers who may be vulnerable (“Caldova Life — Decision letters and the Life Code”).\n• The Code sets how decisions are communicated; the decision itself follows the manual and the authority matrix.\n\n6. Timeframes at a glance\n• Decline or postponement letter: within 5 business days of the decision.\n• Information relied on: within 10 business days of the request.\n• Counter-offer validity: 30 days (a Caldova Life rule, not the Code).\n\n7. Sources\n• Life Insurance Code of Practice 2023 (v2.1) — https://cali.org.au\n• Australian Financial Complaints Authority — https://www.afca.org.au",
+  "tags": [
+    "life-insurance-code-of-practice",
+    "life-code",
+    "cali",
+    "decline",
+    "refusal-of-cover",
+    "5-business-days",
+    "plain-language",
+    "reasons",
+    "information-relied-on",
+    "10-business-days",
+    "correct-information",
+    "review",
+    "complaints",
+    "internal-dispute-resolution",
+    "afca",
+    "postponement",
+    "non-standard-terms"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

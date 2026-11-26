@@ -1,0 +1,23 @@
+{
+  "id": "rule-genetic-testing",
+  "title": "Rule — Genetic testing protections in life insurance",
+  "category": "Rule",
+  "caseNumber": "",
+  "owner": "Quality & Compliance",
+  "content": "Summary: the law that stops life insurers using protected genetic information, when Caldova Life applies it, and what it means for every agent. Used by all agents, especially the Medical Underwriting Agent (Mira), the Evidence & Follow-ups Agent (Evan), the Decision Agent (Sophie) and the Quality Assurance Agent (Quinn).\nGeneral information for Caldova Life's underwriting team, not legal advice. The law is real; Caldova Life (fictional) practice is illustrative.\n\n1. The law\n• The Treasury Laws Amendment (Genetic Testing Protections in Life Insurance and Other Measures) Bill 2025 was introduced on 26 Nov 2025 and passed Parliament (Treasury media release, 1 Apr 2026).\n• It prohibits insurers from using protected genetic information — in short, adverse predictive genetic test results — in life insurance contract decisions, with a strict liability offence and a civil penalty.\n• It amends the disclosure and misrepresentation duties in the Insurance Contracts Act, so not disclosing protected genetic information isn't a misrepresentation.\n• It makes a related amendment to the Disability Discrimination Act 1992.\n• It applies to decisions made on or after the day 6 months after Royal Assent. Caldova Life applies it to every underwriting decision from 8 Oct 2026.\n\n2. What Caldova Life does\n• Caldova Life never asks for, records or uses genetic test results of any kind — going further than the minimum the law requires.\n• Applications, GP report requests and questionnaires don't ask about genetic tests.\n• If a genetic test result is volunteered (for example in a GP report), it isn't used: it's left out of the evidence summary, the rating, the reasons, letters and any reinsurance pack, and the file notes only that it was excluded.\n• Family history answered in the application isn't a genetic test result; it is used only as the manual allows, for example heart disease in a first-degree relative before 60 (“Caldova Life — Medical underwriting manual (summary)”).\n• Conditions are underwritten on clinical evidence — symptoms, diagnosis, treatment, and test results other than genetic tests.\n• Southern Cross Re facultative packs never include genetic test results (“Southern Cross Re — Treaty summary”).\n\n3. Explaining it to clients and advisers\n• Caldova Life doesn't ask about genetic tests, so clients don't need to tell Caldova Life about them or their results.\n• If a client asks whether a genetic test will affect their cover: Caldova Life doesn't use genetic test results in underwriting decisions.\n\n4. Quality checks\nQA checks every sampled case: no genetic test results asked for, recorded or used, and any volunteered result excluded. Using protected genetic information is always a major finding (“Caldova Life — Underwriting quality assurance framework”).\n\n5. Sources\n• Treasury Laws Amendment (Genetic Testing Protections in Life Insurance and Other Measures) Bill 2025 — https://www.aph.gov.au\n• Treasury media release, 1 Apr 2026 — https://ministers.treasury.gov.au\n• Insurance Contracts Act 1984 — https://www.legislation.gov.au/C2004A02944/latest/text\n• Disability Discrimination Act 1992 — https://www.legislation.gov.au/C2004A04426/latest/text",
+  "tags": [
+    "genetic-testing",
+    "genetic-information",
+    "protected-genetic-information",
+    "predictive-genetic-tests",
+    "treasury-laws-amendment",
+    "strict-liability-offence",
+    "civil-penalty",
+    "insurance-contracts-act",
+    "disability-discrimination-act",
+    "8-oct-2026",
+    "family-history",
+    "guardrails"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

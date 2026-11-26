@@ -1,0 +1,29 @@
+{
+  "id": "guide-decision-letters",
+  "title": "Caldova Life — Decision letters and the Life Code",
+  "category": "Operations",
+  "caseNumber": "",
+  "owner": "Policy Issue & Communications",
+  "content": "Purpose: which letter Caldova Life sends for each underwriting outcome, what it must say, and the timeframes it follows under the Life Insurance Code of Practice. Used by the Policy Issue & Communications Agent (Isla), the Decision Agent (Sophie) for plain-English reasons, and the Quality Assurance Agent (Quinn).\nCaldova Life is a fictional Australian life insurer; this guide is illustrative. The Code commitments are summarised in “Rule — Life Insurance Code of Practice: applications and underwriting”.\n\n1. Before any letter\n• Confirm that a person with authority approved the decision, or that the case was accepted inside the STP mandate (decision_getApprovalStatus). No approval: no letter and no issue.\n• Letters are generated from approved templates by correspondence (letter, email or SMS), copied to the adviser through the adviser portal, and logged in CRM.\n\n2. Letter types\nAcceptance and policy schedule\n• Standard terms (STP or underwritten): covers, sums insured, rate basis (smoker or non-smoker), premium, start date and policy number, with the policy schedule, cooling-off (section 7) and how to complain.\nCounter-offer\n• Non-standard terms — a loading, per mille, exclusion or reduced benefit. The client must accept the terms before the policy is issued; the offer is open for 30 days.\n• Shows each change by cover with the reason in plain English, the premium with and without the terms, the full exclusion wording, and when each term can be reviewed.\n• Smoker rates on their own are a rate basis, not a counter-offer.\nAlteration confirmation\n• An approved increase or other alteration: the new sums insured, premium and effective date, and any new policy (for example key person cover owned by a company).\nPostponement\n• Cover can't be assessed yet (for example results are awaited): what is postponed and why, what evidence would let Caldova Life reassess, and that Caldova Life reassesses within 5 business days of receiving it. Existing cover (including group cover in super) isn't affected.\nDecline\n• Approved by the Chief Underwriter: plain-English reasons and the client's options.\n\n3. Every counter-offer, postponement and decline letter includes\n• What was decided and why, in plain English, based on the information disclosed and the risk.\n• What the client can do: accept the terms (counter-offer), ask for a review, give more information, correct information that is wrong or out of date, or ask for the information Caldova Life relied on — provided within 10 business days, to the client or their doctor.\n• How to complain: Caldova Life's internal dispute resolution first, then the Australian Financial Complaints Authority (AFCA).\n• Who to contact: the adviser, and Caldova Life's underwriting team.\n\n4. Timeframes\n• Postponement and decline: communicated within 5 business days of the decision.\n• Acceptance, counter-offer and alteration letters: Caldova Life aims to send them within 1 business day of approval.\n• Information relied on: within 10 business days of the request.\n• Counter-offer: open for 30 days from the letter.\n\n5. Plain English\n• Short sentences. Explain terms: “an extra $2 a year for each $1,000 of life cover” rather than “+$2.00 per mille”.\n• Say what each term means at claim time, for example what an exclusion doesn't cover.\n• For a reduced income protection benefit, explain the 70% issue limit and that at claim benefits are capped by earnings anyway (“Rule — APRA income protection sustainability measures”).\n\n6. Sensitive detail and vulnerable customers\n• Keep diagnoses out of letters and adviser messages unless they're needed; sensitive medical findings can be explained through the client's GP.\n• Customers who may be vulnerable (for example serious illness or worrying test results, bereavement, financial stress, language or cognitive needs) are handled with care: a phone call before the letter, a named contact, more time and an interpreter if needed. Tell Tessa.\n• Never suggest misrepresentation; inconsistencies are clarified through the adviser.\n\n7. Cooling-off (Corporations Act s1019B)\nFor a new policy the client can cancel within 14 days, starting from the earlier of the client receiving confirmation of the policy and the end of the fifth business day after it is issued. Cooling-off isn't available once a claim has been made. The acceptance letter explains how to cancel.\n\n8. After the letter\n• Counter-offer accepted: issue at the approved terms and send the policy schedule.\n• Not accepted within 30 days: the offer lapses and the adviser is told.\n• Review requests and complaints are logged in CRM; complaints follow internal dispute resolution.",
+  "tags": [
+    "decision-letters",
+    "life-code",
+    "acceptance",
+    "policy-schedule",
+    "counter-offer",
+    "alteration-confirmation",
+    "postponement",
+    "decline",
+    "plain-english",
+    "information-relied-on",
+    "review",
+    "complaints",
+    "internal-dispute-resolution",
+    "afca",
+    "cooling-off",
+    "s1019b",
+    "vulnerable-customers",
+    "gp"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

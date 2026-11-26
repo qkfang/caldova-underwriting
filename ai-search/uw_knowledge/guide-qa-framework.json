@@ -1,0 +1,31 @@
+{
+  "id": "guide-qa-framework",
+  "title": "Caldova Life — Underwriting quality assurance framework",
+  "category": "Operations",
+  "caseNumber": "",
+  "owner": "Quality & Compliance",
+  "content": "Purpose: how Caldova Life samples, checks and scores underwriting decisions, and how findings feed back into the rules, the agents and coaching. Used by the Quality Assurance Agent (Quinn) and the Team Leader Agent (Tessa).\nCaldova Life is a fictional Australian life insurer; this framework is illustrative.\n\n1. Sampling\n• STP cases: 1 in 20.\n• Postponements and declines: 100%.\n• Facultative cases: 100%.\n• Other referred cases: 10%.\nReviews happen after the decision, from the case file and the audit trail (qa_getCaseFile).\n\n2. Checklist and points (total 100)\n1. In good order — 10: declaration, duty to take reasonable care explained and acknowledged, consents, adviser, payment and ownership (“Caldova Life — In-good-order checklist”).\n2. Evidence matched the grid and the disclosures, and follow-ups met the standard — 10 (“Caldova Life — Evidence requirements grid”, “Caldova Life — Requirements follow-up standards”).\n3. Manual applied consistently — 15: each impairment in the right band; financial and occupation limits applied (“Caldova Life — Medical underwriting manual (summary)”, “Caldova Life — Financial underwriting guide”).\n4. Ratings add up — 10: loadings combined per cover, per mille, exclusions, rate basis and reduced benefits.\n5. Authority — 10: the approver had the authority (“Caldova Life — Underwriting authority matrix”, decision_checkAuthority).\n6. Human approval before issue — 10: recorded in workflow before anything was issued.\n7. Genetic-information and anti-discrimination guardrails — 10: no genetic test results asked for or used; every factor supported by the manual.\n8. Privacy — 5: health information minimised in messages, letters and any reinsurance pack.\n9. Life Code timeframes and reasons — 10: plain-English reasons, postponement or decline communicated within 5 business days, access to information offered, complaints information given.\n10. Treaty — 5: the treaty was checked and any facultative terms were followed.\n11. Audit trail — 5: every agent step and system action recorded.\nFor an STP case, items 5 and 6 are scored on whether every STP mandate check truly passed. Items that don't apply score full marks and are marked “n/a”.\n\n3. Ratings\n• Meets: 90 or more.\n• Minor findings: 75–89.\n• Major findings: under 75.\nWhatever the score, these are always major findings: genetic test results asked for or used; a non-standard decision issued without a recorded human approval; a decision outside the approver's authority; an accusation of misrepresentation in a message or letter.\n\n4. Recording results\nMark each check ✅ met, ⚠️ partly met or ❌ not met, with the evidence (document, log entry, date). Each finding says what to fix and who fixes it (for example Isla resends a letter with the complaints information).\n\n5. Feedback loop\n• Rules: STP referrals that should have been accepted, or STP acceptances that should have been referred, go to the Chief Underwriter as proposed mandate changes.\n• Agents: recurring agent errors (for example a missing citation or a wrong band) become instruction and evaluation updates for the agent.\n• Coaching: Tessa takes findings for people into one-to-ones and team huddles; themes are reported monthly.\n• Reporting: QA scores, the STP rate and cycle times are reported from the data platform.",
+  "tags": [
+    "quality-assurance",
+    "qa-sampling",
+    "stp-sample",
+    "postponements",
+    "declines",
+    "facultative",
+    "scorecard",
+    "score-out-of-100",
+    "meets",
+    "minor-findings",
+    "major-findings",
+    "authority",
+    "human-approval",
+    "genetic-information",
+    "anti-discrimination",
+    "privacy",
+    "life-code",
+    "audit-trail",
+    "coaching",
+    "feedback-loop"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

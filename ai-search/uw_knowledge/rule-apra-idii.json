@@ -1,0 +1,23 @@
+{
+  "id": "rule-apra-idii",
+  "title": "Rule — APRA income protection sustainability measures",
+  "category": "Rule",
+  "caseNumber": "",
+  "owner": "Quality & Compliance",
+  "content": "Summary: APRA's sustainability measures for individual disability income insurance (IDII — income protection), and how they relate to Caldova Life's issue limit. Used by the Financial & Occupation Underwriting Agent (Fiona), the Decision Agent (Sophie) and the Policy Issue & Communications Agent (Isla).\nGeneral information for Caldova Life's underwriting team, not legal advice. The measures are real; Caldova Life (fictional) practice is illustrative.\n\n1. Background\nAPRA (the Australian Prudential Regulation Authority) set out its final IDII sustainability measures in a 2020 letter to life insurers. They apply to new income protection contracts from 1 Oct 2021.\n\n2. Measures relevant to underwriting\n• Income replacement at claim: benefits must not exceed 90% of earnings at the time of claim for the first 6 months of a claim, and 70% after that.\n• Income is assessed on earnings before the disability (generally the 12 months before).\n• Contract terms of no more than 5 years. The contract term is different from the benefit period on an application (for example “benefit to age 65”), which is how long a claim can be paid.\n\n3. Caldova Life's issue limit — its own rule\n• Caldova Life issues income protection up to 70% of annual income ÷ 12, rounded down to the nearest $50, to a maximum of $30,000 a month (“Caldova Life — Financial underwriting guide”).\n• This is Caldova Life's underwriting rule, not an APRA requirement.\n• Why: at claim, benefits are capped by earnings, so insuring above the issue limit would cost more premium without paying more at claim.\n\n4. Example (illustrative)\nEarnings before disability of $96,000 a year ($8,000 a month): at claim, benefits of up to 90% ($7,200 a month) for the first 6 months, then up to 70% ($5,600 a month). Caldova Life's issue limit at that income is 70% × $96,000 ÷ 12 = $5,600 a month.\n\n5. Explaining it to clients and advisers\n• Suggested wording: “Income protection can replace up to 70% of your income, so the monthly benefit has been set at that limit — insuring more would cost more without paying more at claim.”\n• Don't present APRA's claim-time limits as Caldova Life's issue limit, or the other way round.\n• A reduced benefit is a non-standard term: a person approves it and the client accepts it (“Caldova Life — Underwriting authority matrix”).\n\n6. What doesn't change\nMedical, occupation and financial underwriting still apply to every income protection application, and self-employed income protection always needs financial evidence (“Caldova Life — Evidence requirements grid”).\n\n7. Sources\n• APRA letter: Final IDII sustainability measures — https://www.apra.gov.au",
+  "tags": [
+    "apra",
+    "idii",
+    "income-protection",
+    "sustainability-measures",
+    "90-percent-first-6-months",
+    "70-percent-after",
+    "earnings-before-disability",
+    "12-months",
+    "contract-term-5-years",
+    "issue-limit",
+    "over-insurance",
+    "1-oct-2021"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

@@ -1,0 +1,126 @@
+@page "/architecture"
+@inject UnderwritingAgentOptions Options
+
+<PageTitle>Architecture — Underwriting Team in a Day</PageTitle>
+
+<div class="wb-head">
+    <div>
+        <div class="uw-eyebrow">Target state · NB / Increase / UW Workbench</div>
+        <h1>How the agentic workbench fits Caldova Life's landscape</h1>
+        <p>
+            The workbench sits where the new business, increase and underwriting workbench sits today: between the channels and
+            the systems of record. Agents run on Microsoft Foundry, ground their answers in Azure AI Search, and reach each system
+            through MCP tools — so the systems of record stay the source of truth, and every action is audited.
+        </p>
+    </div>
+</div>
+
+<section class="uw-card ar-diagram" style="margin-top:1.1rem">
+    <div class="ar-row">
+        <div class="ar-label">Channels</div>
+        <div class="ar-lane">
+            <div class="ar-box"><b>🖥️ Adviser portal</b><span>E-applications, alterations, underwriting follow-ups</span></div>
+            <div class="ar-box"><b>📬 Inbound mail &amp; email</b><span>Paper forms, GP reports, financials</span></div>
+            <div class="ar-box"><b>☎️ Contact centre</b><span>Status questions via CRM</span></div>
+        </div>
+    </div>
+    <div class="ar-arrow">▼</div>
+    <div class="ar-row">
+        <div class="ar-label">Capture &amp; rules</div>
+        <div class="ar-lane">
+            <div class="ar-box"><b>🧾 Document capture (AI/OCR)</b><span>Extracts, indexes into the archive, opens workflow cases</span></div>
+            <div class="ar-box"><b>⚙️ Rules engine</b><span>Automated underwriting: STP accept or refer</span></div>
+            <div class="ar-box"><b>🗂️ Workflow (BPM)</b><span>Cases, tasks, follow-ups, service-level clocks</span></div>
+        </div>
+    </div>
+    <div class="ar-arrow">▼</div>
+    <div class="ar-row">
+        <div class="ar-label">Underwriting workbench<br />(new — agentic)</div>
+        <div class="ar-lane foundry">
+            @foreach (var a in AgentProfiles.All)
+            {
+                <div class="ar-box new"><b>@a.Icon @a.Department</b><span>@a.Persona — <code>@a.AgentId</code></span></div>
+            }
+            <div class="ar-box"><b>🔎 Azure AI Search</b><span><code>uw_knowledge</code>: guides, treaty, rules, case files</span></div>
+            <div class="ar-box"><b>🌍 Web IQ</b><span>Current public references</span></div>
+            <div class="ar-box"><b>🔌 MCP server</b><span><code>caldova-uw-mcp</code> at <code>/mcp</code> — @(Options.McpConfigured ? "connected" : "not connected here")</span></div>
+            <div class="ar-box"><b>📈 Tracing</b><span>Application Insights connected to the Foundry project</span></div>
+            <div class="ar-box"><b>👤 Human approval</b><span>Authority matrix: Senior / Chief Underwriter</span></div>
+        </div>
+    </div>
+    <div class="ar-arrow">▼ MCP tools / API gateway ▼</div>
+    <div class="ar-row">
+        <div class="ar-label">Systems of record</div>
+        <div class="ar-lane">
+            @foreach (var s in Systems.Catalog.Where(s => s.Name is not Systems.Workbench and not Systems.AdviserPortal and not Systems.DocumentCapture and not Systems.RulesEngine and not Systems.Workflow))
+            {
+                <div class="ar-box"><b>@s.Icon @s.Name</b><span>@s.Role</span></div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="uw-section">
+    <div class="uw-section-head">
+        <h2>Agents, tools and systems</h2>
+        <p>Each agent can only call the MCP tools its role needs. Every call is written to the case's audit trail and shown live in the workbench.</p>
+    </div>
+    <div class="uw-card" style="overflow-x:auto">
+        <table class="ar-table">
+            <thead><tr><th>Agent</th><th>Supports</th><th>MCP tools</th><th>Systems reached</th></tr></thead>
+            <tbody>
+                @foreach (var a in AgentProfiles.All)
+                {
+                    <tr>
+                        <td><strong>@a.Icon @a.Name</strong><br /><code>@a.AgentId</code></td>
+                        <td>@a.Persona — @a.Role</td>
+                        <td>@foreach (var t in a.McpTools) { <span class="wb-tool" style="display:inline-block;margin:0 .25rem .25rem 0">@t</span> }</td>
+                        <td>@string.Join(", ", a.McpTools.Select(ToolSystem).Distinct())</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="uw-section">
+    <div class="uw-section-head">
+        <h2>Today's flows, reimagined with agents</h2>
+        <p>The underwriting flows in the current landscape, and the case that shows each one end to end.</p>
+    </div>
+    <div class="uw-card" style="overflow-x:auto">
+        <table class="ar-table">
+            <thead><tr><th>Flow today</th><th>With the agent team</th><th>See it in</th></tr></thead>
+            <tbody>
+                <tr><td>Straight-through new business from the portals</td><td>Nadia's agent checks it's in good order and runs the rules; Isla's agent issues; Quinn's agent samples 1 in 20</td><td><a href="workbench?case=UW-20261116-NB001">Josh Nguyen — STP</a></td></tr>
+                <tr><td>Underwriting follow-ups (requirements)</td><td>Evan's agent orders evidence from the grid and disclosures, chases on day 3/7/14 and reads reports the day they arrive</td><td><a href="workbench?case=UW-20261117-NB002">Sarah Mitchell — medical referral</a></td></tr>
+                <tr><td>Alterations and increases</td><td>Existing cover totalled from the customer master; Fiona's agent justifies business cover; Rhys's agent refers outside the treaty</td><td><a href="workbench?case=UW-20261118-ALT003">David Okafor — increase + facultative</a></td></tr>
+                <tr><td>Inbound mail and documents (AI/OCR capture)</td><td>Paper forms and evidence extracted and indexed; low-confidence fields checked by a person; agents read the extracted fields</td><td><a href="workbench?case=UW-20261119-NB004">Ryan Walsh — paper application</a></td></tr>
+                <tr><td>Customer enrichment (single customer view)</td><td>Match and merge before underwriting so totals include retail and group cover</td><td>Every case</td></tr>
+                <tr><td>Decision to policy admin</td><td>Nothing reaches policy admin until a person with authority approves (or the STP mandate applies)</td><td>Every referred case</td></tr>
+                <tr><td>Correspondence generation</td><td>Letters with Life Code reasons, review options, access to information and complaints; adviser notified in the portal</td><td><a href="workbench?case=UW-20261120-NB005">Emma Lawson — postponement</a></td></tr>
+                <tr><td>CRM case sync and events</td><td>Status in CRM for the contact centre; events published for downstream systems and the data platform</td><td>Every case</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@code {
+    private static string ToolSystem(string tool) => tool.Split('_')[0] switch
+    {
+        "case" => "Adviser portal / document capture",
+        "mdm" => Systems.CustomerMaster + " + " + Systems.PolicyAdmin,
+        "adviser" => Systems.AdviserRegister,
+        "rules" => Systems.RulesEngine,
+        "evidence" => Systems.Workflow + " + " + Systems.Archive,
+        "manual" => "Underwriting manual",
+        "reinsurance" => Systems.Reinsurer,
+        "decision" => Systems.Workflow,
+        "policy" => Systems.PolicyAdmin,
+        "comms" => Systems.Correspondence,
+        "crm" => Systems.Crm,
+        "qa" => Systems.DataPlatform,
+        "workbench" => Systems.DataPlatform,
+        _ => tool,
+    };
+}

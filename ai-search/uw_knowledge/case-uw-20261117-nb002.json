@@ -1,0 +1,28 @@
+{
+  "id": "case-uw-20261117-nb002",
+  "title": "Case file — UW-20261117-NB002 (Sarah Mitchell)",
+  "category": "Case file",
+  "caseNumber": "UW-20261117-NB002",
+  "owner": "Intake & Triage",
+  "content": "Case file for UW-20261117-NB002 (Sarah Mitchell): the application, customer match, evidence, follow-ups and documents as recorded. Facts only — the team works out the decision, terms and approver. Used by every agent working the case.\nFictional case: all people, businesses, policy numbers and figures are made up. Contains health information — use only what the task needs.\n\n1. Application\n• Request: New business. Channel: Adviser portal e-application.\n• Lodged: Tue 17 Nov 2026, 10:40 am. Application signed: Tue 17 Nov 2026.\n• Policy owner: Sarah Mitchell (self-owned, outside super)\n• Adviser: Amelia Park (ADV-20417), Harbourside Risk Advisers — registered relevant provider, authorised for life risk products; commission hybrid, 60% upfront and 20% ongoing of premium (+GST), within the LIF caps; client consent on file\n\n2. Life insured\n• Sarah Mitchell, female, born 21 Jun 1980, age 46, NSW\n• Secondary school teacher — classroom teaching, Years 9–12 science; salaried\n• Annual income $124,000 (prior year $119,500); income basis: base salary (payslip at claim)\n• 165 cm, 90 kg (BMI 33.1)\n• Non-smoker (quit smoking in 2019); alcohol 6 standard drinks a week\n• Pursuits: none. Travel: UK holiday, Jul 2027\n\n3. Covers applied for\n• Life $1,500,000; TPD (any occupation, linked to life) $1,000,000; Trauma $250,000 — stepped premiums, self-owned\n• Income protection $7,000 a month — 90-day waiting period, benefit to age 65\n• Annual premium quoted with the application, before underwriting: $4,870.40\n\n4. Disclosures\n• Have you ever had high blood pressure? — Yes: diagnosed Mar 2023; perindopril 5 mg daily; reviewed by GP every 6 months; last reading “about 135/85”\n• Height and weight — 165 cm, 90 kg (BMI 33.1)\n• Parent or sibling with heart disease, stroke, cancer or diabetes before 60? — Yes: father, heart attack at 58, alive and well\n• Smoked or vaped in the last 12 months? — No (quit smoking in 2019)\n• Standard drinks a week — 6\n• Awaiting tests or investigations, or advised to have any? — No\n\n5. Health facts recorded for assessment (no ratings)\n• High blood pressure (treated): essential hypertension since Mar 2023 on one medication (perindopril 5 mg); GP readings 138/86, 142/88, 136/84 (average 139/86); no end-organ damage; ECG Sep 2025 normal. Source: application and GP report (Dr Ruth Alvarez, received Tue 24 Nov 2026).\n• Build (BMI 33.1): 165 cm, 90 kg, confirmed in the GP report.\n• Family history of heart disease: father had a heart attack at 58; Sarah has her own cardiovascular risk factor (treated hypertension). Source: application.\n\n6. Customer master and existing cover\n• Matched SCV-1031944 (existing group life member through Teachers First Super)\n• GL-TFS-0441876 — Caldova Group Life, Teachers First Super (default cover); owner Teachers First Super (trustee); in force since 3 Feb 2014; life $210,000, TPD $210,000\n\n7. Evidence requirements and follow-ups\n• REQ-1 Blood profile (HbA1c, lipids, liver and kidney function) — grid: age 41–50, life and TPD $1m–$2m — Medilink Pathology — ordered Tue 17 Nov 2026, received Fri 20 Nov 2026 (DOC-NB002-PATH)\n• REQ-2 GP report (PMAR): blood pressure history, last three readings, treatment and complications — disclosed high blood pressure — Dr Ruth Alvarez, Northbridge Family Practice — ordered Tue 17 Nov 2026, received Tue 24 Nov 2026 (DOC-NB002-PMAR)\n– Fri 20 Nov 2026, Evan's agent: business day 3 reminder emailed to the practice manager with the authority attached\n– Mon 23 Nov 2026, Evan's agent: practice confirmed the report is with Dr Alvarez to complete\n\n8. Documents and extracted fields\n• DOC-NB002-PATH — blood profile, Medilink Pathology (provider upload), received Fri 20 Nov 2026, confidence 98%: HbA1c 5.6% (normal); total cholesterol 5.9 mmol/L; HDL 1.3; LDL 3.9; triglycerides 1.6 mmol/L; liver function (ALT, GGT) normal; urine microalbumin normal. Summary: within normal limits apart from mildly raised total and LDL cholesterol; no sign of diabetes or liver or kidney disease.\n• DOC-NB002-PMAR — GP report (PMAR), Dr Ruth Alvarez, Northbridge Family Practice (email capture, AI/OCR), received Tue 24 Nov 2026, confidence 96% (BP readings confirmed by Evan): essential hypertension, diagnosed Mar 2023; perindopril 5 mg daily since Mar 2023, no changes; readings 12 Aug 2026 138/86 · 3 Jun 2026 142/88 · 4 Feb 2026 136/84; end-organ damage none, ECG Sep 2025 normal, eGFR 88; 90 kg, BMI 33, weight management advised; other conditions nil, no diabetes; family history: father, myocardial infarction at 58; attends six-monthly reviews.\n\n9. Reinsurance\n• No facultative referral recorded.",
+  "tags": [
+    "case-file",
+    "uw-20261117-nb002",
+    "sarah-mitchell",
+    "new-business",
+    "adviser-portal",
+    "high-blood-pressure",
+    "bmi",
+    "family-history",
+    "gp-report",
+    "pmar",
+    "blood-profile",
+    "follow-ups",
+    "teachers-first-super",
+    "group-cover",
+    "trauma",
+    "income-protection",
+    "amelia-park"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

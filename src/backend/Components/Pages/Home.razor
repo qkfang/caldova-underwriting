@@ -1,0 +1,136 @@
+@page "/"
+
+<PageTitle>Underwriting Team in a Day — Caldova Life</PageTitle>
+
+<section class="uw-hero">
+    <div>
+        <div class="uw-eyebrow">Caldova Life · Underwriting console</div>
+        <h1>Underwriting Team <em>in a Day</em></h1>
+        <p class="uw-hero-lead">
+            Nine specialist AI agents on Microsoft Foundry support Caldova Life's underwriting team, from the application
+            to the issued policy. They read, check, chase, rate, calculate and draft — through the same systems the team
+            uses — and a person approves every loading, exclusion, postponement and decline.
+        </p>
+        <div class="uw-hero-actions">
+            <a class="uw-btn uw-btn-solid" href="workbench">Open the Underwriting Workbench →</a>
+            <a class="uw-btn uw-btn-outline" href="#team">Meet the agents</a>
+        </div>
+    </div>
+    <div class="uw-card uw-board">
+        <div class="uw-board-head">
+            <strong><span class="uw-dot"></span> Underwriting cases</strong>
+            <span class="uw-pill muted">@ScenarioCases.All.Count scenarios</span>
+        </div>
+        <ul class="uw-board-list">
+            @foreach (var c in ScenarioCases.All)
+            {
+                <li>
+                    <a href="@($"workbench?case={c.CaseNumber}")">
+                        <span class="uw-board-icon" style="--accent:@c.Accent">@c.Icon</span>
+                        <span>
+                            <span class="uw-board-name">@c.Life.Name</span><br />
+                            <span class="uw-board-meta">@c.ShortTitle · @c.CaseNumber</span>
+                        </span>
+                        <span class="uw-pill @c.Expected.Kind">@c.Expected.Label.Split(" — ")[0]</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+</section>
+
+<section class="uw-section">
+    <div class="uw-section-head">
+        <h2>One lifecycle, six stages</h2>
+        <p>Every application and alteration follows the same path. Clean cases go straight through; the rest are worked by the specialists below and approved by a person.</p>
+    </div>
+    <div class="uw-lifecycle">
+        @{ var n = 0; }
+        @foreach (var stage in AgentProfiles.Lifecycle)
+        {
+            n++;
+            <div class="uw-card uw-stage">
+                <div class="uw-stage-head"><span class="uw-stage-num">@n</span><span class="uw-stage-name">@stage</span></div>
+                <p>@StageText(stage)</p>
+                @foreach (var agent in AgentProfiles.All.Where(a => a.Stage == stage))
+                {
+                    <a class="uw-chip" style="--accent:@agent.Accent" href="@($"agents/{agent.Key}")">@agent.Icon @agent.Department</a>
+                }
+                @if (stage == "Decide")
+                {
+                    <span class="uw-chip" style="--accent:#f59e0b">👤 Human approval</span>
+                }
+            </div>
+        }
+    </div>
+    <div class="uw-leader-bar">
+        🧭 <strong>Team Leader Office</strong> — every stage: plans each referred case, watches service-level clocks, outstanding evidence,
+        approvals waiting on people, facultative referrals and quality results. <a href="agents/team-leader">Open Tessa's agent →</a>
+    </div>
+</section>
+
+<section class="uw-section">
+    <div class="uw-section-head">
+        <h2>Working through Caldova Life's systems</h2>
+        <p>The agents don't replace the systems of record — they use them, through MCP tools, and every interaction is in the case's audit trail. <a href="architecture">See the architecture →</a></p>
+    </div>
+    <div class="uw-systems">
+        @foreach (var s in Systems.Catalog.Where(s => s.Name != Systems.Workbench))
+        {
+            <span class="uw-system" title="@s.Role">@s.Icon @s.Name</span>
+        }
+    </div>
+</section>
+
+<section class="uw-section" id="team">
+    <div class="uw-section-head">
+        <h2>The underwriting team</h2>
+        <p>Each agent supports one person. Open an agent to see its instructions and tools, and try it on any case.</p>
+    </div>
+    <div class="uw-agent-grid">
+        @foreach (var agent in AgentProfiles.All)
+        {
+            <a class="uw-card uw-agent-card" style="--accent:@agent.Accent" href="@($"agents/{agent.Key}")">
+                <div class="uw-agent-top">
+                    <span class="uw-agent-icon">@agent.Icon</span>
+                    <div>
+                        <div class="uw-agent-dept">@agent.Department</div>
+                        <div class="uw-agent-persona">@agent.Persona — @agent.Role</div>
+                    </div>
+                </div>
+                <p class="uw-agent-tagline">@agent.Tagline</p>
+                <div class="uw-agent-foot"><span>@agent.Stage · <code>@agent.AgentId</code></span><span>Open →</span></div>
+            </a>
+        }
+    </div>
+</section>
+
+<section class="uw-section">
+    <div class="uw-section-head">
+        <h2>What people approve</h2>
+        <p>The agents prepare and recommend. These decisions always need a person with the authority for them.</p>
+    </div>
+    <ul class="uw-card uw-approvals">
+        <li>Every loading, per mille, exclusion or reduced benefit (a counter-offer)</li>
+        <li>Every postponement — Senior Underwriter</li>
+        <li>Every decline — Chief Underwriter</li>
+        <li>Every case outside the reinsurance treaty — Chief Underwriter co-signs</li>
+        <li>Totals above $5m life or TPD — Chief Underwriter</li>
+        <li>Anything outside the automated underwriting (STP) mandate</li>
+        <li>Low-confidence fields on scanned paper applications</li>
+        <li>Any message about a serious health matter — reviewed for care and privacy</li>
+    </ul>
+</section>
+
+@code {
+    private static string StageText(string stage) => stage switch
+    {
+        "Intake" => "Read the application, check it's in good order, match the customer, run the rules: STP or refer.",
+        "Evidence" => "Order GP reports, bloods and financials, chase them on time, read them as they land.",
+        "Assess" => "Rate the medical evidence, justify the sums insured, check the reinsurance treaty.",
+        "Decide" => "One recommendation with reasons, routed to the person with the authority to approve it.",
+        "Issue" => "Issue in policy admin, send the letter, tell the adviser, update CRM.",
+        "Assure" => "Check every decision against the manual, the authority matrix and the Life Code.",
+        _ => "",
+    };
+}

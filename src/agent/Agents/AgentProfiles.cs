@@ -1,0 +1,258 @@
+namespace CaldovaUnderwriting.Agents;
+
+/// <summary>
+/// Static description of one underwriting agent and the person it supports.
+/// Shared by the CLI publisher and the backend (navigation, agent pages, the
+/// workbench and the metadata endpoint).
+/// </summary>
+/// <param name="Key">Route id and factory key, e.g. <c>intake</c>. The page lives at <c>/agents/{Key}</c>.</param>
+/// <param name="AgentId">Foundry agent name, e.g. <c>uw-intake-agent</c>.</param>
+/// <param name="Name">Agent name, e.g. "Intake &amp; Triage Agent".</param>
+/// <param name="Persona">The person the agent supports, e.g. "Nadia".</param>
+/// <param name="Role">That person's role, e.g. "New Business Officer".</param>
+/// <param name="Department">Team, e.g. "Intake &amp; Triage".</param>
+/// <param name="Stage">Lifecycle stage: Intake, Evidence, Assess, Decide, Issue, Assure or All stages.</param>
+/// <param name="McpTools">MCP tools (server label <c>caldova-uw-mcp</c>) the agent may call.</param>
+public record AgentProfile(
+    string Key,
+    string AgentId,
+    string Name,
+    string Persona,
+    string Role,
+    string Department,
+    string Stage,
+    string Icon,
+    string Accent,
+    string ConsoleColor,
+    string Tagline,
+    string Purpose,
+    IReadOnlyList<string> Responsibilities,
+    IReadOnlyList<string> McpTools);
+
+/// <summary>
+/// Caldova Life's underwriting team: nine agents, each supporting one person,
+/// in the order a case flows through the workbench.
+/// </summary>
+public static class AgentProfiles
+{
+    /// <summary>The underwriting lifecycle every case follows.</summary>
+    public static IReadOnlyList<string> Lifecycle { get; } =
+        ["Intake", "Evidence", "Assess", "Decide", "Issue", "Assure"];
+
+    public static readonly AgentProfile Intake = new(
+        Key: "intake",
+        AgentId: "uw-intake-agent",
+        Name: "Intake & Triage Agent",
+        Persona: "Nadia",
+        Role: "New Business Officer",
+        Department: "Intake & Triage",
+        Stage: "Intake",
+        Icon: "📥",
+        Accent: "#0ea5e9",
+        ConsoleColor: "\u001b[36m",
+        Tagline: "Every application in good order, matched to the customer and triaged in minutes.",
+        Purpose: "Reads applications and alterations from the adviser portal and from scanned mail, runs the in-good-order checklist, matches the life insured in the customer master to total their existing cover, runs the automated underwriting rules and triages the case: straight-through (STP) or referred to the team.",
+        Responsibilities: new[]
+        {
+            "Read e-applications, alterations and paper applications extracted by document capture (AI/OCR).",
+            "Run the in-good-order checklist: declaration, duty of reasonable care, consents, adviser registration, payment and ownership.",
+            "Match the life insured in the customer master and total every policy on the life, retail and group.",
+            "Run the automated underwriting rules and explain each referral reason.",
+            "Open the workflow case with its priority and service-level clock.",
+        },
+        McpTools: ["case_getApplication", "adviser_checkRegistration", "mdm_findCustomer", "rules_runAutomatedUnderwriting"]);
+
+    public static readonly AgentProfile Evidence = new(
+        Key: "evidence",
+        AgentId: "uw-evidence-agent",
+        Name: "Evidence & Follow-ups Agent",
+        Persona: "Evan",
+        Role: "Evidence & Follow-ups Coordinator",
+        Department: "Evidence & Follow-ups",
+        Stage: "Evidence",
+        Icon: "📎",
+        Accent: "#8b5cf6",
+        ConsoleColor: "\u001b[35m",
+        Tagline: "The right evidence, ordered once, chased on time and read the day it lands.",
+        Purpose: "Works out which medical and financial evidence the case needs and why, orders it, chases GPs, pathology and advisers on Caldova Life's follow-up cadence, and reads returned reports as soon as document capture extracts them, flagging anything that doesn't match the application.",
+        Responsibilities: new[]
+        {
+            "Apply the evidence requirements grid for age and total sum insured, plus disclosure triggers.",
+            "Order GP reports, blood profiles, examinations and financial evidence.",
+            "Chase on the follow-up cadence: provider reminder at day 3, adviser at day 7, team leader at day 14.",
+            "Summarise the facts in returned evidence (AI/OCR extraction) for the underwriters.",
+            "Flag inconsistencies with the application neutrally, for the adviser to clarify.",
+        },
+        McpTools: ["case_getApplication", "evidence_getRequirements", "evidence_chaseRequirement", "evidence_getDocument"]);
+
+    public static readonly AgentProfile Medical = new(
+        Key: "medical",
+        AgentId: "uw-medical-agent",
+        Name: "Medical Underwriting Agent",
+        Persona: "Mira",
+        Role: "Medical Underwriter",
+        Department: "Medical Underwriting",
+        Stage: "Assess",
+        Icon: "🩺",
+        Accent: "#10b981",
+        ConsoleColor: "\u001b[32m",
+        Tagline: "Every disclosure assessed against the manual, with the working shown.",
+        Purpose: "Reads the health disclosures and the medical evidence, rates each impairment against Caldova Life's medical underwriting manual and proposes terms for each cover: standard, a loading, an exclusion, a postponement or a decline, with the review options.",
+        Responsibilities: new[]
+        {
+            "Summarise the medical facts from the application, GP report, pathology and examination.",
+            "Rate each impairment against the manual and combine the ratings for each cover.",
+            "Propose terms per cover, keeping exclusions as narrow as the evidence allows.",
+            "Set out when a loading or exclusion can be reviewed.",
+            "Hand the senior underwriter the points that need judgement.",
+        },
+        McpTools: ["case_getApplication", "evidence_getDocument", "manual_rateImpairments"]);
+
+    public static readonly AgentProfile Financial = new(
+        Key: "financial",
+        AgentId: "uw-financial-agent",
+        Name: "Financial & Occupation Underwriting Agent",
+        Persona: "Fiona",
+        Role: "Financial & Occupation Underwriter",
+        Department: "Financial & Occupation Underwriting",
+        Stage: "Assess",
+        Icon: "💼",
+        Accent: "#f59e0b",
+        ConsoleColor: "\u001b[33m",
+        Tagline: "Cover that fits the income, the occupation and the business.",
+        Purpose: "Checks that each sum insured is justified by income, age and existing cover, caps income protection at Caldova Life's issue limit, justifies business cover from valuations and financials, and classifies the occupation and pursuits.",
+        Responsibilities: new[]
+        {
+            "Classify the occupation and check the cover options the class allows.",
+            "Check each sum insured against the income multiple for the age, counting existing cover.",
+            "Cap the income protection benefit at 70% of income and explain APRA's claim-time limits.",
+            "Justify buy-sell and key person cover from the valuation and financial statements.",
+            "Assess hazardous pursuits, residency and travel.",
+        },
+        McpTools: ["case_getApplication", "mdm_findCustomer", "evidence_getDocument", "manual_checkFinancials"]);
+
+    public static readonly AgentProfile Reinsurance = new(
+        Key: "reinsurance",
+        AgentId: "uw-reinsurance-agent",
+        Name: "Reinsurance Agent",
+        Persona: "Rhys",
+        Role: "Reinsurance Specialist",
+        Department: "Reinsurance",
+        Stage: "Assess",
+        Icon: "🌐",
+        Accent: "#6366f1",
+        ConsoleColor: "\u001b[34m",
+        Tagline: "Inside the treaty, or a facultative pack the reinsurer can say yes to.",
+        Purpose: "Totals the sums insured on the life, checks them against the Southern Cross Re treaty's retention and automatic acceptance limits, and when a case is outside the treaty prepares and submits the facultative referral and reports the reinsurer's terms.",
+        Responsibilities: new[]
+        {
+            "Total retail and group cover on the life for each benefit.",
+            "Check Caldova Life's retention and the treaty's automatic acceptance limits.",
+            "Prepare the facultative referral pack with only the information the reinsurer needs.",
+            "Submit the referral through the reinsurer portal and report the response.",
+            "Explain how the reinsurer's terms affect the decision.",
+        },
+        McpTools: ["mdm_findCustomer", "reinsurance_checkTreaty", "reinsurance_submitFacultative"]);
+
+    public static readonly AgentProfile Decision = new(
+        Key: "decision",
+        AgentId: "uw-decision-agent",
+        Name: "Decision Agent",
+        Persona: "Sophie",
+        Role: "Senior Underwriter",
+        Department: "Underwriting Decisions",
+        Stage: "Decide",
+        Icon: "⚖️",
+        Accent: "#ef4444",
+        ConsoleColor: "\u001b[31m",
+        Tagline: "One recommendation, clear reasons, and the right person to approve it.",
+        Purpose: "Brings the intake, evidence, medical, financial and reinsurance findings together into one recommended decision for each cover, with reasons the client can understand, and checks the authority matrix to route it to the person who must approve it.",
+        Responsibilities: new[]
+        {
+            "Consolidate the specialists' findings into terms for each cover.",
+            "Write the reasons in plain English, as the Life Code expects.",
+            "Check the authority matrix and name the approver.",
+            "Confirm no genetic test results or unsupported factors were used.",
+            "Put the recommendation in front of the human underwriter for approval.",
+        },
+        McpTools: ["manual_rateImpairments", "manual_checkFinancials", "reinsurance_checkTreaty", "decision_checkAuthority"]);
+
+    public static readonly AgentProfile Issue = new(
+        Key: "issue",
+        AgentId: "uw-issue-agent",
+        Name: "Policy Issue & Communications Agent",
+        Persona: "Isla",
+        Role: "Policy Issue & Communications Officer",
+        Department: "Policy Issue & Communications",
+        Stage: "Issue",
+        Icon: "📜",
+        Accent: "#14b8a6",
+        ConsoleColor: "\u001b[96m",
+        Tagline: "Approved terms issued in the policy system, and letters that explain them.",
+        Purpose: "Once a person has approved the decision (or the case is inside the STP mandate), issues the policy or alteration in the policy administration system, generates the acceptance, counter-offer or postponement letter, tells the adviser through the portal and updates CRM.",
+        Responsibilities: new[]
+        {
+            "Confirm the human approval (or the STP mandate) before anything is issued.",
+            "Issue the policy or alteration in the policy administration system.",
+            "Generate the letter: acceptance, counter-offer with reasons, postponement or decline.",
+            "Tell the adviser through the portal and update CRM.",
+            "Explain cooling-off, review dates and how to complain.",
+        },
+        McpTools: ["decision_getApprovalStatus", "policy_issue", "comms_generateLetter", "crm_updateCase", "adviser_checkRegistration"]);
+
+    public static readonly AgentProfile Quality = new(
+        Key: "quality",
+        AgentId: "uw-quality-agent",
+        Name: "Quality Assurance Agent",
+        Persona: "Quinn",
+        Role: "Underwriting Quality & Compliance Lead",
+        Department: "Quality & Compliance",
+        Stage: "Assure",
+        Icon: "✅",
+        Accent: "#22c55e",
+        ConsoleColor: "\u001b[92m",
+        Tagline: "Every decision checked against the manual, the authority matrix and the Code.",
+        Purpose: "Reviews the case file and the audit trail after the decision: in good order, evidence matched to the grid, the manual applied consistently, authority respected, human approvals recorded, genetic information and unsupported factors excluded, health information minimised, and Code timeframes and reasons met.",
+        Responsibilities: new[]
+        {
+            "Check the case file and the audit trail of every agent and system action.",
+            "Confirm the manual and the authority matrix were applied.",
+            "Check the Life Code commitments: timeframes, reasons and access to information.",
+            "Check privacy, genetic-information and anti-discrimination guardrails.",
+            "Score the case and write coaching notes for the team.",
+        },
+        McpTools: ["qa_getCaseFile", "decision_checkAuthority"]);
+
+    public static readonly AgentProfile TeamLeader = new(
+        Key: "team-leader",
+        AgentId: "uw-team-leader-agent",
+        Name: "Team Leader Agent",
+        Persona: "Tessa",
+        Role: "Underwriting Team Leader",
+        Department: "Team Leader Office",
+        Stage: "All stages",
+        Icon: "🧭",
+        Accent: "#64748b",
+        ConsoleColor: "\u001b[37m",
+        Tagline: "The right specialists on each case, and every clock in view.",
+        Purpose: "Plans each referred case (which specialists, in what order, who approves) and watches the whole pipeline: STP rate, cases waiting on evidence, service-level clocks, approvals and quality results.",
+        Responsibilities: new[]
+        {
+            "Plan each case after intake: route, specialists, priority and approver.",
+            "Watch service-level clocks and outstanding evidence.",
+            "Track the STP rate, cycle times and approvals waiting on people.",
+            "Escalate aged follow-ups and reinsurance referrals.",
+            "Feed quality findings back into coaching and the rules.",
+        },
+        McpTools: ["workbench_getPipeline", "rules_runAutomatedUnderwriting", "qa_getCaseFile"]);
+
+    /// <summary>All nine agents, in workbench order.</summary>
+    public static IReadOnlyList<AgentProfile> All { get; } =
+        [Intake, Evidence, Medical, Financial, Reinsurance, Decision, Issue, Quality, TeamLeader];
+
+    /// <summary>Find a profile by key or Foundry agent id.</summary>
+    public static AgentProfile? Find(string? keyOrAgentId) =>
+        All.FirstOrDefault(p =>
+            string.Equals(p.Key, keyOrAgentId, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(p.AgentId, keyOrAgentId, StringComparison.OrdinalIgnoreCase));
+}

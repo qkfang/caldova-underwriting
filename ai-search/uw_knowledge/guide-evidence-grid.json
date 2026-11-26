@@ -1,0 +1,30 @@
+{
+  "id": "guide-evidence-grid",
+  "title": "Caldova Life — Evidence requirements grid",
+  "category": "Underwriting guide",
+  "caseNumber": "",
+  "owner": "Evidence & Follow-ups",
+  "content": "Purpose: the medical and financial evidence Caldova Life needs for a new application or an increase, and why. Used by the Evidence & Follow-ups Agent (Evan) to order requirements, the Intake & Triage Agent (Nadia) to explain referrals, and the Quality Assurance Agent (Quinn) to check that evidence matched the grid.\nCaldova Life is a fictional Australian life insurer; this grid is illustrative.\n\n1. How the grid works\n• Routine medical evidence depends on the life insured's age and the total life and TPD cover on the life.\n• Total on the life = the larger of total life cover and total TPD cover, each counting the cover applied for plus every other Caldova Life policy on the life, retail and group (for example default group cover in super), from the customer master.\n• For an increase, the policy being altered counts once, at its new amount, plus all other cover on the life.\n• Trauma, income protection, business cover and disclosures add their own requirements (sections 3 to 5).\n• Any requirement means the case is outside the STP mandate and is referred to the team.\n\n2. Routine medical evidence by age and total life and TPD cover\nBand limits are inclusive at the top: “up to $1m” means $1,000,000 or less; “$1m–$2m” means more than $1,000,000 up to $2,000,000; “over $3m” means more than $3,000,000.\nAge 18–40\n• Up to $2m: no routine medical evidence.\n• $2m–$3m: blood profile.\n• Over $3m: blood profile and medical examination.\nAge 41–50\n• Up to $1m: no routine medical evidence.\n• $1m–$2m: blood profile.\n• $2m–$3m: blood profile and medical examination.\n• Over $3m: blood profile, medical examination and resting ECG.\nAge 51–60\n• Up to $1m: blood profile.\n• $1m–$3m: blood profile and medical examination.\n• Over $3m: blood profile, medical examination and resting ECG.\nAge 61+\n• Any amount: blood profile, medical examination and resting ECG.\nRequirement names: “Blood profile (HbA1c, lipids, liver and kidney function)”, “Medical examination” and “Resting ECG”.\n\n3. Trauma\n“GP report (PMAR): full history for the last 5 years” (treating GP) when total trauma cover on the life is:\n• $300,000 or more at age 41 or over; or\n• $500,000 or more at age 40 or under.\n\n4. Financial and business evidence\n• Self-employed, income protection: “Financial evidence: last two years' tax returns and notices of assessment” (client, via the adviser).\n• Income protection over $10,000 a month (salaried): “Financial evidence: recent payslips and last tax return” (client, via the adviser).\n• Buy-sell cover: “Business valuation (less than 12 months old) and buy-sell agreement” (adviser).\n• Key person cover: “Company financial statements and key person questionnaire” (adviser).\n\n5. Disclosure triggers\n• Disclosed high blood pressure: “GP report (PMAR): blood pressure history, last three readings, treatment and complications” (treating GP). If a full-history GP report is already required (for example for trauma), that report covers it and no second report is ordered.\n• Disclosed back injury: “Back and neck questionnaire” (client, via the adviser).\n• Disclosed motor sport: “Motor sport questionnaire” (client, via the adviser).\n• Other disclosures: the underwriter may ask for a specific report or questionnaire the disclosure needs; the requirement names the disclosure that triggered it.\n\n6. Providers\n• Blood profile: Medilink Pathology.\n• Medical examination and resting ECG: Nurse-on-Call Paramedical (ECGs reported by a cardiologist).\n• GP reports (PMAR): the treating GP, with the client's signed authority attached.\n• Questionnaires and financial evidence: the client, via the adviser; business evidence from the adviser.\n\n7. Ordering and recording\n• Evan's agent orders every requirement the day the case is triaged and records the trigger (grid band or disclosure), the provider and the date ordered; chasing follows “Caldova Life — Requirements follow-up standards”.\n• Evidence received is read by document capture (AI/OCR), stored in the document archive and summarised for the underwriters; low-confidence fields are checked by a person.\n• Ask only for evidence the grid or a disclosure needs (“Rule — Privacy of health information”). Never ask for genetic test results.\n\n8. Worked example (illustrative)\nA 35-year-old applies for $2,500,000 life cover and $450,000 trauma, with no other cover. Age 18–40 and $2m–$3m: blood profile. Trauma under $500,000 at age 40 or under: no GP report.",
+  "tags": [
+    "evidence-grid",
+    "requirements",
+    "age-bands",
+    "sum-insured-bands",
+    "total-on-the-life",
+    "blood-profile",
+    "medical-examination",
+    "resting-ecg",
+    "gp-report",
+    "pmar",
+    "trauma",
+    "financial-evidence",
+    "tax-returns",
+    "payslips",
+    "buy-sell",
+    "key-person",
+    "questionnaire",
+    "medilink-pathology",
+    "nurse-on-call-paramedical"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

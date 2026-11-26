@@ -1,0 +1,25 @@
+{
+  "id": "rule-anti-discrimination",
+  "title": "Rule — Anti-discrimination law in underwriting",
+  "category": "Rule",
+  "caseNumber": "",
+  "owner": "Quality & Compliance",
+  "content": "Summary: when anti-discrimination law permits different terms in life insurance, and how Caldova Life makes sure every rating is supported by data. Used by the Medical Underwriting Agent (Mira), the Financial & Occupation Underwriting Agent (Fiona), the Decision Agent (Sophie) and the Quality Assurance Agent (Quinn).\nGeneral information for Caldova Life's underwriting team, not legal advice. The law is real; Caldova Life (fictional) practice is illustrative.\n\n1. Disability Discrimination Act 1992 s46 (insurance)\nDiscrimination on the ground of disability in the terms of insurance is not unlawful if it is:\n• based on actuarial or statistical data on which it is reasonable to rely, and reasonable having regard to that data and any other relevant factors; or\n• where no such data is available, reasonable having regard to any other relevant factors.\n\n2. Sex Discrimination Act 1984 s41 and Age Discrimination Act 2004 s37\nBoth have similar insurance exemptions based on actuarial or statistical data. This is why premium rates can differ by age and sex.\n\n3. How Caldova Life applies it\n• Every rating comes from Caldova Life's manual, which is built from reinsurer-style rating guidance and actuarial data (“Caldova Life — Medical underwriting manual (summary)”). Cite the guide and the band for each factor.\n• Rate the evidence, not the person: make no assumptions about a group of people — for example about a disability, a mental health condition, ethnicity, sex, age or postcode — beyond what the manual's data supports.\n• Where the manual has no data for an impairment, refer to the Chief Medical Officer. The decision must be reasonable having regard to other relevant factors (for example the client's medical evidence and specialist opinion), and the reasoning is documented on file.\n• No blanket exclusions: each exclusion is tied to the client's own history, worded as narrowly as the evidence allows, with a review option where the manual gives one.\n• Postpone rather than decline while investigations are under way.\n• Give reasons in plain English and make the information relied on available (“Rule — Life Insurance Code of Practice: applications and underwriting”).\n• Never use genetic test results (“Rule — Genetic testing protections in life insurance”).\n\n4. Questions to ask before recommending terms\n• Is this factor in the manual, and which band applies?\n• Is the rating based on this client's own facts, quoted from the evidence?\n• Is the loading or exclusion the narrowest that fits?\n• Would the same facts get the same terms for anyone else?\n\n5. Quality checks\nQA checks that every factor in the decision is supported by the manual and the evidence (“Caldova Life — Underwriting quality assurance framework”).\n\n6. Sources\n• Disability Discrimination Act 1992 s46 — https://www.legislation.gov.au/C2004A04426/latest/text\n• Sex Discrimination Act 1984 s41 — https://www.legislation.gov.au/C2004A02868/latest/text\n• Age Discrimination Act 2004 s37 — https://www.legislation.gov.au/C2004A01302/latest/text",
+  "tags": [
+    "anti-discrimination",
+    "disability-discrimination-act",
+    "s46",
+    "sex-discrimination-act",
+    "s41",
+    "age-discrimination-act",
+    "s37",
+    "actuarial-data",
+    "statistical-data",
+    "reasonable",
+    "manual-based-decisions",
+    "no-blanket-exclusions",
+    "chief-medical-officer",
+    "fairness"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

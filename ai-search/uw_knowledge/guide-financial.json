@@ -1,0 +1,29 @@
+{
+  "id": "guide-financial",
+  "title": "Caldova Life — Financial underwriting guide",
+  "category": "Underwriting guide",
+  "caseNumber": "",
+  "owner": "Financial & Occupation Underwriting",
+  "content": "Purpose: how Caldova Life checks that each sum insured fits the client's income, age, existing cover and business, and caps income protection at the issue limit. Used by the Financial & Occupation Underwriting Agent (Fiona), the Decision Agent (Sophie) and the Quality Assurance Agent (Quinn).\nCaldova Life is a fictional Australian life insurer; these limits are illustrative.\n\n1. Principles\n• Cover should replace what is at risk, not more.\n• Count all cover on the life: the cover applied for plus every other Caldova Life policy, retail and group, from the customer master. For an increase, the altered policy counts once, at its new amount.\n• Quote the figures used and their source (payslip, tax return, notice of assessment, financial statements, valuation).\n\n2. Income used\n• Employees: annual income as declared, usually base salary (checked with payslips at claim, or at application for income protection over $10,000 a month).\n• Self-employed: net business income for the latest financial year, from the tax return; the last two years' tax returns and notices of assessment are required.\n• Company directors: total remuneration package from the company, supported by the company financial statements.\n\n3. Life and TPD — income multiple by age\nTotal life cover and total TPD cover on the life are each checked against a multiple of annual income:\n• Under 40: 25 × income.\n• 40 to 49: 20 × income.\n• 50 to 59: 15 × income.\n• 60 and over: 10 × income.\nA total above the multiple is flagged “Above limit” for the underwriter's judgement (for example debts or dependants' needs, documented on file); lump sums aren't reduced automatically. Occupation class B limits own-occupation TPD to $1,000,000 (“Caldova Life — Occupation classes”).\n\n4. Trauma\n• Limit: the lesser of $2,000,000 and 10 × annual income, applied to total trauma cover on the life.\n• A request above the limit is reduced to the limit.\n\n5. Income protection — Caldova Life's issue limit\n• Issue limit = 70% of annual income ÷ 12, rounded down to the nearest $50, with a maximum of $30,000 a month.\n• Income is salary for employees, or net business income for the self-employed.\n• If the request is higher, propose the reduced benefit at the issue limit. A reduced benefit is a non-standard term: a person with authority approves it and the client accepts it.\n• Example: income $100,000 × 70% = $70,000 ÷ 12 = $5,833.33, so the issue limit is $5,800 a month.\n• Self-employed income protection always needs financial evidence and is outside the STP mandate.\n\n6. Why 70%: APRA's claim-time limits\nUnder APRA's individual disability income insurance (IDII) sustainability measures, for new contracts from 1 Oct 2021 benefits must not exceed 90% of earnings at the time of claim for the first 6 months of a claim and 70% after that, with income assessed on earnings before the disability (generally the 12 months before). Insuring more than the issue limit would only cost premium. The 70% issue limit is Caldova Life's own underwriting rule, not an APRA requirement (“Rule — APRA income protection sustainability measures”).\n\n7. Business cover\n• Buy-sell: up to the owner's share of the business valuation (ownership % × valuation). The valuation must be less than 12 months old and the buy-sell agreement on file. A request above the limit is reduced to the limit.\n• Key person: up to 5 × the key person's total remuneration package, or a documented profit-contribution method; needs the company financial statements and the key person questionnaire. A request above the limit is reduced to the limit.\n• Ownership: key person cover is usually owned by the company. Cover owned by a company for its business is generally not a consumer insurance contract, so the duty of disclosure applies rather than the duty to take reasonable care (“Rule — Duty to take reasonable care (Insurance Contracts Act)”).\n• Business cover is outside the STP mandate.\n\n8. Financial evidence triggers\nFrom “Caldova Life — Evidence requirements grid”: self-employed income protection — last two years' tax returns and notices of assessment; income protection over $10,000 a month — recent payslips and the last tax return; buy-sell — a valuation less than 12 months old and the buy-sell agreement; key person — company financial statements and the key person questionnaire.\n\n9. Pursuits, residency and travel\nFiona's agent notes hazardous pursuits, residency and travel and whether terms are needed; Mira's agent rates the medical side (“Caldova Life — Lifestyle, pursuits and smoking guide”).\n\n10. Output\nFor each cover: requested, limit, basis, result (within limit, above limit, or reduce to the limit) and the proposed financial terms.",
+  "tags": [
+    "financial-underwriting",
+    "income-multiple",
+    "life-cover",
+    "tpd",
+    "trauma-limit",
+    "income-protection",
+    "issue-limit",
+    "70-percent-of-income",
+    "apra",
+    "idii",
+    "self-employed",
+    "net-business-income",
+    "buy-sell",
+    "key-person",
+    "business-valuation",
+    "remuneration-package",
+    "duty-of-disclosure",
+    "existing-cover"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

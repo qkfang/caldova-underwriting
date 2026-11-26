@@ -1,0 +1,29 @@
+{
+  "id": "guide-lifestyle",
+  "title": "Caldova Life — Lifestyle, pursuits and smoking guide",
+  "category": "Underwriting guide",
+  "caseNumber": "",
+  "owner": "Medical Underwriting",
+  "content": "Purpose: how Caldova Life treats smoking and nicotine, alcohol, hazardous pursuits, travel and residency. Used by the Medical Underwriting Agent (Mira), the Financial & Occupation Underwriting Agent (Fiona) and the Intake & Triage Agent (Nadia).\nCaldova Life is a fictional Australian life insurer; this guide is illustrative.\n\n1. Smoker status\n• Any tobacco or nicotine in the last 12 months — cigarettes, cigars, pipes, chewing tobacco, nicotine vapes (e-cigarettes) or other nicotine products — means smoker rates on every cover. Vaping nicotine counts as smoking.\n• Smoker rates are a rate basis, not a loading: they aren't added to loadings, aren't a counter-offer on their own, and don't by themselves take a case outside the STP mandate.\n• Non-smoker rates apply to anyone who hasn't used tobacco or nicotine for at least 12 months (for example someone who quit years ago).\n• Moving to non-smoker rates later: after 12 months nicotine-free, with a signed declaration and a cotinine test.\n• If smoker status in the evidence doesn't match the application, describe it neutrally and ask the adviser to clarify; never accuse.\n\n2. Alcohol\n• Up to 14 standard drinks a week: standard.\n• More than 14 standard drinks a week, or any alcohol-related treatment or advice: a disclosure for the medical underwriter, who may ask for an alcohol questionnaire and liver function tests.\n\n3. Hazardous pursuits\nThe application asks about motor sport, diving below 40 m, aviation and climbing. A “Yes” is a disclosure to assess, with a questionnaire.\nMotor sport\n• What counts: racing, and practice for racing, in cars, motorcycles, motocross or karts.\n• Amateur motor sport competition: life +$2.00 per mille; motor sport exclusion on TPD, trauma and income protection.\n• Exclusion wording: “Motor sport: no benefit for injury from taking part in motor sport racing or practice”.\n• Review: motor sport terms reviewable after 12 months without racing.\n• Evidence: motor sport questionnaire — type of racing, events a year, licence and injuries (“Caldova Life — Evidence requirements grid”).\n• Professional motor sport: not in this summary; refer.\nOther pursuits\n• Diving below 40 m, private flying and climbing aren't rated in this summary: questionnaire, then refer to the underwriter (an exclusion or a per mille loading may be needed).\n• Professional aviation is an occupation and a special risk under the treaty: always facultative (“Southern Cross Re — Treaty summary”).\n\n4. Travel\n• Short trips — holidays and business travel — to low-risk countries (for example New Zealand, the United Kingdom, Western Europe, North America, Japan and Singapore): standard, no terms.\n• Long stays abroad, work overseas, or travel to places where government travel advice warns against travel: refer to the underwriter.\n\n5. Residency\n• Cover is offered to Australian citizens and permanent residents living in Australia. Other visa holders, and anyone planning to live overseas, are referred.\n\n6. Fairness and records\n• Record lifestyle and pursuit facts as disclosed, and rate them only as this guide and “Caldova Life — Medical underwriting manual (summary)” allow.\n• Keep exclusions narrow, and set out the review option in the letter.",
+  "tags": [
+    "lifestyle",
+    "smoker-status",
+    "smoker-rates",
+    "vaping",
+    "nicotine",
+    "cotinine-test",
+    "alcohol",
+    "standard-drinks",
+    "hazardous-pursuits",
+    "motor-sport",
+    "motocross",
+    "per-mille",
+    "exclusion",
+    "travel",
+    "residency",
+    "aviation",
+    "diving",
+    "climbing"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

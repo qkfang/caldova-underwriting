@@ -1,0 +1,26 @@
+{
+  "id": "guide-in-good-order",
+  "title": "Caldova Life — In-good-order checklist",
+  "category": "Operations",
+  "caseNumber": "",
+  "owner": "Intake & Triage",
+  "content": "Purpose: what an application or alteration needs before Caldova Life underwrites it. Used by the Intake & Triage Agent (Nadia) at intake and the Quality Assurance Agent (Quinn) in file reviews.\nCaldova Life is a fictional Australian life insurer; this checklist is illustrative.\n\n1. How to use the checklist\n• Check every item and mark it ✅ in good order or ⚠️ action needed, with the action and who does it.\n• A case that isn't in good order isn't declined: the adviser is told what's missing through the adviser portal the same business day, and everything else keeps moving.\n• Nothing is issued until every item is in good order.\n\n2. Checklist\n1. Signed declaration — signed and dated by the life insured, and by the policy owner if different (for example the company for key person cover).\n2. Duty to take reasonable care — explained before the health questions and acknowledged by the client; for business-owned cover, the duty of disclosure (“Rule — Duty to take reasonable care (Insurance Contracts Act)”).\n3. Privacy and health-information consent — signed, with the authority to obtain medical reports from GPs, specialists and pathology providers (“Rule — Privacy of health information”).\n4. Adviser registered and authorised — on Caldova Life's adviser register as a registered relevant provider authorised for life risk products (and business protection for business cover), with the commission basis and the client's consent to commission on file (adviser_checkRegistration; “Rule — Life Insurance Framework commission caps and clawback”).\n5. Premium payment authority — direct debit or card authority from the payer.\n6. Ownership and beneficiary nominations — the policy owner is named (the life insured, a company or a super trustee) and fits the cover's purpose (for example buy-sell under the shareholders' agreement, key person owned by the company); beneficiary nominations completed where the product allows.\n7. Replacement-of-cover declaration — whether the cover replaces other cover; if it does, the existing cover isn't cancelled until the new cover is in force.\n8. Covers and amounts — benefit, sum insured or monthly benefit, waiting and benefit periods and premium type; for an increase, the existing and new amounts.\n9. Customer match — the life insured is matched in the customer master and every existing Caldova Life policy on the life is found, retail and group (mdm_findCustomer).\n10. Paper applications — every page captured by document capture (AI/OCR); low-confidence extracted fields (for example handwritten dates or options) are checked by a person against the scanned image, and the check is recorded.\n\n3. Common reasons a case isn't in good order\n• Declaration unsigned or undated; duty to take reasonable care not acknowledged.\n• Consent or authority to obtain medical reports missing.\n• Adviser not registered, or not authorised for the product.\n• No payment authority.\n• Ownership doesn't fit the purpose (for example key person cover owned personally).\n• Paper form pages missing, or fields unreadable.\n\n4. Good practice\n• Ask only for what is missing; never ask for genetic test results or health information the application doesn't need.\n• Never answer questions for the client or suggest answers.\n• Record the checklist result on the workflow case; Quinn's QA review checks it.",
+  "tags": [
+    "in-good-order",
+    "checklist",
+    "declaration",
+    "duty-to-take-reasonable-care",
+    "privacy-consent",
+    "health-information-consent",
+    "medical-authority",
+    "adviser-register",
+    "payment-authority",
+    "ownership",
+    "beneficiary-nomination",
+    "replacement-of-cover",
+    "paper-application",
+    "low-confidence-fields",
+    "customer-master"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

@@ -1,0 +1,140 @@
+@page "/agents/{Key}"
+@inject UnderwritingAgentOptions Options
+
+@if (Profile is null)
+{
+    <PageTitle>Agent not found — Caldova Life</PageTitle>
+    <section class="panel"><h1>Agent not found</h1><p><a href="/">Back to the underwriting console</a></p></section>
+}
+else
+{
+    <PageTitle>@Profile.Name — Underwriting Team in a Day</PageTitle>
+
+    <div class="agent-header" style="--accent: @Profile.Accent">
+        <a class="back-link" href="/"><span aria-hidden="true">←</span> Back to the underwriting console</a>
+        <div class="agent-header-row">
+            <div class="agent-header-icon">@Profile.Icon</div>
+            <div>
+                <div class="agent-header-dept">@Profile.Department · @Profile.Stage</div>
+                <h1>@Profile.Name</h1>
+                <div class="agent-header-persona">@Profile.Persona — @Profile.Role · Foundry agent <code>@Profile.AgentId</code></div>
+                <p class="tagline">@Profile.Tagline</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="ap-grid">
+        <section class="uw-card ap-card">
+            <h2>What it does</h2>
+            <p style="font-size:.9rem;color:var(--cw-text-2)">@Profile.Purpose</p>
+            <ul>
+                @foreach (var r in Profile.Responsibilities)
+                {
+                    <li>@r</li>
+                }
+            </ul>
+        </section>
+        <section class="uw-card ap-card">
+            <h2>Tools</h2>
+            <ul>
+                <li><strong>Azure AI Search</strong> — <code>uw_knowledge</code>: Caldova Life's guides, the treaty, the rules and the case files</li>
+                <li><strong>Web search</strong> (Web IQ) — current public references only</li>
+                @foreach (var t in Profile.McpTools)
+                {
+                    <li><strong>MCP</strong> · <code>@t</code></li>
+                }
+            </ul>
+            <p style="font-size:.8rem;color:var(--cw-muted);margin:.6rem 0 0">
+                MCP server label <code>caldova-uw-mcp</code> at <code>/mcp</code> — @(Options.McpConfigured ? "connected" : "not connected in this environment (system results go in the prompt instead)").
+            </p>
+        </section>
+    </div>
+
+    <section class="uw-card ap-try" id="ap-root" data-agent="@Profile.Key" style="--accent: @Profile.Accent">
+        <h2 style="font-size:1.05rem;margin:0 0 .7rem">Try it on a case</h2>
+        <div class="ap-try-row">
+            <div>
+                <label for="ap-case">Case</label>
+                <select id="ap-case">
+                    @foreach (var c in ScenarioCases.All)
+                    {
+                        <option value="@c.CaseNumber">@c.Life.Name — @c.ShortTitle (@c.CaseNumber)</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="ap-question">Question (optional)</label>
+                <textarea id="ap-question" placeholder="@AgentsApiDefault"></textarea>
+            </div>
+            <button type="button" class="uw-btn uw-btn-solid" id="ap-run">Run @Profile.Persona's agent</button>
+        </div>
+        <div class="ap-status" id="ap-status" hidden></div>
+
+        <div class="engage-tabs-scope" data-engage-role="@Profile.Key" style="margin-top:1rem">
+            <div class="engage-tabs" role="tablist">
+                <button type="button" class="engage-tab-btn active" data-engage-tab="narrative">Agent Narrative</button>
+                <button type="button" class="engage-tab-btn" data-engage-tab="reference">Reference</button>
+                <button type="button" class="engage-tab-btn" data-engage-tab="prompt">Agent Prompt &amp; Tools</button>
+                <button type="button" class="engage-tab-btn" data-engage-tab="input">Agent Input</button>
+                <button type="button" class="engage-tab-btn" data-engage-tab="output">Raw Output</button>
+            </div>
+            <div class="engage-tab-panel active" data-engage-tab="narrative">
+                <div class="engage-info-block">
+                    <h4>Agent narrative (streamed)</h4>
+                    <div class="agent-md engage-narrative-body"><div class="engage-empty">Run the agent to see its streamed narrative.</div></div>
+                </div>
+            </div>
+            <div class="engage-tab-panel" data-engage-tab="reference">
+                <div class="engage-info-block">
+                    <h4>Reference documents cited by the agent</h4>
+                    <div class="engage-references-body"><div class="engage-empty">Run the agent to see the documents it cited.</div></div>
+                </div>
+            </div>
+            <div class="engage-tab-panel" data-engage-tab="prompt">
+                <div class="engage-info-block">
+                    <h4>Agent metadata</h4>
+                    <div class="engage-info-meta engage-meta"></div>
+                </div>
+                <div class="engage-info-block">
+                    <h4>System prompt</h4>
+                    <pre class="engage-pre engage-prompt-body">Loading…</pre>
+                </div>
+                <div class="engage-info-block">
+                    <h4>Tools available</h4>
+                    <ul class="engage-tools-list"><li class="engage-empty">Loading…</li></ul>
+                </div>
+            </div>
+            <div class="engage-tab-panel" data-engage-tab="input">
+                <div class="engage-info-block">
+                    <h4>Prompt sent to the agent</h4>
+                    <pre class="engage-pre engage-input-body engage-empty">Run the agent to capture the input that was sent.</pre>
+                </div>
+            </div>
+            <div class="engage-tab-panel" data-engage-tab="output">
+                <div class="engage-info-block">
+                    <h4>Raw agent output (text, citations, every output item including tool calls)</h4>
+                    <div class="json-viewer engage-output-body"><div class="engage-empty">Run the agent to see the full raw response.</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="uw-section">
+        <div class="uw-section-head"><h2 style="font-size:1.3rem">The rest of the team</h2></div>
+        <div class="uw-systems">
+            @foreach (var other in AgentProfiles.All.Where(a => a.Key != Profile.Key))
+            {
+                <a class="uw-chip" style="--accent:@other.Accent" href="@($"agents/{other.Key}")">@other.Icon @other.Department</a>
+            }
+            <a class="uw-chip" style="--accent:#0f766e" href="workbench">🧠 Underwriting Workbench</a>
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter] public string Key { get; set; } = "";
+
+    private AgentProfile? Profile => AgentProfiles.Find(Key);
+
+    private string AgentsApiDefault => Profile is null ? "" : $"Leave blank for the default request, e.g. \"{CaldovaUnderwriting.App.Api.AgentsApi.DefaultQuestion(Profile, ScenarioCases.All[1])}\"";
+}

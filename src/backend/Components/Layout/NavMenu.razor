@@ -1,0 +1,100 @@
+@* Site header: the Caldova Life wordmark, primary navigation (AI agents and
+   Cases dropdowns use native <details>; js/site-nav.js closes them) and the
+   call-to-action pills. *@
+@implements IDisposable
+@inject NavigationManager Nav
+
+<div class="site-container header-inner">
+    <a class="brand" href="" aria-label="Caldova Life — underwriting console home">
+        <svg class="brand-mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#0f2a44" />
+            <path d="M27.5 13.2A9.2 9.2 0 1 0 27.5 26.8" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" />
+            <path d="M29.6 8.5l4.4 2.4-4.4 2.4-4.4-2.4z" fill="#38bdf8" />
+            <rect x="9" y="31.2" width="22" height="1.6" rx="0.8" fill="#14b8a6" />
+        </svg>
+        <span class="brand-text">
+            <span class="brand-name">Caldova Life</span>
+            <span class="brand-sub">Underwriting Team in a Day</span>
+        </span>
+    </a>
+
+    <input type="checkbox" id="site-nav-toggle" class="nav-toggle" title="Menu" aria-label="Show navigation menu" />
+
+    <div class="nav-panel">
+        <nav class="primary-nav" aria-label="Main">
+            <NavLink class="pnav-link" href="" Match="NavLinkMatch.All">Agent console</NavLink>
+            <NavLink class="pnav-link" href="workbench">Workbench</NavLink>
+
+            <details class="pnav-dd">
+                <summary class="pnav-link @(IsAgentsActive ? "active" : null)">AI agents <span aria-hidden="true">▾</span></summary>
+                <div class="pnav-menu pnav-menu-wide">
+                    <div class="pnav-menu-head">
+                        <span>The underwriting team</span>
+                        <span class="pnav-menu-note">Microsoft Foundry agents</span>
+                    </div>
+                    <div class="pnav-menu-grid">
+                        @foreach (var agent in AgentProfiles.All)
+                        {
+                            <NavLink class="pnav-item" href="@($"agents/{agent.Key}")">
+                                <span class="pnav-item-icon" style="--accent: @agent.Accent" aria-hidden="true">@agent.Icon</span>
+                                <span class="pnav-item-text">
+                                    <span class="pnav-item-title">@agent.Department</span>
+                                    <span class="pnav-item-sub">@agent.Persona — @agent.Role</span>
+                                </span>
+                            </NavLink>
+                        }
+                    </div>
+                </div>
+            </details>
+
+            <details class="pnav-dd">
+                <summary class="pnav-link">Cases <span aria-hidden="true">▾</span></summary>
+                <div class="pnav-menu">
+                    <div class="pnav-menu-head">
+                        <span>Underwriting cases</span>
+                    </div>
+                    <div class="pnav-menu-list">
+                        @foreach (var c in ScenarioCases.All)
+                        {
+                            <a class="pnav-item" href="@($"workbench?case={c.CaseNumber}")">
+                                <span class="pnav-item-icon" style="--accent: @c.Accent" aria-hidden="true">@c.Icon</span>
+                                <span class="pnav-item-text">
+                                    <span class="pnav-item-title">@c.ShortTitle</span>
+                                    <span class="pnav-item-sub">@c.Life.Name · @c.CaseNumber</span>
+                                </span>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </details>
+
+            <NavLink class="pnav-link" href="architecture">Architecture</NavLink>
+        </nav>
+
+        <div class="header-actions">
+            <a class="cta cta-outline" href="agents/team-leader">🧭 Team Leader</a>
+            <a class="cta cta-solid" href="workbench">Open the workbench</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool IsAgentsActive { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ApplyRoute(Nav.Uri);
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        ApplyRoute(e.Location);
+        StateHasChanged();
+    }
+
+    private void ApplyRoute(string uri) =>
+        IsAgentsActive = Nav.ToBaseRelativePath(uri).TrimStart('/').StartsWith("agents", StringComparison.OrdinalIgnoreCase);
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

@@ -1,0 +1,49 @@
+# Customer source documents are confidential (sensitivity-labelled) and must
+# never be committed to this public repository.
+docs/*.docx
+docs/*.doc
+docs/*.pdf
+docs/private/
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+out/
+.vite/
+.cache/
+
+# .NET build output
+bin/
+obj/
+*.user
+publish/
+*.zip
+
+# Bicep compiled ARM templates
+bicep/*.json
+!bicep/*.bicepparam
+
+# Logs
+logs/
+*.log
+
+# Env / secrets
+.env
+.env.*
+*.pem
+appsettings.Local.json
+
+# Generated letters and summaries written at run time
+src/backend/wwwroot/letters/output/*
+!src/backend/wwwroot/letters/output/README.md
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,92 @@
+@page "/workbench"
+@inject UnderwritingAgentOptions Options
+
+<PageTitle>Underwriting Workbench — Caldova Life</PageTitle>
+
+<div id="wb-root" data-live="@(Options.IsConfigured ? "true" : "false")" data-mcp="@(Options.McpConfigured ? "true" : "false")" data-model="@Options.ModelDeploymentName">
+    <div class="wb-head">
+        <div>
+            <div class="uw-eyebrow">NB · Increase · UW Workbench</div>
+            <h1>Underwriting Workbench</h1>
+            <p>
+                Pick a case and run the underwriting team. Watch each Foundry agent work its step, the systems it touches,
+                and the decision wait for a person to approve it before anything is issued.
+            </p>
+        </div>
+        <div class="wb-mode">
+            @if (Options.IsConfigured)
+            {
+                <span class="uw-pill live">● Live — Microsoft Foundry · @Options.ModelDeploymentName</span>
+                <span class="uw-pill @(Options.McpConfigured ? "ok" : "muted")">@(Options.McpConfigured ? "MCP tools connected" : "MCP not connected — system results in prompts")</span>
+            }
+            else
+            {
+                <span class="uw-pill offline">Offline — Foundry not configured</span>
+            }
+        </div>
+    </div>
+
+    <div class="wb-grid">
+        <!-- Left: cases -->
+        <aside>
+            <p class="wb-col-title">Cases</p>
+            <div class="wb-cases" id="wb-cases">
+                @foreach (var c in ScenarioCases.All)
+                {
+                    <button type="button" class="wb-case" style="--accent:@c.Accent" data-case="@c.CaseNumber">
+                        <span class="wb-case-icon">@c.Icon</span>
+                        <span>
+                            <span class="wb-case-name">@c.Life.Name</span>
+                            <span class="wb-case-meta d-block">@c.ShortTitle · @c.CaseNumber</span>
+                            <span class="uw-pill @c.Expected.Kind">@c.Expected.Label</span>
+                        </span>
+                    </button>
+                }
+            </div>
+            <div class="uw-card wb-detail" id="wb-detail" hidden></div>
+            <div class="wb-run">
+                <button type="button" class="uw-btn uw-btn-solid" id="wb-run" disabled>▶ Run the underwriting team</button>
+                @if (Options.IsConfigured)
+                {
+                    <label class="wb-mode"><input type="checkbox" id="wb-offline" /> Replay offline (no Foundry calls)</label>
+                }
+                <a class="uw-btn uw-btn-ghost" id="wb-reset" href="workbench" hidden>↺ Pick another case</a>
+            </div>
+        </aside>
+
+        <!-- Centre: the team at work -->
+        <section>
+            <div class="uw-card wb-stages" id="wb-stages">
+                @{ var i = 0; }
+                @foreach (var stage in AgentProfiles.Lifecycle)
+                {
+                    i++;
+                    <div class="wb-stage" data-stage="@stage"><span class="n">@i</span>@stage</div>
+                }
+            </div>
+            <div class="wb-feed" id="wb-feed">
+                <div class="uw-card wb-empty">
+                    <div class="big">🧠</div>
+                    <p><strong>Pick a case on the left</strong>, then run the underwriting team.</p>
+                    <p>Nadia's agent triages it, Tessa's agent plans it, the specialists assess it, Sophie's agent recommends a decision —
+                        and you approve it as the underwriter before Isla's agent issues anything and Quinn's agent checks it.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right: systems lane -->
+        <aside class="wb-systems">
+            <p class="wb-col-title">Systems &amp; integrations</p>
+            <div class="uw-card wb-systems-card">
+                <div class="wb-systems-stats">
+                    <div><div class="v" id="wb-sys-count">0</div><div class="l">Actions</div></div>
+                    <div><div class="v" id="wb-sys-distinct">0</div><div class="l">Systems</div></div>
+                    <div><div class="v" id="wb-sys-mcp">0</div><div class="l">Agent tool calls</div></div>
+                </div>
+                <ul class="wb-syslist" id="wb-syslist">
+                    <li class="wb-info">Every system interaction — by an agent through MCP, or by the workflow — appears here as it happens.</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</div>

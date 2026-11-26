@@ -1,0 +1,26 @@
+{
+  "id": "rule-lif-commission",
+  "title": "Rule — Life Insurance Framework commission caps and clawback",
+  "category": "Rule",
+  "caseNumber": "",
+  "owner": "Quality & Compliance",
+  "content": "Summary: the Life Insurance Framework (LIF) limits on adviser commission for life risk insurance, clawback, and informed client consent, and how Caldova Life checks them. Used by the Policy Issue & Communications Agent (Isla), the Intake & Triage Agent (Nadia) and the Quality Assurance Agent (Quinn).\nGeneral information for Caldova Life's underwriting team, not legal advice. The rules are real; Caldova Life (fictional) practice is illustrative.\n\n1. Commission caps (from 1 Jan 2020)\n• Upfront commission: up to 60% of the first year's premium.\n• Ongoing commission: up to 20% of the premium in later years.\n• Both caps exclude GST.\n• Level commission — the same percentage of premium every year — is the other structure the Framework allows; the 60% and 20% caps apply to upfront (hybrid) commission.\n\n2. Clawback\n• Policy cancelled in its first year: 100% of the upfront commission is clawed back.\n• Policy cancelled in its second year: 60% of the upfront commission is clawed back.\n\n3. Informed consent (from 9 Jul 2025)\n• The client's informed consent to life risk commission is required (ASIC INFO 292). Caldova Life's adviser register records whether consent is on file.\n\n4. How Caldova Life applies it\n• The adviser register holds each adviser's registration, authorisations, commission basis and consent status; adviser_checkRegistration returns them (“Caldova Life — In-good-order checklist”).\n• Commission bases Caldova Life accepts: hybrid (up to 60% upfront and 20% ongoing, plus GST) or level.\n• Commission never influences an underwriting decision; underwriters and agents don't consider it.\n• Commission is a percentage of the premium the client actually pays, and is paid only once a policy is issued — for a counter-offer, only after the client accepts the terms.\n• Clawback is applied by the adviser remuneration process if a policy is cancelled in its first two years.\n• Isla's agent confirms the adviser's registration, authorisation and consent before telling the adviser the outcome. A gap goes to Tessa and the adviser register team; it doesn't hold up the client's underwriting decision.\n• Cooling-off is explained in “Caldova Life — Decision letters and the Life Code”.\n\n5. Example (illustrative)\nFirst-year premium $2,000 (excluding GST): upfront commission up to $1,200; ongoing commission up to 20% of each later year's premium ($400 on a $2,000 premium). If the policy is cancelled in year 1, $1,200 is clawed back; in year 2, 60% × $1,200 = $720.\n\n6. Sources\n• ASIC INFO 292 — informed consent for insurance commissions — https://asic.gov.au\n• Corporations Act 2001 (conflicted remuneration, including the Life Insurance Framework) — https://www.legislation.gov.au/C2004A00818/latest/text",
+  "tags": [
+    "life-insurance-framework",
+    "lif",
+    "commission",
+    "upfront-commission",
+    "ongoing-commission",
+    "60-percent",
+    "20-percent",
+    "gst",
+    "hybrid-commission",
+    "level-commission",
+    "clawback",
+    "informed-consent",
+    "asic-info-292",
+    "adviser-register",
+    "remuneration"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

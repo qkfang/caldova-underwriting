@@ -1,0 +1,27 @@
+{
+  "id": "guide-authority-matrix",
+  "title": "Caldova Life — Underwriting authority matrix",
+  "category": "Operations",
+  "caseNumber": "",
+  "owner": "Underwriting Decisions",
+  "content": "Purpose: who may approve which underwriting decisions at Caldova Life, and how the approver is worked out. Used by the Decision Agent (Sophie) to route each recommendation, the Policy Issue & Communications Agent (Isla) to confirm approval before issue, the Quality Assurance Agent (Quinn) and the Team Leader Agent (Tessa).\nCaldova Life is a fictional Australian life insurer; this matrix is illustrative.\n\n1. Principle\nAgents recommend; people approve. Every loading, per mille, exclusion, reduced benefit, postponement and decline is approved by a person with the authority for it. Only a clean case inside the automated underwriting (STP) mandate is accepted without a person. Nothing is issued until the approval is recorded in workflow.\n\n2. Authority levels\nSTP mandate (automated)\n• Clean applications inside the mandate are accepted at standard rates without a person and checked in the 1-in-20 STP quality sample (“Caldova Life — Automated underwriting (STP) mandate”).\nUnderwriter\n• Underwriter: standard terms and loadings up to +50%, standard exclusions; life and TPD up to $2m, trauma up to $750,000, income protection up to $12,000 a month.\n• Held by the team's underwriters, including Mira Patel and Fiona Grant. On the workbench, cases within an underwriter's authority are approved by Sophie Turner as the decision owner.\nSenior Underwriter — Sophie Turner\n• Senior Underwriter: loadings up to +200%, per mille up to $5.00, benefit reductions and postponements; life and TPD up to $5m, trauma up to $1.5m, income protection up to $20,000 a month.\nChief Underwriter — Helen Zhao\n• Chief Underwriter: anything above, every decline, and co-signs every facultative case.\n\n3. Working out the approver (decision_checkAuthority)\nAmounts: life and TPD use the larger of total life and total TPD cover on the life; trauma uses total trauma cover on the life — each counting all Caldova Life cover, retail and group. Income protection uses the monthly benefit applied for. Loadings use the highest combined loading on any cover.\nStep 1 — STP: the case passed every STP mandate check, so it is accepted automatically.\nStep 2 — Chief Underwriter if any of: facultative reinsurance; life and TPD total above $5m; trauma total above $1.5m; income protection above $20,000 a month; a loading above +200%; a per mille above $5.00; a decline.\nStep 3 — Senior Underwriter if any of: a loading above +50%; any per mille loading; a reduced benefit; a postponement; life and TPD total above $2m; trauma total above $750,000; income protection above $12,000 a month.\nStep 4 — otherwise the case is within an underwriter's authority (standard terms, loadings up to +50%, standard exclusions), and Sophie approves as decision owner on the workbench.\n\n4. Examples (illustrative)\n• Clean application inside the mandate: STP, no person.\n• Life $1,000,000 with +25% on all covers and a standard exclusion on TPD: Underwriter.\n• A combined loading of +100% on any cover: Senior Underwriter.\n• Any per mille loading, for example +$1.50 per mille: Senior Underwriter.\n• Income protection reduced to the issue limit: Senior Underwriter (reduced benefit).\n• Life $3,500,000 and TPD $2,500,000 in total, inside the treaty, standard terms: Senior Underwriter (life and TPD above $2m).\n• Any facultative case, even at standard rates: Chief Underwriter co-signs.\n• Any decline: Chief Underwriter.\n\n5. Recording approvals\n• Workflow records the approver, level, date and the terms approved before anything is issued; Isla's agent checks it (decision_getApprovalStatus).\n• For facultative cases, the reinsurer's reference and terms are on file with the Chief Underwriter's co-signature.\n• If the terms change after approval, the authority check is run again and the new terms are approved again.\n\n6. Escalation\n• Impairments outside the manual: the Chief Medical Officer advises; the matrix still decides who approves.\n• Specialists disagree: the Senior Underwriter decides on the manual's position; above her authority, the Chief Underwriter.",
+  "tags": [
+    "authority-matrix",
+    "approvals",
+    "underwriter",
+    "senior-underwriter",
+    "chief-underwriter",
+    "sophie-turner",
+    "helen-zhao",
+    "loading-limits",
+    "per-mille",
+    "reduced-benefit",
+    "postponement",
+    "decline",
+    "facultative",
+    "co-sign",
+    "stp-mandate",
+    "decision-owner"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

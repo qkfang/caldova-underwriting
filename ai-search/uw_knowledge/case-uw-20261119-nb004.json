@@ -1,0 +1,29 @@
+{
+  "id": "case-uw-20261119-nb004",
+  "title": "Case file — UW-20261119-NB004 (Ryan Walsh)",
+  "category": "Case file",
+  "caseNumber": "UW-20261119-NB004",
+  "owner": "Intake & Triage",
+  "content": "Case file for UW-20261119-NB004 (Ryan Walsh): the paper application, customer match, evidence and documents as recorded. Facts only — the team works out the decision, terms and approver. Used by every agent working the case.\nFictional case: all people, businesses, policy numbers and figures are made up. Contains health information — use only what the task needs.\n\n1. Application\n• Request: New business. Channel: paper application by mail (document capture, AI/OCR).\n• Lodged (received by mail): Thu 19 Nov 2026, 8:55 am. Application signed: Sat 14 Nov 2026.\n• Policy owner: Ryan Walsh (self-owned)\n• Adviser: Priya Shah (ADV-27703), Westgate Advice Group — priya.shah@westgate-advice.example; registered relevant provider, authorised for life risk products; commission hybrid, 60% upfront and 20% ongoing of premium (+GST), within the LIF caps; client consent on file\n\n2. Life insured\n• Ryan Walsh, male, born 30 Jul 1988, age 38, QLD\n• Electrician (sole trader) — residential and light commercial electrical work; ladders and roof spaces; 10 years self-employed\n• Self-employed (sole trader). Income $118,000 — net business income FY2025-26 (tax return); prior year $104,000\n• 180 cm, 86 kg (BMI 26.5, calculated)\n• Smoker (vapes nicotine daily since 2024); alcohol 10 standard drinks a week\n• Pursuits: amateur motocross racing — about 8 club events a year. Travel: none planned.\n\n3. Covers applied for\n• Life $800,000 and TPD (own occupation, linked to life) $800,000 — stepped premiums, self-owned\n• Income protection $9,000 a month — 30-day waiting period, benefit to age 65\n• Annual premium quoted with the application, before underwriting: $4,960.00\n\n4. Disclosures\n• Back or neck pain, injury or condition? — Yes: L4/L5 disc bulge after lifting at work, Mar 2024; 8 physiotherapy sessions; 2 weeks off work; no symptoms since Jun 2024\n• Smoked or vaped tobacco or nicotine in the last 12 months? — Yes: vapes nicotine daily\n• Hazardous pursuits? — Yes: amateur motocross, about 8 club race meetings a year\n• Any other illness, injury or condition in the last 5 years? — No\n• Awaiting tests or investigations, or advised to have any? — No\nHealth and lifestyle facts recorded for assessment (no ratings):\n• Lumbar disc bulge (recovered): L4/L5 disc bulge Mar 2024; physiotherapy only; 2 weeks off work; symptom-free since Jun 2024 (29 months). Source: application and back questionnaire.\n• Motocross racing (amateur club competition): about 8 club race meetings a year; club licence; no racing injuries. Source: application and pursuits questionnaire.\n• Nicotine vaping: daily since 2024. Source: application.\n\n5. Customer master and existing cover\n• Matched SCV-1052708 (former policyholder — CL-3388120 lapsed in 2021; no cover in force)\n• CL-3388120 — Caldova Life Protection; owner Ryan Walsh; started 2 May 2017; lapsed 2021, no cover in force\n\n6. Evidence requirements (ordered and received Thu 19 Nov 2026, with the paper application; no follow-ups recorded)\n• REQ-1 Financial evidence: last two years' tax returns and notices of assessment — self-employed, income protection — Ryan Walsh (via adviser) (DOC-NB004-TAX)\n• REQ-2 Back and neck questionnaire — disclosed back injury — Ryan Walsh (via adviser) (DOC-NB004-BACK)\n• REQ-3 Motor sport questionnaire — disclosed motocross racing — Ryan Walsh (via adviser) (DOC-NB004-PURS)\n\n7. Documents and extracted fields (mail capture, AI/OCR, received Thu 19 Nov 2026)\n• DOC-NB004-APP — paper application form (14 pages), scanned and extracted; posted by Westgate Advice Group; confidence 97% (2 fields checked by Nadia): form Caldova Life Protection application (paper, v2026.1); signed Sat 14 Nov 2026; duty to take reasonable care acknowledged — initialled on page 3; fields checked by a person: signature date and income protection waiting period (low-confidence handwriting).\n• DOC-NB004-TAX — tax returns and notices of assessment FY2024-25 and FY2025-26 (98%): net business income FY2025-26 $118,000; FY2024-25 $104,000; notice of assessment FY2024-25 taxable income $101,350; ABN active since 2016.\n• DOC-NB004-BACK — back and neck questionnaire (98%): L4/L5 disc bulge (lifting injury), Mar 2024; 8 physiotherapy sessions, no surgery, injections or imaging since; 2 weeks off work; no symptoms since Jun 2024; no restrictions.\n• DOC-NB004-PURS — motor sport questionnaire (98%): motocross, amateur club racing; about 8 events a year; club competition licence; no injuries from racing.\n\n8. Reinsurance\n• No facultative referral recorded.",
+  "tags": [
+    "case-file",
+    "uw-20261119-nb004",
+    "ryan-walsh",
+    "new-business",
+    "paper-application",
+    "mail-capture",
+    "document-capture",
+    "ai-ocr",
+    "self-employed",
+    "electrician",
+    "income-protection",
+    "tax-returns",
+    "lumbar-disc",
+    "back-questionnaire",
+    "motocross",
+    "motor-sport-questionnaire",
+    "vaping",
+    "priya-shah"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "rule-privacy-health",
+  "title": "Rule — Privacy of health information",
+  "category": "Rule",
+  "caseNumber": "",
+  "owner": "Quality & Compliance",
+  "content": "Summary: how the Privacy Act applies to the health information Caldova Life collects in underwriting, and the practices every agent follows. Used by every agent, especially the Evidence & Follow-ups Agent (Evan), the Reinsurance Agent (Rhys), the Policy Issue & Communications Agent (Isla) and the Quality Assurance Agent (Quinn).\nGeneral information for Caldova Life's underwriting team, not legal advice. The law is real; Caldova Life (fictional) practice is illustrative.\n\n1. The law — Privacy Act 1988 and the Australian Privacy Principles (APPs)\n• Health information is sensitive information.\n• APP 3: collect sensitive information only with the person's consent and only when it is reasonably necessary.\n• APP 6: use and disclose it for the primary purpose it was collected for, or a related secondary purpose the person would reasonably expect.\n• APP 11: keep it secure.\n• APP 12: people can access the information held about them.\n\n2. Consent and collection\n• The application includes privacy and health-information consent and the authority to obtain medical reports; no evidence is ordered without it (“Caldova Life — In-good-order checklist”).\n• Ask only for evidence the grid or a disclosure needs (“Caldova Life — Evidence requirements grid”). Never ask for genetic test results.\n\n3. Use and disclosure\n• Use health information to underwrite the application and administer the policy — nothing else.\n• Share it only with those who need it: the underwriting team, the Chief Medical Officer, and Southern Cross Re when a facultative referral is needed, with the minimum necessary (“Southern Cross Re — Treaty summary”).\n• Adviser messages give the outcome and what the adviser needs to act; no diagnoses unless needed. Sensitive medical detail can be explained through the client's GP.\n• Web search is never used for anything about a client.\n\n4. Security\n• Health information stays in the document archive and workflow, reached through the API gateway with logging. Don't copy it into email, chat or notes beyond what the task needs.\n• Agents use the minimum data each tool returns.\n\n5. Access and correction\n• Clients can ask for the information Caldova Life holds about them (APP 12), and for the information relied on in an underwriting decision, which Caldova Life provides within 10 business days, to the client or their doctor (“Rule — Life Insurance Code of Practice: applications and underwriting”).\n• Clients can correct information that is wrong or out of date.\n\n6. Common mistakes to avoid\n• A diagnosis in an adviser message when “postponed until test results are available” is enough.\n• Sending the reinsurer more than bears on the risk.\n• Recording health details about family members beyond the application's family history answers.\n\n7. Sources\n• Privacy Act 1988 (APPs 3, 6, 11 and 12) — https://www.legislation.gov.au/C2004A03712/latest/text\n• Office of the Australian Information Commissioner — https://www.oaic.gov.au",
+  "tags": [
+    "privacy",
+    "privacy-act",
+    "australian-privacy-principles",
+    "app-3",
+    "app-6",
+    "app-11",
+    "app-12",
+    "health-information",
+    "sensitive-information",
+    "consent",
+    "minimum-necessary",
+    "reinsurance-pack",
+    "adviser-messages",
+    "access-and-correction",
+    "gp"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

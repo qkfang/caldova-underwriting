@@ -1,0 +1,46 @@
+@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>Error — Underwriting Team in a Day</PageTitle>
+
+<div class="agent-header" style="--accent: #b42318">
+    <a class="back-link" href="/"><span aria-hidden="true">←</span> Back to the underwriting console</a>
+    <div class="agent-header-row">
+        <div class="agent-header-icon">⚠️</div>
+        <div>
+            <div class="agent-header-dept">Caldova Life</div>
+            <h1>Something went wrong</h1>
+            <p class="tagline">An error occurred while processing your request. No underwriting case has been changed.</p>
+        </div>
+    </div>
+</div>
+
+<section class="panel">
+    @if (ShowRequestId)
+    {
+        <p>
+            <strong>Request ID:</strong> <code>@RequestId</code>
+        </p>
+    }
+
+    <h3>Development mode</h3>
+    <p>
+        Switching to the <strong>Development</strong> environment shows more detail about the error.
+    </p>
+    <p>
+        <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
+        It can show sensitive information from exceptions to end users. For local debugging, set the
+        <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong> and restart the app.
+    </p>
+</section>
+
+@code{
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

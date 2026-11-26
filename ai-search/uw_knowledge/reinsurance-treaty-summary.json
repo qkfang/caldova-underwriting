@@ -1,0 +1,27 @@
+{
+  "id": "reinsurance-treaty-summary",
+  "title": "Southern Cross Re — Treaty summary",
+  "category": "Reinsurance",
+  "caseNumber": "",
+  "owner": "Reinsurance",
+  "content": "Purpose: a summary of Caldova Life's individual life reinsurance treaty with Southern Cross Re — retention, automatic acceptance limits and when a case goes facultative. Used by the Reinsurance Agent (Rhys), the Decision Agent (Sophie), the Team Leader Agent (Tessa) and the Quality Assurance Agent (Quinn).\nSouthern Cross Re and this treaty are fictional and illustrative.\n\n1. Structure\n• A quota-share-surplus style treaty for Caldova Life's individual (retail) life risk business. The working rule for underwriting: Caldova Life retains each life up to its retention and cedes the excess to Southern Cross Re.\n• Inside the automatic acceptance limits (AAL), cession is automatic: no referral, and Southern Cross Re follows Caldova Life's underwriting and terms.\n• Totals count every Caldova Life policy on the life, retail and group (for example default group cover in super), from the customer master. For an increase, the altered policy counts once, at its new amount.\n\n2. Retention (Caldova Life keeps up to)\n• Life: $1,500,000\n• TPD: $1,500,000\n• Trauma: $500,000\n• Income protection: $10,000 a month\nCeded amount = total on the life less the retention (nil if the total is within the retention).\n\n3. Automatic acceptance limits (AAL)\n• Life: $4,000,000\n• TPD: $3,000,000\n• Trauma: $1,500,000\n• Income protection: $20,000 a month\nA benefit is inside the treaty when its total on the life is at or below the AAL.\n\n4. Facultative referral is needed when\n• any benefit's total on the life is above its AAL; or\n• a medical rating on any cover is above +200%; or\n• a per mille loading is above $5.00; or\n• the risk is a special risk listed in the treaty — for example professional aviation (pilots and aircrew) or underground mining — which always goes facultative, whatever the amount.\nA facultative referral covers the whole case: Southern Cross Re underwrites it, and Caldova Life's offer follows the reinsurer's terms.\n\n5. Facultative process\n• Rhys's agent prepares the pack and submits it through the reinsurer portal (reinsurance_submitFacultative).\n• Pack contents: the reason for referral; age, gender, smoker status, occupation and class; covers applied for, existing cover and totals on the life by benefit, with ownership and purpose (for example buy-sell or key person); summaries of the evidence held (examination, blood profile, ECG, GP report, financial evidence); Caldova Life's proposed terms and reasons.\n• Minimum necessary personal information: only what the reinsurer needs to assess the risk — no contact or bank details or tax file numbers, no health information unrelated to the risk, and never genetic test results (“Rule — Privacy of health information”).\n• Response target: 5 business days from submission. Rhys follows up and tells Tessa if the target is missed.\n• The response gives the reinsurer's reference, the decision (for example accepted at standard rates, accepted with terms, or declined) and any conditions.\n• Offer validity: 60 days. If the cover isn't issued within 60 days, the case is referred again.\n• The Chief Underwriter co-signs every facultative case (“Caldova Life — Underwriting authority matrix”).\n\n6. Recording\nThe treaty check (totals, retention, ceded amount, AAL, inside or outside) and any facultative reference and terms are recorded on the case. Cessions are recorded in policy administration at issue and reported from the data platform.\n\n7. Worked examples (illustrative)\n• Total life cover on the life of $2,500,000, standard terms, no special risk: inside the AAL of $4,000,000. Caldova Life retains $1,500,000 and cedes $1,000,000 automatically — no referral.\n• Total TPD cover on the life of $3,200,000: above the TPD AAL of $3,000,000, so the case is referred facultatively.",
+  "tags": [
+    "southern-cross-re",
+    "treaty",
+    "reinsurance",
+    "retention",
+    "automatic-acceptance-limit",
+    "aal",
+    "cession",
+    "facultative",
+    "special-risks",
+    "professional-aviation",
+    "underground-mining",
+    "rating-above-200",
+    "per-mille-above-5",
+    "reinsurer-portal",
+    "offer-validity-60-days",
+    "minimum-necessary-information"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

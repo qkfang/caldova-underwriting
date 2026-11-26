@@ -1,0 +1,33 @@
+{
+  "id": "guide-systems-landscape",
+  "title": "Caldova Life — Underwriting systems landscape",
+  "category": "Operations",
+  "caseNumber": "",
+  "owner": "Team Leader Office",
+  "content": "Purpose: the target-state systems behind Caldova Life's underwriting operation, what each does, and which agent uses which system through MCP tools. Used by every agent, and by the Team Leader Agent (Tessa) to explain where data comes from and what to do when a system is unavailable.\nCaldova Life is a fictional Australian life insurer; this is a generic, illustrative architecture.\n\n1. Overview\nApplications arrive through the adviser portal, or as paper and email captured by document capture. Workflow (BPM) runs each case and its service-level clocks; the rules engine decides STP or referral; the underwriting workbench supports the people; policy administration issues the cover; correspondence and CRM tell the client and the adviser; the event hub and the data platform carry events and reporting. Every system call goes through the API gateway.\n\n2. Systems\n• Adviser portal — e-applications, alteration requests, quotes and document uploads; outcome notices to advisers.\n• Inbound mail and email capture, with document capture (AI/OCR) — reads paper applications, financial evidence and emailed GP reports; classifies each document, extracts fields with a confidence score, indexes it into the document archive and creates or updates the workflow case. Low-confidence fields go to a person.\n• Rules engine (automated underwriting) — the STP mandate, the evidence grid, and the manual's medical rating, financial, occupation and treaty tables.\n• Underwriting workbench — Microsoft Foundry agents that call the systems through MCP tools (server label caldova-uw-mcp), alongside each person's case view, recommendations and approvals.\n• Workflow (BPM) — cases, tasks, evidence requirements and follow-ups, approvals and the audit trail, with service-level clocks.\n• Policy administration system(s) — policies, alterations, premiums and cessions; retail and group business may sit on separate systems.\n• Customer master — single customer view: matches and merges records for the same person and lists every policy on the life, retail and group.\n• Document archive — applications, evidence and letters, with their extracted fields.\n• Adviser register — registration, authorisations and remuneration (commission basis, consent, clawback).\n• Reinsurer portal — facultative referrals and responses with Southern Cross Re.\n• Correspondence — letters, emails and SMS from approved templates.\n• CRM — case sync for client and adviser service, and complaints.\n• Event hub — publish/subscribe of underwriting events: application received, case referred, requirement ordered or received, decision approved, policy issued, letter sent, QA completed.\n• Data platform — reporting: STP rate, cycle times, evidence turnaround, QA results and reinsurance cessions.\n• API gateway — in front of the systems: authentication, throttling and logging for every tool call.\n\n3. Which agent uses which system (MCP tools)\n• Intake & Triage (Nadia): case_getApplication (adviser portal, document capture, workflow); adviser_checkRegistration (adviser register); mdm_findCustomer (customer master, policy administration); rules_runAutomatedUnderwriting (rules engine).\n• Evidence & Follow-ups (Evan): case_getApplication; evidence_getRequirements (rules engine, workflow); evidence_chaseRequirement (workflow, correspondence); evidence_getDocument (document archive).\n• Medical Underwriting (Mira): case_getApplication; evidence_getDocument; manual_rateImpairments (rules engine).\n• Financial & Occupation Underwriting (Fiona): case_getApplication; mdm_findCustomer; evidence_getDocument; manual_checkFinancials (rules engine).\n• Reinsurance (Rhys): mdm_findCustomer; reinsurance_checkTreaty (rules engine treaty tables); reinsurance_submitFacultative (reinsurer portal).\n• Decision (Sophie): manual_rateImpairments; manual_checkFinancials; reinsurance_checkTreaty; decision_checkAuthority (workflow authority matrix).\n• Policy Issue & Communications (Isla): decision_getApprovalStatus (workflow); policy_issue (policy administration); comms_generateLetter (correspondence); crm_updateCase (CRM); adviser_checkRegistration (adviser register).\n• Quality Assurance (Quinn): qa_getCaseFile (workflow audit trail, document archive); decision_checkAuthority.\n• Team Leader (Tessa): workbench_getPipeline (workflow, data platform); rules_runAutomatedUnderwriting; qa_getCaseFile.\nEvery agent also searches the uw_knowledge index (these guides, the rules and the case files) and cites documents by exact title.\n\n4. Overnight batch windows\nPolicy administration runs overnight batch windows. Issue instructions approved during a window are queued by the workbench and applied when the window closes; the adviser and the client are told once the policy is issued.\n\n5. Events and audit trail\nEvery agent step and system action is written to the workflow audit trail and published to the event hub; the data platform keeps the history for QA and reporting.\n\n6. When a system is unavailable\nThe agent says which tool failed, works from the case facts it has and never invents figures. Nothing is issued without the approval record. Tessa's agent flags the outage on the pipeline.\n\n7. Data minimisation\nAgents use only the data each tool returns for the task. Health information stays in the document archive and workflow.",
+  "tags": [
+    "systems-landscape",
+    "architecture",
+    "adviser-portal",
+    "document-capture",
+    "ai-ocr",
+    "rules-engine",
+    "underwriting-workbench",
+    "mcp-tools",
+    "workflow",
+    "bpm",
+    "policy-administration",
+    "customer-master",
+    "single-customer-view",
+    "document-archive",
+    "adviser-register",
+    "reinsurer-portal",
+    "correspondence",
+    "crm",
+    "event-hub",
+    "data-platform",
+    "api-gateway",
+    "batch-window"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

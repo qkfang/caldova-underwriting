@@ -1,0 +1,27 @@
+{
+  "id": "rule-duty-of-reasonable-care",
+  "title": "Rule — Duty to take reasonable care (Insurance Contracts Act)",
+  "category": "Rule",
+  "caseNumber": "",
+  "owner": "Quality & Compliance",
+  "content": "Summary: what a client must do when applying for life cover, how the duty differs for business-owned cover, what an insurer can do after a misrepresentation, and how Caldova Life's agents handle inconsistencies. Used by the Intake & Triage Agent (Nadia), the Evidence & Follow-ups Agent (Evan), the Decision Agent (Sophie) and the Quality Assurance Agent (Quinn).\nGeneral information for Caldova Life's underwriting team, not legal advice. The law is real; Caldova Life (fictional) practice is illustrative.\n\n1. Duty to take reasonable care — consumer insurance contracts (s20B)\n• For consumer insurance contracts (broadly, cover bought for personal, domestic or household purposes), since 5 Oct 2021 the insured must take reasonable care not to make a misrepresentation to the insurer before the contract is entered into.\n• Whether reasonable care was taken depends on all the circumstances, including how clear and specific the insurer's questions were (s20B(3)).\n• Failing to answer a question, or giving an obviously incomplete answer, isn't by itself a misrepresentation (s20B(5)).\n• Not disclosing protected genetic information isn't a misrepresentation (“Rule — Genetic testing protections in life insurance”).\n\n2. Duty of disclosure — non-consumer contracts (s21)\n• Cover that isn't a consumer insurance contract — for example key person cover owned by a company — is subject to the duty of disclosure in s21 instead.\n• Caldova Life's business cover applications explain which duty applies, and the in-good-order check confirms it was acknowledged.\n\n3. What a life insurer can do after a misrepresentation (s29)\n• Fraudulent misrepresentation: the insurer may avoid the contract.\n• Not fraudulent, and the insurer would not have entered into the contract on any terms: the insurer may avoid it, but only within 3 years of it being entered into.\n• Otherwise: the insurer may reduce the sum insured using the formula S × P ÷ Q, where S is the sum insured, P the premium paid and Q the premium that would have been payable without the misrepresentation. For contracts that include death cover this is available only within 3 years; for other cover the insurer may instead vary the terms.\n• These remedies are decided by people with legal advice, never by agents, and aren't part of underwriting a new application.\n\n4. How Caldova Life applies it\n• The duty is explained before the first health question and acknowledged — electronically on the adviser portal, or initialled on a paper form (“Caldova Life — In-good-order checklist”).\n• Questions are specific and in plain English. The adviser helps, but the client answers.\n• Agents never accuse anyone of misrepresentation or fraud. If evidence doesn't match the application — for example a test or referral the application didn't mention — the agent describes the difference neutrally, notes that it may have arisen after the application or been misunderstood, and asks the adviser to clarify it with the client.\n• Underwriting decides on all the evidence available before the contract is entered into. The clarification is recorded on file as facts, without conclusions about intent or reasonable care.\n• An inconsistency never delays a decision that doesn't depend on it (for example a postponement while results are awaited).\n\n5. Sources\n• Insurance Contracts Act 1984 s20B, s21, s29 — https://www.legislation.gov.au/C2004A02944/latest/text\n• Treasury media release, 1 Apr 2026 (genetic testing protections) — https://ministers.treasury.gov.au",
+  "tags": [
+    "duty-to-take-reasonable-care",
+    "insurance-contracts-act",
+    "s20b",
+    "consumer-insurance-contract",
+    "misrepresentation",
+    "duty-of-disclosure",
+    "s21",
+    "non-consumer-contract",
+    "key-person",
+    "s29",
+    "avoidance",
+    "three-years",
+    "proportionate-reduction",
+    "inconsistencies",
+    "clarify-through-adviser",
+    "genetic-information"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}

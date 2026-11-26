@@ -1,0 +1,27 @@
+{
+  "id": "guide-follow-up-standards",
+  "title": "Caldova Life — Requirements follow-up standards",
+  "category": "Operations",
+  "caseNumber": "",
+  "owner": "Evidence & Follow-ups",
+  "content": "Purpose: when Caldova Life orders, chases and escalates underwriting evidence, and the turnaround to expect. Used by the Evidence & Follow-ups Agent (Evan), the Team Leader Agent (Tessa) for service-level clocks, and the Quality Assurance Agent (Quinn).\nCaldova Life is a fictional Australian life insurer; these standards are illustrative.\n\n1. Counting business days\n• Business days are Monday to Friday, excluding public holidays. The day a requirement is ordered is day 0; the next business day is day 1.\n• Example: ordered on a Tuesday, business day 3 is the Friday. Ordered on a Friday, business day 3 is the next Wednesday.\n\n2. Ordering\n• Order every requirement the day the case is triaged — grid requirements and disclosure triggers together, so the client is contacted once.\n• GP reports (PMAR) go to the treating GP with the client's signed authority attached; pathology and examinations are booked with the provider, who contacts the client.\n• Record each requirement: what, why (grid band or disclosure), provider and date ordered.\n\n3. Follow-up cadence for anything outstanding\n• Business day 3: reminder to the provider — for a GP report, to the practice manager with the authority attached.\n• Business day 7: tell the adviser what's outstanding and ask for help (for example asking the client to book the appointment or call the practice).\n• Business day 14: escalate to the team leader (Tessa), who decides the next step (for example a call to the practice, another provider, or other evidence if the client agrees).\n• After day 14: chase at least weekly and keep the adviser updated.\n• Every chase is recorded in workflow: date, who (person or agent), what was done and the response.\n\n4. Typical turnaround (order to receipt)\n• Pathology (blood profile): 2–3 business days.\n• Paramedical examination or resting ECG: 2–5 business days.\n• GP report (PMAR): 5–10 business days.\n• Questionnaires and financial evidence: depends on the client; often received with the application.\n\n5. When evidence arrives\n• Document capture (AI/OCR) extracts the fields and files the document in the document archive; Evan checks low-confidence fields before they're used.\n• Evan's agent summarises the facts the underwriters need — readings, results, dates, treating doctor — without interpreting their medical significance; that is the medical underwriter's job.\n• If the evidence doesn't match the application (for example a test or referral the application didn't mention), describe it neutrally, note that it may have arisen after the application or been misunderstood, and ask the adviser to clarify it with the client. Never suggest misrepresentation or fraud.\n• Close the requirement in workflow when it's received.\n\n6. Decision and communication timing\n• Underwriting decision within 5 business days of the last evidence.\n• Facultative reinsurance response target: 5 business days (“Southern Cross Re — Treaty summary”).\n• Postponement and decline letters within 5 business days of the decision (“Caldova Life — Decision letters and the Life Code”).\n\n7. Service-level clocks\nWorkflow runs a clock for each requirement and each case. Tessa's agent reviews the clocks on the pipeline every day and escalates anything at risk.\n\n8. Courtesy and privacy\n• Be polite and specific with providers and advisers; send only the authority and the questions needed.\n• Never ask for genetic test results; ask only for the history the requirement needs (“Rule — Privacy of health information”).",
+  "tags": [
+    "follow-ups",
+    "requirements",
+    "business-days",
+    "provider-reminder",
+    "adviser-follow-up",
+    "team-leader-escalation",
+    "turnaround",
+    "pathology",
+    "paramedical",
+    "ecg",
+    "gp-report",
+    "pmar",
+    "service-level",
+    "workflow",
+    "inconsistencies",
+    "decision-timing"
+  ],
+  "lastUpdated": "2026-11-23T00:00:00Z"
+}
