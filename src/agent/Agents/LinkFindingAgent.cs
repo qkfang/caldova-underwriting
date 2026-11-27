@@ -34,16 +34,23 @@ public class LinkFindingAgent : UnderwritingAgentBase
            for more cover at once, different advisers, a linked case that can't
            see this one; a claim in progress (it can stop a contractual option);
            the same condition already rated in the other book (terms should be
-           consistent); a record that only looks linked (a possible match with a
-           different date of birth or address is a different person). Describe
-           them as coordination questions, never as misrepresentation, unless the
-           evidence says otherwise. Say what doesn't matter and why (a closed
-           claim, a restricted relative, cover that isn't life cover).
+           consistent); cover being reduced or cancelled while cover of the same
+           kind is still being underwritten in the other book (confirm before it
+           goes, and never tell one adviser about another adviser's application);
+           contact details the other book holds and this one doesn't (notices
+           sent to an old address); a record that only looks linked (a possible
+           match with a different date of birth or address is a different
+           person). Describe them as coordination questions, never as
+           misrepresentation, unless the evidence says otherwise. Say what
+           doesn't matter and why (a closed claim, a restricted relative, cover
+           that isn't life cover). When nothing is linked, say so plainly: that's
+           a finding too.
         5. Suggest the next step. The task says whether another team needs a note
            and who: draft it in "note", using only figures from the rules engine
-           and the records, signed "— Sophie Turner, Senior Underwriter" ("Caldova
-           Group — Underwriting desk for two books"). If no note is needed, leave
-           "note" empty.
+           and the records, and end it with "— Sophie Turner, Senior Underwriter",
+           with nothing after the signature (how notes between the books work is
+           in "Caldova Group — Underwriting across Northvale Life and Caldova
+           Life"). If no note is needed, leave "note" empty.
 
         Return JSON:
         {

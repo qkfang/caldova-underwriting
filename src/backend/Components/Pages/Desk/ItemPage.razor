@@ -7,8 +7,8 @@
 
 @if (Found is null || Sc.ItemOrNull(N) is not { } line)
 {
-    <div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>@CaseNumber</strong></div>
-    <section class="d-card"><p class="d-empty">No item @N on @CaseNumber. <a href="desk">Pick a scenario.</a></p></section>
+    <div class="d-crumbs"><a href="desk/run">Cases</a> / <strong>@CaseNumber</strong></div>
+    <section class="d-card"><p class="d-empty">No item @N on @CaseNumber. <a href="desk/run">Open the case list.</a></p></section>
 }
 else
 {

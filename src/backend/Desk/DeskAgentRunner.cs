@@ -20,6 +20,9 @@ public sealed class DeskAgentRunner
 {
     private static readonly TimeSpan RunTimeout = TimeSpan.FromMinutes(5);
 
+    /// <summary>How a run's note starts when the model couldn't be used and the rules engine built the result.</summary>
+    public const string ModelUnavailable = "Model unavailable";
+
     /// <summary>
     /// At most three live agent runs at once: each tool round trip re-sends the
     /// conversation, and more in parallel only trips the model's rate limit.
@@ -82,6 +85,10 @@ public sealed class DeskAgentRunner
         foreach (var s in _hub.States) ResetMorning(s);
     }
 
+    /// <summary>Runs a task offline straight away (no streaming delays), on the case's current clock.</summary>
+    public AiRec RunOfflineNow(DeskState s, string task) =>
+        RunOfflineCore(s, task, StartRun(s, task, "offline", null), delays: false, null, null).GetAwaiter().GetResult();
+
     /// <summary>Resets a scenario to before the request arrives.</summary>
     public void ResetFresh(DeskState s)
     {
@@ -112,7 +119,7 @@ public sealed class DeskAgentRunner
         var profile = AgentProfiles.Find(agent);
         s.AddRunEvent(run.Id, "start", mode == "live"
             ? $"{profile?.Name} started on Foundry ({profile?.AgentId})"
-            : $"{profile?.Name} started offline: replaying its tool plan on the same records and rules engine");
+            : $"{profile?.Name} started: its tool plan runs on the case's records and the rules engine (no model call)");
         if (!string.IsNullOrWhiteSpace(feedback)) s.AddRunEvent(run.Id, "feedback", $"Reviewer feedback goes into the prompt — {feedback}");
         return run;
     }
@@ -135,8 +142,8 @@ public sealed class DeskAgentRunner
         {
             _logger.LogWarning(ex, "Desk task {Task} on {Case} failed live; using the offline result", task, s.Sc.CaseNumber);
             var reason = Short(ex is OperationCanceledException ? "the run took too long" : ex.Message);
-            s.AddRunEvent(run.Id, "fallback", $"Live run failed ({reason}) — using the offline result from the same records and rules");
-            s.UpdateRun(run.Id, r => r with { Mode = "offline", Note = $"Live run failed ({reason}) — offline result" });
+            s.AddRunEvent(run.Id, "fallback", $"{ModelUnavailable} ({reason}) — the rules engine builds the result from the same records");
+            s.UpdateRun(run.Id, r => r with { Mode = "offline", Note = $"{ModelUnavailable} ({reason}) — result built by the rules engine" });
             return await RunOfflineCore(s, task, run, delays: true, reason, feedback);
         }
     }
@@ -169,14 +176,14 @@ public sealed class DeskAgentRunner
         }
 
         var notes = new List<string>();
-        if (liveFailure is not null) notes.Add($"Live run failed ({liveFailure}); this is the offline result from the same records and rules.");
+        if (liveFailure is not null) notes.Add($"{ModelUnavailable} ({liveFailure}); the rules engine built this result from the same records.");
         var prompt = DeskPrompts.Build(task, run, s, _tools, mcpConnected: true, feedback);
         var rec = Settle(new AiRec(
             s.ReservedRecId(run.Id) ?? s.NextRecId(), task, item, agentKey, profile.AgentId, profile.Name, "offline",
-            "offline replay", PromptVersion(agentKey), null, null, started, s.Now(), payload, text, prompt,
+            "offline", PromptVersion(agentKey), null, null, started, s.Now(), payload, text, prompt,
             Sources(task, payload, []), notes, run.Id,
             Feedback: feedback,
-            Items: [new SessionItem("replay", $"{DeskFmt.Plural(plan.Count, "tool call")} replayed"), new SessionItem("message", "Result built from the same records and rules engine")],
+            Items: [new SessionItem("tool plan", $"{DeskFmt.Plural(plan.Count, "tool call")}"), new SessionItem("message", "Result built by the rules engine from the case's records")],
             Checks: DeskGuard.Audit(payload)));
         Apply(s, task, rec);
         s.AddRec(rec);
@@ -191,8 +198,8 @@ public sealed class DeskAgentRunner
         : rec;
 
     private static string StoredEvent(AiRec rec) => rec.Status == "Applied"
-        ? $"Stored as AI recommendation {rec.Id} — applied automatically (a control, not a decision); the audit records each redaction"
-        : $"Stored as AI recommendation {rec.Id} — proposed; a person decides";
+        ? $"Stored as recommendation {rec.Id} — applied automatically (a control, not a decision); the audit records each redaction"
+        : $"Stored as recommendation {rec.Id} — proposed; a person decides";
 
     private async Task<AiRec> RunLiveCore(DeskState s, string task, DeskRun run, string? feedback, CancellationToken ct)
     {
@@ -416,7 +423,7 @@ public sealed class DeskAgentRunner
                     var p = json is null ? null : JsonSerializer.Deserialize<LinkDto>(json, ParseOptions);
                     if (p is null)
                     {
-                        notes.Add("No JSON result — used the offline result.");
+                        notes.Add("No JSON result — used the rules engine's result.");
                         return f;
                     }
                     var lines = (p.NeedToKnow ?? []).Where(l => l is not null && !string.IsNullOrWhiteSpace(l.Text)).Take(5).Select((l, i) =>
@@ -438,7 +445,7 @@ public sealed class DeskAgentRunner
                     var p = json is null ? null : JsonSerializer.Deserialize<ChangeNotePayload>(json, ParseOptions);
                     if (p is null)
                     {
-                        notes.Add("No JSON result — used the offline result.");
+                        notes.Add("No JSON result — used the rules engine's result.");
                         return f;
                     }
                     return new ChangeNotePayload(
@@ -457,7 +464,7 @@ public sealed class DeskAgentRunner
         }
         catch (JsonException ex)
         {
-            notes.Add($"The agent's JSON didn't parse ({Short(ex.Message, 80)}) — used the offline result.");
+            notes.Add($"The agent's JSON didn't parse ({Short(ex.Message, 80)}) — used the rules engine's result.");
         }
         return DeskOffline.Payload(s, task);
     }
@@ -468,7 +475,7 @@ public sealed class DeskAgentRunner
         var p = json is null ? null : JsonSerializer.Deserialize<ActionPayload>(json, ParseOptions);
         if (p is null)
         {
-            notes.Add("No JSON result — used the offline result.");
+            notes.Add("No JSON result — used the rules engine's result.");
             return f;
         }
         var option = DeskOutcomes.Match(item, p.Outcome) ?? DeskOutcomes.Match(item, p.Recommendation);
@@ -498,7 +505,7 @@ public sealed class DeskAgentRunner
         var p = json is null ? null : JsonSerializer.Deserialize<ChainPayload>(json, ParseOptions);
         if (p is null)
         {
-            notes.Add("No JSON result — used the offline result.");
+            notes.Add("No JSON result — used the rules engine's result.");
             return f;
         }
         var withheld = DeskTools.GeneticPages(sc);
@@ -551,7 +558,7 @@ public sealed class DeskAgentRunner
         var p = json is null ? null : JsonSerializer.Deserialize<SimilarPayload>(json, ParseOptions);
         if (p is null)
         {
-            notes.Add("No JSON result — used the offline result.");
+            notes.Add("No JSON result — used the rules engine's result.");
             return f;
         }
         var cases = DeskSeed.Decisions(item.Topic).Select(d => d.Case).ToHashSet(StringComparer.OrdinalIgnoreCase);

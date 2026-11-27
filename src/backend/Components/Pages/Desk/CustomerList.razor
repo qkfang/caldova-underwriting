@@ -1,0 +1,105 @@
+@page "/desk/customers"
+@layout DeskLayout
+@rendermode InteractiveServer
+@inherits DeskComponent
+
+<PageTitle>Customers — underwriting desk</PageTitle>
+
+@{
+    var rows = Hub.States.Where(Matches).OrderBy(s => s.Sc.Person.Name.Split(' ')[^1]).ToList();
+}
+
+<div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>Customers</strong></div>
+
+<div class="d-head">
+    <h1>Customers</h1>
+    <span class="d-pill">@DeskFmt.Plural(Hub.States.Count, "customer")</span>
+    <div class="d-actions">
+        <input class="d-input d-queue-search" type="search" placeholder="Search by name, policy, place, occupation or adviser" aria-label="Search customers"
+               @bind="Query" @bind:event="oninput" />
+    </div>
+</div>
+
+<section class="d-card d-queue-card">
+    @if (rows.Count == 0)
+    {
+        <p class="d-empty">No customers match "@Query".</p>
+    }
+    else
+    {
+        <table class="d-table d-queue">
+            <thead>
+                <tr><th>Customer</th><th>Northvale Life policy</th><th>Linked in Caldova Life</th><th>Open request</th><th>Adviser</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in rows)
+                {
+                    var sc = s.Sc;
+                    var p = s.CurrentPolicy;
+                    var st = Walk.CaseStatusOf(s);
+                    var links = Links(sc).ToList();
+                    <tr class="d-row-link" @onclick="() => Nav.NavigateTo(PersonHrefFor(sc))" title="Open @sc.Person.Name's customer 360">
+                        <td>
+                            <div class="d-cust">
+                                <span class="d-avatar sm">@sc.Person.Initials</span>
+                                <span>
+                                    <a href="@PersonHrefFor(sc)" @onclick:stopPropagation="true"><strong>@sc.Person.Name</strong></a>
+                                    <span class="d-muted d-small" style="display:block">@sc.Age · @sc.Person.Occupation · @sc.Person.Suburb @sc.Person.State</span>
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <strong>@p.Number</strong> <span class="d-pill @(p.InForce ? "green" : "amber") sm">@p.Status</span>
+                            <div class="d-muted d-small">@p.Product · customer since @sc.Person.CustomerSince</div>
+                        </td>
+                        <td>
+                            @if (links.Count == 0)
+                            {
+                                <span class="d-muted d-small">Nothing linked</span>
+                            }
+                            @foreach (var (label, warn) in links)
+                            {
+                                <span class="d-chip @(warn ? "warn" : null)" style="margin:0 4px 4px 0">@label</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="@($"desk/run/{sc.Key}")" @onclick:stopPropagation="true">@sc.CaseNumber</a>
+                            <span class="d-pill @st.Tone sm">@st.Label</span>
+                            <div class="d-muted d-small">@DeskText.Cap(sc.RequestType) · received @DeskFmt.Short(sc.Received)</div>
+                        </td>
+                        <td>@sc.Adviser.Name<div class="d-muted d-small">@sc.Adviser.Practice</div></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@code {
+    private string Query { get; set; } = "";
+
+    protected override bool WatchAll => true;
+
+    private static string PersonHrefFor(DeskScenario sc) => $"desk/customers/{sc.Person.Id}";
+
+    /// <summary>What's linked to the customer in the other book, as short labels (open claims and pending applications flagged).</summary>
+    private static IEnumerable<(string Label, bool Warn)> Links(DeskScenario sc)
+    {
+        foreach (var a in sc.Applications) yield return ($"Application · {a.Status.ToLowerInvariant()}", a.Status == "Pending");
+        foreach (var o in sc.OtherPolicies) yield return (o.Product, false);
+        foreach (var g in sc.GroupCovers) yield return ("Group cover", false);
+        foreach (var c in sc.Claims) yield return ($"Claim · {c.Status.ToLowerInvariant()}", c.Open);
+        foreach (var r in sc.Related) yield return ($"{DeskText.Cap(r.Relationship ?? "Related")} · restricted", false);
+        foreach (var m in sc.PossibleMatches) yield return ("Possible match · not linked", false);
+    }
+
+    private bool Matches(DeskState s)
+    {
+        if (string.IsNullOrWhiteSpace(Query)) return true;
+        var sc = s.Sc;
+        var hay = string.Join(" ", sc.Person.Name, sc.Person.Suburb, sc.Person.State, sc.Person.Occupation, sc.Policy.Number, sc.CaseNumber, sc.Adviser.Name, sc.Adviser.Practice).ToLowerInvariant();
+        var folded = new string(hay.Normalize(System.Text.NormalizationForm.FormD)
+            .Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray());
+        return Query.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries).All(w => hay.Contains(w) || folded.Contains(w));
+    }
+}

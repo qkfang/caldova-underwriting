@@ -94,11 +94,12 @@ The desk (`/desk`, see [desk.md](desk.md)) shows a different shape for an underw
 ```mermaid
 flowchart LR
   subgraph Screens["Screens built for the job"]
-    PICK[Scenarios] --> RUN[Walkthrough:<br/>agent session + human review]
-    C360[Customer 360] --> MAP[Relationship map] --> CASE[Case] --> LOGIC[Decision logic] --> AIR[AI reasoning] --> DEC[Decisions]
+    HOME[Home: agents and the day's queue] --> QUEUE[Cases: status and search] --> RUN[Case workflow:<br/>agent session + human review]
+    CUST[Customers] --> C360
+    C360[Customer 360] --> MAP[Relationship map] --> CASE[Case] --> LOGIC[Decision logic] --> AIR[Reasoning] --> DEC[Decisions]
     STUDIO[Rules studio]
   end
-  subgraph Data["Desk records — simulated Dataverse (DeskHub: one DeskState per scenario)"]
+  subgraph Data["Desk records — Dataverse-shaped tables in memory (DeskHub: one DeskState per case)"]
     T[(People · cover · cases · items · evidence<br/>disclosure answers · decisions · reviews · redactions<br/>rule versions · AI recommendations · runs · tool calls)]
     SEC{{Security roles across<br/>Northvale Life and Caldova Life}}
   end

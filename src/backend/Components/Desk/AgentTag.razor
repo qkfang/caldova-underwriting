@@ -1,0 +1,49 @@
+@* Where an agent is involved: its icon and name — and, while it's processing,
+   a spinner and "processing…". Shown on every panel an agent's work appears
+   in, so people can see what the agent did and what it's doing now. *@
+@inherits DeskComponent
+
+@if (Profile is { } p)
+{
+    var busy = Busy;
+    <span class="d-agent-tag @(busy ? "busy" : null)" style="--accent:@p.Accent" title="@($"{p.Name} · supports {p.Persona}, {p.Role}{(busy ? " · processing" : "")}")">
+        @if (busy)
+        {
+            <span class="d-spin"></span>
+        }
+        else
+        {
+            <span class="ic" aria-hidden="true">@p.Icon</span>
+        }
+        <span class="nm">@p.Name</span>
+        @if (busy)
+        {
+            <span class="st">processing…</span>
+        }
+        else if (!string.IsNullOrEmpty(Note))
+        {
+            <span class="st">@Note</span>
+        }
+    </span>
+}
+
+@code {
+    /// <summary>The task the agent does here (e.g. "link", "item2", "letter"): the tag shows "processing…" while it runs.</summary>
+    [Parameter] public string? TaskKey { get; set; }
+
+    /// <summary>Tasks to watch for processing (comma-separated), when more than one can run for this panel (e.g. "close,letter").</summary>
+    [Parameter] public string? Watch { get; set; }
+
+    /// <summary>The agent's key, when there's no task.</summary>
+    [Parameter] public string? Agent { get; set; }
+
+    /// <summary>A short note after the name when it isn't processing, e.g. "drafted 28 Nov 01:09".</summary>
+    [Parameter] public string? Note { get; set; }
+
+    private AgentProfile? Profile =>
+        AgentProfiles.Find(Agent ?? (TaskKey is { } t && DeskTasks.IsTask(Sc, t) ? DeskTasks.Info(Sc, t).Agent : null));
+
+    private bool Busy =>
+        (Watch ?? TaskKey ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Any(t => S.ActiveRun(t) is not null);
+}

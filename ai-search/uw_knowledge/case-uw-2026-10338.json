@@ -1,0 +1,21 @@
+{
+  "id": "case-uw-2026-10338",
+  "title": "Case file — UW-2026-10338 (Lucy Henderson)",
+  "category": "Case file",
+  "caseNumber": "UW-2026-10338",
+  "owner": "Underwriting desk",
+  "content": "Case UW-2026-10338: a reinstatement request on Northvale Protect (2009) policy NV-LT-2009-088415, received Fri 27 Nov 2026 from Peter Szabo (Derwent Valley Planning, ADV-NV-1874, adviser since 2009). Worked on the underwriting desk by Sophie Turner, Senior Underwriter.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\nLife insured and owner: Lucy Henderson, born 9 Mar 1974 (52), Sandy Bay TAS, nurse unit manager with Salamanca Health, declared income $128,000, customer since 2009.\nPolicy (issued 27 May 2009, standard terms): Life $500,000, TPD any occupation $500,000, Trauma $150,000. It lapsed on Tue 14 Oct 2025 after unpaid premiums. She had moved house in Feb 2025 and changed banks, so the direct debit stopped; Northvale's reminder letters (Fri 15 Aug 2025 and Mon 15 Sep 2025) and lapse notice (Wed 15 Oct 2025) went to her previous address in Lenah Valley and were returned undelivered — Northvale had no other address on file. She found out at her annual review in Nov 2026. The 17 monthly premiums of $412.80 from July 2025 to November 2026, $7,017.60 in all, were paid on Thu 26 Nov 2026, and her personal statement was signed on Wed 25 Nov 2026.\nRequest (one decision item):\n1. Reinstate the policy. Contractual: NV-REIN (policy terms cl. 14). Her personal statement declares no new conditions since the lapse (a routine screening test in Mar 2026 was clear) and nothing that could be a claim, and she's working full duties, so there are no terms to underwrite.\nDocuments: reinstatement request and personal statement, returned mail log (Northvale correspondence, 2025), premium receipt (26 Nov 2026). Every document is screened for genetic test content before review: nothing withheld.\nLinked records (Caldova Life): Huon Health Super group cover GRP-HH-48210 (default death and TPD $240,000, salary continuance) through her employer since 2011. Its contact details were updated in Mar 2025, so Caldova Life has held her current Sandy Bay address since then, while Northvale still had the old one when it sent the lapse notices. Her group cover is separate and isn't affected. No claim in either book.\nRules engine results: REIN-01 fails — 409 days since the lapse, and the 12-month window ended on Wed 14 Oct 2026 — so the policy can't be reinstated under the policy terms alone: that needs a new application, or an exception to the policy terms that only the Chief Underwriter can approve. The other conditions pass: unpaid premiums paid ($7,017.60 on 26 Nov 2026), personal statement signed (25 Nov 2026) and no claim event since the lapse. Total life cover on her life $740,000, within the Northvale guideline of $1,024,000 (8 × income).\nDecisions on the case: Sophie shares an address update note with the customer master team, asking them to update Northvale's contact details from the Caldova Life record (GRP-HH-48210). She reinstates the policy by exception, on its original terms, as if it hadn't lapsed. Her reason: Northvale's reminders and lapse notice went to an address the group knew was out of date — Caldova Life had her current address from Mar 2025 — and she has paid every premium since the lapse and declares no new conditions, so reinstating is the fair outcome. Reinstating outside the 12-month window is an exception to the contract, so Helen Zhao, Chief Underwriter, approves it with her co-signature before the variation is sent.\nDisclosure: the personal statement's four questions are answered under the duty to take reasonable care not to make a misrepresentation. Her original 2009 application's 36 answers are held as data under the duty of disclosure.",
+  "tags": [
+    "case-file",
+    "uw-2026-10338",
+    "lucy-henderson",
+    "reinstatement",
+    "lapsed-policy",
+    "northvale-life",
+    "reinstatement-by-exception",
+    "chief-underwriter",
+    "returned-mail",
+    "address-update"
+  ],
+  "lastUpdated": "2026-11-27T00:00:00Z"
+}

@@ -25,7 +25,7 @@
 
 ## The underwriting desk
 
-Five more agents work on the underwriting desk (`/desk`, see [desk.md](desk.md)), where Caldova Group underwrites alterations and reinstatements on the acquired Northvale Life book with the Caldova Life book in view, across four scenarios. They append the **desk guardrails** (`UnderwritingAgentBase.DeskGuardrails`): security roles across two entities, possible matches aren't the same person, the rules engine does every figure, screened copies only, people decide (the Chief Underwriter co-signs above the senior underwriter's authority), cite every finding, address reviewer feedback, pass the run id and case number, short JSON for screen panels.
+Five more agents work on the underwriting desk (`/desk`, see [desk.md](desk.md)), where Caldova Group underwrites alterations and reinstatements on the acquired Northvale Life book with the Caldova Life book in view, across ten cases. They append the **desk guardrails** (`UnderwritingAgentBase.DeskGuardrails`): security roles across two entities, possible matches aren't the same person, the rules engine does every figure, screened copies only, people decide (the Chief Underwriter co-signs above the senior underwriter's authority), cite every finding, address reviewer feedback, pass the run id and case number, short JSON for screen panels.
 
 | # | Agent | Foundry name | Supports | MCP tools | Output (JSON) |
 |---|---|---|---|---|---|
@@ -35,7 +35,7 @@ Five more agents work on the underwriting desk (`/desk`, see [desk.md](desk.md))
 | 13 | Similar Decisions | `uw-similar-decisions-agent` | Sophie, Senior Underwriter | `dataverse_searchDecisions`, `manual_lookup` | How comparable cases went and why the outliers differed |
 | 14 | Rules Assistant | `uw-rules-agent` | Grace, Rules Owner | `rules_getRuleSet`, `rules_runTests`, `rules_simulate`, `manual_lookup` | Change note, version for advisers, edge cases, impact |
 
-Nadia's and Isla's agents also work on the desk: their instructions have a desk section, and their allow-lists add `dataverse_query`, `documents_list`, `dataverse_create` (intake) and `admin_getPolicy`, `admin_sendVariation`, `dataverse_query` (issue). `DeskAgentRunner` runs each desk task (live through MCP, live with the tool results in the prompt, or offline), streams its output, parses the JSON, applies `DeskGuard` and stores the result as an AI recommendation. `DeskWalkthrough` runs a scenario's steps in order — one agent session, then the person who reviews it — and people accept, override (with a reason), co-sign, send back or return the work to the agent with feedback, which reruns it with the feedback in its prompt.
+Nadia's and Isla's agents also work on the desk: their instructions have a desk section, and their allow-lists add `dataverse_query`, `documents_list`, `dataverse_create` (intake) and `admin_getPolicy`, `admin_sendVariation`, `dataverse_query` (issue). `DeskAgentRunner` runs each desk task (live through MCP, live with the tool results in the prompt, or offline), streams its output, parses the JSON, applies `DeskGuard` and stores the result as an AI recommendation. `DeskWalkthrough` runs a case's steps in order — one agent session, then the person who reviews it — and people accept, override (with a reason), co-sign, send back or return the work to the agent with feedback, which reruns it with the feedback in its prompt.
 
 ## How the workbench orchestrates them
 

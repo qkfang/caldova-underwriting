@@ -1,0 +1,22 @@
+{
+  "id": "case-uw-2026-10334",
+  "title": "Case file — UW-2026-10334 (Arjun Pillai)",
+  "category": "Case file",
+  "caseNumber": "UW-2026-10334",
+  "owner": "Underwriting desk",
+  "content": "Case UW-2026-10334: an alteration request on Northvale Protect (2013) policy NV-LT-2013-152290, received Fri 27 Nov 2026 from Marco Lentini (Nepean Advice Partners, ADV-NV-3355, adviser since 2013). Worked on the underwriting desk by Sophie Turner, Senior Underwriter.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\nLife insured and owner: Arjun Pillai, born 3 Jun 1982 (44), Penrith NSW, electrical estimator with Blue Mountains Electrical Services (there since 2010, full time), declared income $132,000, customer since 2013.\nPolicy (issued 18 Jan 2013): Life $800,000; TPD own occupation $800,000 on class C rates (site electrician, his occupation at issue); Trauma $150,000. Guaranteed insurability option: up to $500,000 per event, life events including a home purchase, within 90 days, before age 55. Treaty TRT-NV-2012 (Reinsurer A).\nRequest (two decision items):\n1. Increase life cover by $400,000 under the insurability option — a home purchase with a new home loan, settled Tue 14 Jul 2026 (contract of sale and loan approval uploaded). Contractual: NV-GIO-2012.\n2. Change the occupation class on TPD — an electrical estimator since Mon 3 Feb 2025: estimating and quoting from plans at a desk about 85% of his time, site inspections about one day a fortnight, no tools or manual work, confirmed by his employer. Judgement: OCC rules.\nDocuments: alteration form, contract of sale and loan approval, employer letter (Blue Mountains Electrical Services, 18 Nov 2026). Every document is screened for genetic test content before review: nothing withheld.\nLinked records (Caldova Life): Nepean Trades Super group cover GRP-NT-71402 (default death and TPD $280,000, salary continuance) through his employer since 2010; its occupation on file has been electrical estimator since Mar 2025 — the same change he's asking Northvale to make. Salary continuance claim SC-2021-00744: 10 weeks off work after shoulder surgery in 2021, back to full duties, closed Aug 2021 (summary only; the medical file is restricted to the claims team). He told us about the surgery on the alteration form.\nRules engine results: GIO-02 fails — the request came 137 days after the settlement, and the 90-day window ended on Sun 11 Oct 2026 — so the increase can't be applied under the option. The other conditions pass: a qualifying event, $400k of $500k, age 44, and no claim in progress (a closed claim doesn't stop the option). With the increase, total life cover on his life would be $1,480,000, within the Northvale guideline of $1,584,000 (12 × income), and Northvale cover $1,200,000, within Reinsurer A's automatic limit. Occupation: 21 months in the new role, about 85% at a desk, no manual work, confirmed by the employer — NV-2012 · OCC-03 gives class A from the next anniversary, Mon 18 Jan 2027, and CL-2023 · OCC-01 gives the same result.\nDecisions on the case: Sophie confirms the linked records. She offers full underwriting for the $400,000 increase, with a follow-up task to send Marco Lentini the requirements (a personal statement and any evidence it calls for). She reclassifies TPD from class C to class A (office-based) from Mon 18 Jan 2027; from then, TPD own occupation is assessed on his work as an estimator.\nDisclosure: the alteration's three questions are answered under the duty to take reasonable care not to make a misrepresentation. His original 2013 application's 37 answers are held as data under the duty of disclosure.",
+  "tags": [
+    "case-file",
+    "uw-2026-10334",
+    "arjun-pillai",
+    "alteration",
+    "northvale-life",
+    "insurability-option",
+    "home-purchase",
+    "90-day-window",
+    "full-underwriting",
+    "occupation-class",
+    "group-record"
+  ],
+  "lastUpdated": "2026-11-27T00:00:00Z"
+}

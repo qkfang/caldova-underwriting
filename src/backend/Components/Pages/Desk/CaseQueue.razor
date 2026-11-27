@@ -1,0 +1,111 @@
+@page "/desk/run"
+@page "/desk/cases"
+@layout DeskLayout
+@rendermode InteractiveServer
+@inherits DeskComponent
+
+<PageTitle>Cases — underwriting desk</PageTitle>
+
+@{
+    var all = Hub.States.Select(s => (s, st: Walk.CaseStatusOf(s))).ToList();
+    var shown = all.Where(x => Matches(x.s, x.st) && InFilter(x.st, Show)).Select(x => x.s).ToList();
+}
+
+<div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>Cases</strong></div>
+
+<div class="d-head">
+    <h1>Cases</h1>
+    <span class="d-pill">@DeskFmt.Plural(all.Count, "case")</span>
+    <div class="d-actions">
+        <input class="d-input d-queue-search" type="search" placeholder="Search by case, customer, policy, adviser or request" aria-label="Search cases"
+               @bind="Query" @bind:event="oninput" />
+        <details class="d-menu">
+            <summary class="d-btn ghost" title="Case administration" aria-label="Case administration">⋯</summary>
+            <div class="d-menu-body">
+                <button type="button" class="d-btn sm ghost" disabled="@AnyBusy" @onclick="RestoreAll">Restore every case to the start of day</button>
+                <p class="d-muted d-small">Every case back where it stood this morning, before today's reviews and runs.</p>
+            </div>
+        </details>
+    </div>
+</div>
+
+<div class="d-qfilters" role="tablist" aria-label="Filter cases">
+    @foreach (var (key, label) in Filters)
+    {
+        var n = all.Count(x => InFilter(x.st, key));
+        <button type="button" role="tab" class="@(Show == key ? "on" : null)" aria-selected="@(Show == key)" @onclick="() => Show = key">@label <span>@n</span></button>
+    }
+</div>
+
+<section class="d-card d-queue-card">
+    @if (shown.Count == 0)
+    {
+        <p class="d-empty">No cases match@(string.IsNullOrWhiteSpace(Query) ? "" : $" \"{Query}\"").</p>
+    }
+    else
+    {
+        <CaseTable States="shown" />
+    }
+</section>
+
+<DeskToast Message="@Toast" OnClose="() => Toast = null" />
+
+@code {
+    [SupplyParameterFromQuery(Name = "show")] public string? ShowParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "q")] public string? QueryParam { get; set; }
+
+    private static readonly (string Key, string Label)[] Filters =
+    [
+        ("all", "All"), ("open", "Open"), ("waiting", "Waiting for a person"), ("cosign", "Co-signature"), ("agents", "Agents processing"), ("new", "New"), ("closed", "Closed"),
+    ];
+
+    private string Show { get; set; } = "all";
+    private string Query { get; set; } = "";
+
+    protected override bool WatchAll => true;
+
+    protected override void OnParametersSet()
+    {
+        if (ShowParam is { } p && Filters.Any(f => f.Key == p)) Show = p;
+        if (!string.IsNullOrWhiteSpace(QueryParam)) Query = QueryParam;
+    }
+
+    private static bool InFilter(CaseStatus st, string key) => key switch
+    {
+        "open" => !st.Closed,
+        "waiting" => st.Waiting is not null,
+        "cosign" => st.Waiting == People.Helen,
+        "agents" => st.Tone == "live",
+        "new" => st.Label == "New",
+        "closed" => st.Closed,
+        _ => true,
+    };
+
+    private bool Matches(DeskState s, CaseStatus st)
+    {
+        if (string.IsNullOrWhiteSpace(Query)) return true;
+        var sc = s.Sc;
+        var hay = string.Join(" ", new[]
+        {
+            sc.CaseNumber, sc.Person.Name, sc.Person.Suburb, sc.Person.State, sc.Policy.Number, sc.Adviser.Name, sc.Adviser.Practice, sc.RequestType, sc.Title, st.Label, st.Next,
+        }.Concat(sc.Items.Select(i => i.Short))).ToLowerInvariant();
+        var plain = hay.Normalize(System.Text.NormalizationForm.FormD).Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark);
+        var folded = new string(plain.ToArray());
+        return Query.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries).All(w => hay.Contains(w) || folded.Contains(w));
+    }
+
+
+    /// <summary>An agent is mid-run somewhere: restoring waits until it finishes. (Runs of all steps are stopped by the restore.)</summary>
+    private bool AnyBusy => Hub.States.Any(s => s.AnyActiveRuns());
+
+    private async Task RestoreAll()
+    {
+        if (AnyBusy)
+        {
+            Report("Wait for the agents to finish first.");
+            return;
+        }
+        foreach (var s in Hub.States) await Walk.ResetAsync(s, DeskStart.Morning);
+    }
+}

@@ -181,7 +181,7 @@
                 }
             </div>
             <p>@Existing existing test cases</p>
-            <p>@Suggested edge cases suggested by AI and reviewed by @People.Grace.First: band boundaries (age 29 / 30), group cover counting, pending applications, income from two jobs</p>
+            <p>@Suggested edge cases suggested by the Rules Assistant Agent and reviewed by @People.Grace.First: band boundaries (age 29 / 30), group cover counting, pending applications, income from two jobs</p>
             @if (Studio.Tests is { } run)
             {
                 <button type="button" class="d-btn sm ghost" style="margin-top:8px" @onclick="() => ShowTests = !ShowTests">@(ShowTests ? "Hide the tests" : $"Show the {run.Total} tests")</button>
@@ -223,7 +223,7 @@
     </div>
 
     <section class="d-card ai a-note">
-        <div class="d-card-head"><span class="d-ai-pill">Change note</span></div>
+        <div class="d-card-head"><h2>Change note</h2><AgentTag TaskKey="changenote" /></div>
         @if (Note is { } n)
         {
             @if (EditingNote)
@@ -252,9 +252,9 @@
         }
         else
         {
-            <p class="d-empty">@(Running("changenote") ? "The rules assistant is reading the draft, the tests and the simulation…" : Studio.Draft is null ? "The rules assistant drafts the change note once there's a draft." : "No change note yet.")</p>
+            <p class="d-empty">@(Running("changenote") ? "Reading the draft, the tests and the simulation…" : Studio.Draft is null ? "The Rules Assistant Agent drafts the change note once there's a draft." : "No change note yet.")</p>
         }
-        <AiProv TaskKey="changenote" Blocked="@(Studio.Draft is null || Studio.RuleStatus != "Draft")" Empty="Not run yet." />
+        <AiProv TaskKey="changenote" Blocked="@(Studio.Draft is null || Studio.RuleStatus != "Draft")" Empty="Not run yet." ShowAgent="false" />
     </section>
 </div>
 </CascadingValue>

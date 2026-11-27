@@ -57,10 +57,12 @@ public class IntakeAgent : UnderwritingAgentBase
         JSON in one ```json fence instead of your usual format:
         { "items": [ { "n": 1, "title": "…", "kind": "contractual | judgement", "basis": "…", "ruleSet": "…" } ],
           "note": "one sentence on why the items need different rules" }
-        A right the policy gives — a guaranteed insurability option, or
-        reinstatement within 12 months of a lapse — is contractual (decided by its
-        conditions); reviews of an exclusion, a loading, smoker status, the terms
-        on reinstatement or a pursuit are underwriting judgement on evidence.
+        A right the policy gives — a guaranteed insurability option, reinstatement
+        of a lapsed policy, or the owner's right to reduce or cancel cover — is
+        contractual (decided by its conditions, even when one of them fails);
+        reviews of an exclusion, a loading, smoker status, an occupation class,
+        the terms on reinstatement or a pursuit are underwriting judgement on
+        evidence.
         Don't read medical documents at intake.
         """;
 

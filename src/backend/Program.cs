@@ -5,9 +5,10 @@ using CaldovaUnderwriting.App.Services;
 
 // Underwriting Team in a Day — the Caldova Life underwriting workbench.
 // Hosts the agent console (/), the Underwriting Workbench (/workbench) where the
-// agent team works a case end to end, the underwriting desk (/desk: one desk for
-// two books — customer 360, relationship map, decision logic, AI reasoning,
-// decisions and the rules studio), one page per agent (/agents/{key}), the
+// agent team works a case end to end, the underwriting desk (/desk: Northvale
+// Life alterations and reinstatements with the Caldova Life book in view — the
+// case list, customers, customer 360, relationship map, decision logic, AI
+// reasoning, decisions and the rules studio), one page per agent (/agents/{key}), the
 // architecture view (/architecture), the APIs behind them, the generated
 // letters (/letters/{id}) and the MCP server the Foundry agents call (/mcp).
 
@@ -38,9 +39,9 @@ builder.Services.AddSingleton<CaseStateStore>();
 builder.Services.AddSingleton<CaldovaSystems>();
 builder.Services.AddSingleton<WorkbenchService>();
 
-// The underwriting desk (one desk for two books): each scenario's simulated
-// Dataverse tables, the rules engine, the desk's MCP tools, the agents that
-// show their working and the step-by-step walkthrough.
+// The underwriting desk: each case's Dataverse-shaped tables (in memory), the
+// rules engine, the desk's MCP tools, the agents that show their working and
+// each case's workflow.
 builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskHub>();
 builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskTools>();
 builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskAgentRunner>();
@@ -56,8 +57,9 @@ builder.Services.AddCors();
 
 var app = builder.Build();
 
-// Every scenario starts on the morning its request arrived, with the agents' offline results in.
-app.Services.GetRequiredService<CaldovaUnderwriting.App.Desk.DeskAgentRunner>().ResetAllMorning();
+// Every case starts where it stood at the start of the day: the agents' first results in, and the
+// reviews and decisions people made before today.
+app.Services.GetRequiredService<CaldovaUnderwriting.App.Desk.DeskWalkthrough>().ResetAllStartOfDay();
 
 if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error", createScopeForErrors: true);

@@ -72,6 +72,33 @@ public static class DeskSeed
             new("Narrowed", "Narrowed", "#d99a1c"),
             new("Kept", "Kept", "#d0473a"),
         ]),
+        new("aviation", "Private flying exclusion reviews", "aviation exclusion review", "2021–26",
+        [
+            new("Removed", "Exclusion removed", "#12a37a"),
+            new("Deferred", "Reviewed again at 100 hours", "#d99a1c"),
+            new("Kept", "Kept", "#d0473a"),
+        ]),
+        new("mental-health", "Mental health exclusion reviews (anxiety or depression)", "mental health exclusion review", "2021–26",
+        [
+            new("Removed", "Exclusion removed", "#12a37a"),
+            new("Standard", "Standard terms (new cover)", "#3d6fd9"),
+            new("Narrowed", "Narrowed to the condition treated", "#d99a1c"),
+            new("Kept", "Kept", "#d0473a"),
+        ]),
+        new("diabetes", "Type 2 diabetes loading reviews", "diabetes loading review", "2022–26",
+        [
+            new("+50% loading", "Reduced to +50%", "#12a37a"),
+            new("Removed", "Removed (remission)", "#3d6fd9"),
+            new("Kept", "Kept", "#d0473a"),
+            new("Referred", "Referred", "#d99a1c"),
+        ]),
+        new("occupation", "Occupation class reviews after a change of role", "occupation class review", "2022–26",
+        [
+            new("Class A", "Reclassified to class A (office)", "#12a37a"),
+            new("Class B", "Reclassified to class B", "#3d6fd9"),
+            new("Deferred", "Reviewed again at 6 months", "#d99a1c"),
+            new("Kept", "Class kept", "#d0473a"),
+        ]),
     ];
 
     public static DecisionTopic Topic(string key) => Topics.First(t => t.Key == key);
@@ -80,6 +107,10 @@ public static class DeskSeed
     public static DecisionTopic? TopicFor(string? text)
     {
         var t = (text ?? "").ToLowerInvariant();
+        if (t.Contains("mental") || t.Contains("anxiety") || t.Contains("depress") || t.Contains("psych")) return Topic("mental-health");
+        if (t.Contains("diabet") || t.Contains("hba1c") || t.Contains("metformin") || t.Contains("glucose")) return Topic("diabetes");
+        if (t.Contains("occupation") || t.Contains("duties") || t.Contains("reclass") || t.Contains("estimator")) return Topic("occupation");
+        if (t.Contains("aviation") || t.Contains("flying") || t.Contains("pilot") || t.Contains("aircraft")) return Topic("aviation");
         if (t.Contains("lumbar") || t.Contains("back") || t.Contains("spine") || t.Contains("msk")) return Topic("lumbar-exclusion");
         if (t.Contains("build") || t.Contains("bmi") || t.Contains("weight")) return Topic("build-loading");
         if (t.Contains("smok") || t.Contains("nicotine") || t.Contains("cotinine") || t.Contains("vap") || t.Contains("tobacco")) return Topic("smoker-status");
@@ -182,6 +213,64 @@ public static class DeskSeed
         new("UW-2025-1830", 2025, Books.Northvale, "diving", "Kept", "Technical diving to 60 m continues"),
         new("UW-2026-0302", 2026, Books.Northvale, "diving", "Removed", "Recreational to 24 m since 2021"),
         new("UW-2026-0690", 2026, Books.Caldova, "diving", "Removed", "Deepest 22 m in 3 years, no incidents"),
+
+        // Private flying exclusion reviews, 2021–26.
+        new("UW-2021-0892", 2021, Books.Northvale, "aviation", "Removed", "Private pilot since 2012, 600 hours, no aerobatics"),
+        new("UW-2022-0640", 2022, Books.Caldova, "aviation", "Removed", "Private pilot, 250 hours, certified aircraft"),
+        new("UW-2022-1455", 2022, Books.Northvale, "aviation", "Kept", "Aerobatic competition flying continues"),
+        new("UW-2023-0533", 2023, Books.Northvale, "aviation", "Removed", "Recreational pilot, 180 hours, day flying only"),
+        new("UW-2023-1840", 2023, Books.Caldova, "aviation", "Removed", "Private pilot, 320 hours, no incidents"),
+        new("UW-2024-0815", 2024, Books.Northvale, "aviation", "Deferred", "62 hours as pilot in command: reviewed again at 100 hours"),
+        new("UW-2024-1702", 2024, Books.Caldova, "aviation", "Removed", "Private pilot, 140 hours"),
+        new("UW-2025-0477", 2025, Books.Northvale, "aviation", "Kept", "Aerobatic flying: the exclusion stayed"),
+        new("UW-2025-1259", 2025, Books.Caldova, "aviation", "Removed", "Private pilot, 410 hours, instrument rated"),
+        new("UW-2026-0338", 2026, Books.Northvale, "aviation", "Removed", "Private pilot, 220 hours, no displays or racing"),
+        new("UW-2026-0781", 2026, Books.Caldova, "aviation", "Removed", "Private pilot, 150 hours, certified aircraft"),
+
+        // Mental health exclusion reviews (anxiety or depression), 2021–26.
+        new("UW-2021-0533", 2021, Books.Northvale, "mental-health", "Removed", "Depression 2014, no treatment since 2016, full duties"),
+        new("UW-2021-1408", 2021, Books.Caldova, "mental-health", "Removed", "Anxiety after a bereavement in 2015, counselling only, none since"),
+        new("UW-2022-0379", 2022, Books.Northvale, "mental-health", "Removed", "Postnatal depression 2016, treatment ended 2017"),
+        new("UW-2022-1102", 2022, Books.Caldova, "mental-health", "Narrowed", "Two episodes of depression 2018–20: narrowed to depression"),
+        new("UW-2022-1717", 2022, Books.Northvale, "mental-health", "Removed", "Anxiety 2013, no treatment or time off since"),
+        new("UW-2023-0718", 2023, Books.Northvale, "mental-health", "Narrowed", "Two episodes in 5 years: narrowed to depression"),
+        new("UW-2023-1290", 2023, Books.Caldova, "mental-health", "Removed", "Work-related stress 2017 with 4 weeks off, none since"),
+        new("UW-2024-0412", 2024, Books.Caldova, "mental-health", "Standard", "M. Thompson's income protection: anxiety 2015, no treatment since 2016"),
+        new("UW-2024-1063", 2024, Books.Northvale, "mental-health", "Removed", "Anxiety 2016–17 treated with therapy only, none since"),
+        new("UW-2024-1596", 2024, Books.Caldova, "mental-health", "Removed", "Depression 2015, medication stopped 2018"),
+        new("UW-2025-0315", 2025, Books.Northvale, "mental-health", "Removed", "Panic disorder 2017, therapy ended 2018, full duties"),
+        new("UW-2025-1144", 2025, Books.Northvale, "mental-health", "Kept", "Medication stopped 14 months before: reviewed again at 3 years"),
+        new("UW-2026-0187", 2026, Books.Caldova, "mental-health", "Removed", "Adjustment disorder 2019, resolved, no treatment since"),
+        new("UW-2026-0524", 2026, Books.Northvale, "mental-health", "Removed", "Anxiety 2018, counselling ended 2019, none since"),
+
+        // Type 2 diabetes loading reviews, 2022–26.
+        new("UW-2022-0198", 2022, Books.Northvale, "diabetes", "+50% loading", "HbA1c 6.6% for 2 years on metformin: +100% reduced to +50%"),
+        new("UW-2022-1033", 2022, Books.Caldova, "diabetes", "+50% loading", "HbA1c 6.8%, no complications"),
+        new("UW-2023-0457", 2023, Books.Northvale, "diabetes", "+50% loading", "HbA1c 6.5% for 3 years, metformin only"),
+        new("UW-2023-1166", 2023, Books.Northvale, "diabetes", "Kept", "HbA1c 7.4%: +100% kept"),
+        new("UW-2023-1902", 2023, Books.Caldova, "diabetes", "+50% loading", "Diet-controlled, HbA1c 6.3%"),
+        new("UW-2024-0638", 2024, Books.Northvale, "diabetes", "+50% loading", "HbA1c 6.7%, eye and kidney checks normal"),
+        new("UW-2024-1781", 2024, Books.Caldova, "diabetes", "Removed", "Off medication with HbA1c under 6.0% for 2 years (remission)"),
+        new("UW-2025-0262", 2025, Books.Northvale, "diabetes", "Kept", "HbA1c 7.3%: +100% kept"),
+        new("UW-2025-0848", 2025, Books.Caldova, "diabetes", "+50% loading", "HbA1c 6.4% on metformin"),
+        new("UW-2025-1617", 2025, Books.Northvale, "diabetes", "+50% loading", "HbA1c 6.9% for 2 years"),
+        new("UW-2026-0151", 2026, Books.Caldova, "diabetes", "+50% loading", "HbA1c 6.5%, no complications"),
+        new("UW-2026-0477", 2026, Books.Northvale, "diabetes", "+50% loading", "HbA1c 6.2% on metformin"),
+        new("UW-2026-0890", 2026, Books.Northvale, "diabetes", "Referred", "Started insulin: referred"),
+
+        // Occupation class reviews after a change of role, 2022–26.
+        new("UW-2022-0451", 2022, Books.Northvale, "occupation", "Class A", "Carpenter to building estimator, 18 months, 90% at a desk"),
+        new("UW-2022-1388", 2022, Books.Caldova, "occupation", "Class A", "Plumber to hydraulic designer; employer confirms office duties"),
+        new("UW-2023-0277", 2023, Books.Northvale, "occupation", "Class B", "Electrician to site supervisor, 30% on site"),
+        new("UW-2023-0943", 2023, Books.Caldova, "occupation", "Class A", "Mechanic to service adviser, 85% at a desk"),
+        new("UW-2023-1561", 2023, Books.Northvale, "occupation", "Class A", "Welder to quality inspector (office), 2 years in the role"),
+        new("UW-2024-0389", 2024, Books.Northvale, "occupation", "Class A", "Electrician to project estimator, 12 months, no tools"),
+        new("UW-2024-1630", 2024, Books.Caldova, "occupation", "Deferred", "3 months in the new role: reviewed again at 6 months"),
+        new("UW-2024-2104", 2024, Books.Northvale, "occupation", "Class A", "Landscaper to council planner"),
+        new("UW-2025-0911", 2025, Books.Northvale, "occupation", "Class B", "Still on site 40% of the time: class B"),
+        new("UW-2025-1342", 2025, Books.Caldova, "occupation", "Class A", "Electrician to energy auditor, 85% at a desk"),
+        new("UW-2026-0266", 2026, Books.Northvale, "occupation", "Class A", "Plumber to estimator, 20 months in the role"),
+        new("UW-2026-0612", 2026, Books.Caldova, "occupation", "Kept", "No employer confirmation of the duties: class kept"),
     ];
 
     // ── Rules studio data ───────────────────────────────────────────────────

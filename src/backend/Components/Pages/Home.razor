@@ -7,7 +7,7 @@
         <div class="uw-eyebrow">Caldova Life · Underwriting console</div>
         <h1>Underwriting Team <em>in a Day</em></h1>
         <p class="uw-hero-lead">
-            Nine specialist AI agents on Microsoft Foundry support Caldova Life's underwriting team, from the application
+            Nine specialist agents on Microsoft Foundry support Caldova Life's underwriting team, from the application
             to the issued policy. They read, check, chase, rate, calculate and draft — through the same systems the team
             uses — and a person approves every loading, exclusion, postponement and decline.
         </p>
@@ -40,7 +40,7 @@
             {
                 <li>
                     <a href="@($"desk/run/{sc.Key}")">
-                        <span class="uw-board-icon" style="--accent:@sc.Accent">@sc.Icon</span>
+                        <span class="uw-board-icon">@sc.Person.Initials</span>
                         <span>
                             <span class="uw-board-name">@sc.Person.Name</span><br />
                             <span class="uw-board-meta">@sc.Title · @sc.CaseNumber</span>
@@ -57,11 +57,10 @@
     <div class="uw-section-head">
         <h2>The underwriting desk: AI that shows its working</h2>
         <p>
-            One desk for two books. Caldova Group bought Northvale Life's retail book; @People.Sophie.Name underwrites alterations and reinstatements on it
-            and sees everything linked to the same person in Caldova Life's book — a customer 360, a relationship map, decision logic drawn
-            as a flow with what-if, the AI's reasoning with every step cited, decisions with the disclosure record, and a rules studio.
-            Pick one of @DeskScenarios.All.Count scenarios and step through each agent's session and each person's review, or run it end to end.
-            <a href="desk">Open the desk →</a>
+            Caldova Group's underwriting desk for alterations and reinstatements on the Northvale Life book, with the Caldova Life book in view:
+            a case list and customer list, each case's workflow — every agent's session and every person's review — a customer 360, a relationship map,
+            decision logic drawn as a flow with what-if, the AI's reasoning with every step cited, decisions with the disclosure record, and a rules studio.
+            @DeskScenarios.All.Count cases are in the queue. <a href="desk">Open the desk →</a>
         </p>
     </div>
     <div class="uw-systems">

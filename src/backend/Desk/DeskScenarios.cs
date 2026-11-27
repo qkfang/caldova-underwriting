@@ -3,15 +3,15 @@ using System.Globalization;
 namespace CaldovaUnderwriting.App.Desk;
 
 /// <summary>
-/// The underwriting desk's scenarios. Each is a Northvale Life request on one
+/// The underwriting desk's cases. Each is a Northvale Life request on one
 /// person, with what's linked to them in the Caldova Life book, the documents,
-/// the decision items and their rules, the agents' offline results and what the
-/// people on the desk decide. Figures come from the rules engine and the
+/// the decision items and their rules, the agents' offline results and the
+/// decisions people record. Figures come from the rules engine and the
 /// records; the people, businesses and numbers are fictional.
 /// </summary>
-public static class DeskScenarios
+public static partial class DeskScenarios
 {
-    public static IReadOnlyList<DeskScenario> All { get; } = [Aisha(), Liam(), Rohan(), Ella()];
+    public static IReadOnlyList<DeskScenario> All { get; } = [Aisha(), Liam(), Rohan(), Ella(), Mia(), Arjun(), Lucy(), Tomas(), Fatima(), Oliver()];
 
     public static DeskScenario? Find(string? value) => All.FirstOrDefault(s => s.Matches(value));
 
@@ -42,10 +42,6 @@ public static class DeskScenarios
 
     private static bool ReinEligible(DeskState s) => DeskRules.EvaluateReinstatement(s.Sc).Eligible;
 
-    private static int SimilarCount(string topic, string outcome) => DeskSeed.Decisions(topic).Count(d => d.Outcome == outcome);
-
-    private static int SimilarTotal(string topic) => DeskSeed.Decisions(topic).Count;
-
     private static string Calls(params string[] calls) => string.Join("; ", calls);
 
     private const string GioCall = "rules.evaluate(NV-GIO-2012, v4.1)";
@@ -70,11 +66,6 @@ public static class DeskScenarios
         {
             Key = "aisha-khan",
             Title = "Home purchase increase, exclusion and loading reviews",
-            Tagline = "Two requests for more cover in one week across both books, a genetic passage withheld, an override on the loading — and a rules gap.",
-            Icon = "🏠",
-            Accent = "#f97316",
-            Shows = ["Insurability option met", "Exposure across both books", "Genetic passage withheld", "Exclusion removed", "Override with a reason", "Rules change to compliance"],
-            Outcome = "Increase approved and exposure shared · exclusion removed · loading reduced to +25% (Sophie overrides the AI) · FIN-NV alignment approved by compliance",
             RequestType = "alteration request",
             LinkFlag = "New linked record · 20 Nov",
             IntakeNote = "One request, three decisions with different rules: the increase is a contractual right under the insurability option; the exclusion and loading reviews are underwriting judgements on evidence.",
@@ -343,37 +334,6 @@ public static class DeskScenarios
                         ]),
                 },
             ],
-            Story = sc =>
-            {
-                var g = DeskRules.EvaluateGuidelines(sc, WhatIf.For(sc));
-                return new Dictionary<string, (string, string)>
-                {
-                    ["arrive"] = ($"Aisha's customer 360 shows the new request and a flag: a linked record appeared on {DeskFmt.Short(sc.Applications[0].Lodged)}.",
-                        $"The adviser portal lodges the alteration request; the workflow opens case {sc.CaseNumber}."),
-                    ["screen"] = ("Banner: one passage withheld from the specialist letter.",
-                        "The genetic screen agent redacts the working copy and logs it. The original stays in the secured store."),
-                    ["intake"] = ("One request, three decision items, each with its own rules.",
-                        "Nadia's intake agent creates the three items: one contractual, two judgements on evidence. Nadia confirms them."),
-                    ["link"] = ($"The pending Caldova Life application, group cover, 2019 claim and her husband (details restricted). Life cover on Aisha: {C(g.Exposure.Total)} against a {C(g.Limit)} guideline.",
-                        "The link-finding agent searches both books through the Dataverse tools; security roles decide what it can open. The cover total comes from the rules engine, not the AI. Sophie shares the exposure note."),
-                    ["item1"] = ("Five contractual checks pass; one guideline check is amber. Switching off the pending application clears it. The AI recommends approving (a contractual right). Sophie approves.",
-                        "The rules engine evaluates NV-GIO-2012 v4.1 and the financial guideline. On approval the desk runs the planned calls."),
-                    ["similar2"] = ($"How {SimilarTotal("lumbar-exclusion")} similar lumbar exclusion reviews went across both books: {SimilarCount("lumbar-exclusion", "Removed")} removed, {SimilarCount("lumbar-exclusion", "Narrowed")} narrowed, {SimilarCount("lumbar-exclusion", "Kept")} kept.",
-                        "The similar decisions agent searches past decisions in both books and explains the outliers."),
-                    ["item2"] = ("An evidence chain from four sources to manual rule NV-2012 · MSK-07, suggesting removal. Sophie agrees.",
-                        "The reasoning agent reads the screened evidence and a claim summary (the medical file is restricted) and checks Caldova Life's rule too."),
-                    ["similar3"] = ($"How {SimilarTotal("build-loading")} build loading reviews went: {SimilarCount("build-loading", "Removed")} removed, {SimilarCount("build-loading", "Reduced with review")} reduced with a review, {SimilarCount("build-loading", "Kept")} kept.",
-                        "The similar decisions agent finds the reviews where the weight loss was recent."),
-                    ["item3"] = ("The AI suggests removing the loading. Sophie reduces it to +25% instead and records why.",
-                        "Her override is stored against the AI recommendation, with her reason and a review task for Nov 2027."),
-                    ["close"] = ("Variation sent to the admin system, adviser letter drafted, new disclosure answers stored with their wording and the duty that applied.",
-                        "Isla's agent calls the admin system's MCP tool (it refuses until every item is decided) and drafts the letter; Isla approves it before it goes."),
-                    ["rules"] = ($"Aisha's case exposes a gap: at {sc.Age} the Northvale guideline allows {DeskRules.Multiple(DeskRules.FinNorthvaleLive, sc.Age)} × income and Caldova Life {DeskRules.Multiple(DeskRules.FinCaldova, sc.Age)} ×. Grace drafts an alignment; the tests pass and the simulation shows which open cases would change, including Aisha's.",
-                        "A draft rule version, test cases and a simulation against the open cases. The rules assistant drafts the change note; Grace sends it for review."),
-                    ["compliance"] = ($"Quinn reviews the change and approves it, effective {DeskFmt.Date(DeskSeed.ProposedEffective)} for new requests.",
-                        "Nothing changes until the version is approved and effective."),
-                };
-            },
         };
     }
 
@@ -413,11 +373,6 @@ public static class DeskScenarios
         {
             Key = "liam-oconnor",
             Title = "New baby increase while a claim is open, and non-smoker rates",
-            Tagline = "A claim in the other book blocks the insurability option for now — something Northvale's own records can't show.",
-            Icon = "👶",
-            Accent = "#0ea5e9",
-            Shows = ["Claim found in the other book", "Option condition not met (GIO-05)", "Nothing to withhold", "Non-smoker rates", "Follow-up task"],
-            Outcome = "Increase on hold until the claim closes (follow-up set) · non-smoker rates from 9 Mar 2027 · coordination note to the claims team",
             RequestType = "alteration request",
             LinkFlag = "Claim open · since 2 Nov",
             IntakeNote = "One request, two decisions with different rules: the increase is a contractual right under the insurability option; the change to non-smoker rates is an underwriting judgement on evidence.",
@@ -469,6 +424,7 @@ public static class DeskScenarios
             ]),
             NoteTo = new LinkTarget(claimNo, "Coordination note", "the Caldova Life claims team"),
             LinkScript = "Share",
+            StartsAt = "item1",
             OfflineLink = s =>
             {
                 var sc = s.Sc;
@@ -605,30 +561,6 @@ public static class DeskScenarios
                         ]),
                 },
             ],
-            Story = sc =>
-            {
-                var g = DeskRules.EvaluateGuidelines(sc, WhatIf.For(sc));
-                var gio = DeskRules.EvaluateGio(sc, sc.Gio!.Requested);
-                return new Dictionary<string, (string, string)>
-                {
-                    ["arrive"] = ("Liam's customer 360 shows the request and a flag: a claim open since 2 Nov in the other book.",
-                        $"The adviser portal lodges the alteration request; the workflow opens case {sc.CaseNumber}."),
-                    ["screen"] = ("Banner: every document screened — nothing to withhold.",
-                        "The genetic screen agent screens all four documents before anyone reads them."),
-                    ["intake"] = ("Two decision items: the increase (contractual) and the change to non-smoker rates (judgement).",
-                        "Nadia's intake agent splits the request and creates the items. Nadia confirms them."),
-                    ["link"] = ($"A salary continuance claim is open on his Caldova Life group cover. Total life cover would be {C(g.Exposure.Total)}, within the {C(g.Limit)} guideline.",
-                        "The link-finding agent finds the claim in the other book and drafts a coordination note for the claims team; Sophie decides whether to share it."),
-                    ["item1"] = ("Four option conditions pass, but GIO-05 fails: a claim is in progress. The AI recommends holding the increase until the claim closes. Sophie agrees.",
-                        $"The rules engine reads claims in both books for GIO-05. On Sophie's decision the desk creates a follow-up and puts the item on hold until {DeskFmt.ShortYear(gio.WindowEnds!.Value)} at the latest."),
-                    ["similar2"] = ($"How {SimilarTotal("smoker-status")} changes to non-smoker rates went: {SimilarCount("smoker-status", "Changed")} changed, {SimilarCount("smoker-status", "Deferred")} deferred, {SimilarCount("smoker-status", "Kept")} kept.",
-                        "The similar decisions agent explains the outliers: recent vaping, a positive cotinine test."),
-                    ["item2"] = ("An evidence chain from the declaration, GP letter and cotinine test to NV-2012 · SMK-03: change to non-smoker rates. Sophie agrees.",
-                        "The reasoning agent reads the screened documents and checks Caldova Life's rule too."),
-                    ["close"] = ($"Variation: non-smoker rates from {DeskFmt.ShortYear(sc.NextAnniversary)}; the increase on hold. The letter explains both.",
-                        "Isla's agent sends the variation through the admin system's MCP tool and drafts the letter; Isla approves it."),
-                };
-            },
         };
     }
 
@@ -652,11 +584,6 @@ public static class DeskScenarios
         {
             Key = "rohan-mehta",
             Title = "Reinstating a lapsed policy, with a new condition since the lapse",
-            Tagline = "The other book rated the same condition four months ago — so the terms can be consistent, and a decline would need the Chief Underwriter.",
-            Icon = "🔁",
-            Accent = "#16a34a",
-            Shows = ["Reinstatement conditions (contractual)", "Same condition rated in the other book", "Consistent terms across books", "Loading with a review task", "Decline needs the Chief Underwriter"],
-            Outcome = "Policy reinstated with a +25% loading on life and TPD · review in Nov 2028",
             RequestType = "reinstatement request",
             LinkFlag = "Caldova Life decision · Jul 2026",
             IntakeNote = "One request, two decisions with different rules: reinstatement is a right under the policy terms (cl. 14), decided by its conditions; the terms are an underwriting judgement on the personal statement.",
@@ -715,6 +642,7 @@ public static class DeskScenarios
                 new("Have you made, or do you plan to make, any claim?", "No"),
             ]),
             LinkScript = "Confirm",
+            StartsAt = "closed",
             OfflineLink = s =>
             {
                 var sc = s.Sc;
@@ -855,29 +783,6 @@ public static class DeskScenarios
                         ]),
                 },
             ],
-            Story = sc =>
-            {
-                var r = DeskRules.EvaluateReinstatement(sc);
-                return new Dictionary<string, (string, string)>
-                {
-                    ["arrive"] = ("Rohan's customer 360 shows a lapsed policy, the reinstatement request and a flag: a Caldova Life decision in Jul 2026.",
-                        $"The adviser portal lodges the reinstatement request; the workflow opens case {sc.CaseNumber}."),
-                    ["screen"] = ("Banner: nothing withheld. The GP report's family history isn't genetic test content.",
-                        "The genetic screen agent screens all three documents before anyone reads them."),
-                    ["intake"] = ("Two decision items: the reinstatement conditions (contractual) and the terms (judgement on the personal statement).",
-                        "Nadia's intake agent splits the request and creates the items. Nadia confirms them."),
-                    ["link"] = ("Caldova Life rated the same condition +25% for his income protection in July; his statement discloses it too.",
-                        "The link-finding agent searches both books and flags the earlier decision, so the terms can be consistent. Sophie confirms what matters."),
-                    ["item1"] = ($"Four reinstatement conditions pass: {r.Checks[0].Detail} since the lapse, premiums paid, statement signed, no claim event. Sophie approves.",
-                        "The rules engine evaluates NV-REIN v2.0 from the policy terms."),
-                    ["similar2"] = ($"How {SimilarTotal("blood-pressure")} comparable blood pressure decisions went — including his own Caldova Life decision.",
-                        "The similar decisions agent searches past decisions in both books."),
-                    ["item2"] = ("An evidence chain to NV-2012 · CVS-03: reinstate with a +25% loading. Sophie agrees and sets a review for Nov 2028. A decline would need Helen Zhao.",
-                        "The reasoning agent reads the personal statement and GP report; the authority check shows who can approve each outcome."),
-                    ["close"] = ("Variation: policy reinstated with a +25% loading on life and TPD, and a review task. The letter explains why.",
-                        "Isla's agent sends the variation through the admin system's MCP tool and drafts the letter; Isla approves it."),
-                };
-            },
         };
     }
 
@@ -898,11 +803,6 @@ public static class DeskScenarios
         {
             Key = "ella-brooks",
             Title = "Marriage increase above the treaty limit, and a diving exclusion",
-            Tagline = "A contractual increase that needs facultative reinsurance and the Chief Underwriter's co-signature — and a same-name record that isn't her.",
-            Icon = "💍",
-            Accent = "#db2777",
-            Shows = ["Possible match ruled out", "Genetic content volunteered and withheld", "Above the treaty's automatic limit", "Chief Underwriter co-signs", "Exclusion removed"],
-            Outcome = "Increase approved with a facultative referral, co-signed by the Chief Underwriter · diving exclusion removed · data-quality note to the customer master",
             RequestType = "alteration request",
             LinkFlag = "Possible match checked",
             IntakeNote = "One request, two decisions with different rules: the increase is a contractual right under the insurability option; the diving exclusion review is an underwriting judgement on evidence.",
@@ -960,6 +860,7 @@ public static class DeskScenarios
             ]),
             NoteTo = new LinkTarget("CON-77120", "Data-quality note", "the customer master team"),
             LinkScript = "Share",
+            StartsAt = "cosign:item1",
             OfflineLink = s =>
             {
                 var sc = s.Sc;
@@ -1086,29 +987,6 @@ public static class DeskScenarios
                         ]),
                 },
             ],
-            Story = sc =>
-            {
-                var g = DeskRules.EvaluateGuidelines(sc, WhatIf.For(sc));
-                return new Dictionary<string, (string, string)>
-                {
-                    ["arrive"] = ("Ella's customer 360 shows the request and a flag: a possible match was checked.",
-                        $"The adviser portal lodges the alteration request; the workflow opens case {sc.CaseNumber}."),
-                    ["screen"] = ("Banner: one passage withheld from the pursuits questionnaire — she volunteered a genetic test result.",
-                        "The genetic screen agent removes it from the working copy before anyone reads the questionnaire."),
-                    ["intake"] = ("Two decision items: the increase (contractual) and the diving exclusion (judgement).",
-                        "Nadia's intake agent splits the request and creates the items. Nadia confirms them."),
-                    ["link"] = ($"One linked record ({sc.GroupCovers[0].Fund}), and a same-name record that's a different person. Total cover {C(g.Exposure.Total)} is within the {C(g.Limit)} guideline.",
-                        "The link-finding agent rules out the possible match and drafts a data-quality note for the customer master team; Sophie shares it."),
-                    ["item1"] = ($"All five option conditions pass, but Northvale cover would be {C(g.Exposure.NorthvaleTotal)}, above Reinsurer A's {C(DeskSeed.TreatyNorthvale.AutoLimit)} automatic limit. Sophie approves; Helen Zhao co-signs the facultative referral.",
-                        $"The authority check needs the Chief Underwriter for every facultative case. On approval the desk refers {C(g.AboveTreaty)} to Reinsurer A."),
-                    ["similar2"] = ($"How {SimilarTotal("diving")} diving exclusion reviews went: {SimilarCount("diving", "Removed")} removed, {SimilarCount("diving", "Narrowed")} narrowed, {SimilarCount("diving", "Kept")} kept.",
-                        "The similar decisions agent searches past decisions in both books and explains the outliers."),
-                    ["item2"] = ("An evidence chain to NV-2012 · PUR-04: remove the exclusion. Sophie agrees.",
-                        "The reasoning agent reads the screened questionnaire (one passage withheld) and the dive log, and checks Caldova Life's rule too."),
-                    ["close"] = ("Variation: life cover $2.7m, the exclusion removed and the facultative referral recorded. The letter explains.",
-                        "Isla's agent sends the variation through the admin system's MCP tool and drafts the letter; Isla approves it."),
-                };
-            },
         };
     }
 }

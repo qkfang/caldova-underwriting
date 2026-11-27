@@ -1,19 +1,24 @@
 # Azure AI Search — `uw_knowledge`
 
 This folder creates the Azure AI Search index **`uw_knowledge`** for
-**Underwriting Team in a Day** and loads the documents the nine underwriting
-agents ground their answers in: Caldova Life's underwriting guides, the
-Southern Cross Re treaty summary, the rules and the five case files. The agents
-cite each document by its exact **title**.
+**Underwriting Team in a Day** and loads the 48 documents the agents ground
+their answers in: for the workbench's nine agents, Caldova Life's underwriting
+guides, the Southern Cross Re treaty summary, the rules and the five case files;
+for the underwriting desk (`/desk`), Caldova Group's guides to both books, the
+Northvale Life policy terms and the desk's ten case files. The agents cite each
+document by its exact **title**.
 
 Caldova Life, Southern Cross Re and every person, business, policy number and
 premium are fictional. The Caldova guides restate the rules in
 `src/backend/Services/UnderwritingManual.cs`; the case files restate the facts
 in `src/backend/Models/ScenarioCases.cs` (facts only — no decision, terms or
-approver). The `Rule —` documents summarise real Australian law and industry
-rules, with sources, as general information rather than legal advice.
+approver). The desk's documents (`desk-*.json`, `case-uw-2026-*.json`) restate
+the rules engine in `src/backend/Desk/DeskRules.cs` and the cases in
+`src/backend/Desk/DeskScenarios.cs` and `DeskScenarios.Queue.cs`. The `Rule —`
+documents summarise real Australian law and industry rules, with sources, as
+general information rather than legal advice.
 
-## Documents (26)
+## Workbench documents (26)
 
 | Title | Category | Used by |
 | --- | --- | --- |
@@ -44,6 +49,33 @@ rules, with sources, as general information rather than legal advice.
 | Case file — UW-20261119-NB004 (Ryan Walsh) | Case file | Every agent working the case |
 | Case file — UW-20261120-NB005 (Emma Lawson) | Case file | Every agent working the case |
 
+## Underwriting desk documents (22)
+
+| Title | Category | Used by |
+| --- | --- | --- |
+| Caldova Group — Underwriting across Northvale Life and Caldova Life | Operations | Every desk agent; Sophie |
+| Northvale Life — Guaranteed insurability option (NV-GIO-2012) | Policy terms | Evidence reasoning, the rules engine |
+| Northvale Life — Reinstatement of a lapsed policy (NV-REIN) | Policy terms | Evidence reasoning, the rules engine, Sophie |
+| Northvale Life — Reducing or cancelling cover (NV-ALT) | Policy terms | Intake (Nadia), Link-finding, Evidence reasoning, Issue (Isla), the rules engine, Sophie |
+| Caldova Group — Financial guidelines by book (FIN-NV, FIN-CL, EXP-01) | Underwriting guide | Link-finding, Evidence reasoning, Rules assistant |
+| Caldova Group — Musculoskeletal and build rules by book | Underwriting guide | Evidence reasoning, Similar decisions |
+| Caldova Group — Smoker status, blood pressure and pursuits rules by book | Underwriting guide | Evidence reasoning, Similar decisions, Sophie |
+| Caldova Group — Mental health, diabetes and occupation rules by book | Underwriting guide | Evidence reasoning, Similar decisions, Sophie |
+| Caldova Group — Reinsurance treaties by book | Reinsurance | Link-finding, Evidence reasoning, Rules assistant |
+| Caldova Group — Disclosure records and the duty that applied | Operations | Issue (Isla), Intake (Nadia) |
+| Caldova Group — Genetic screen and redaction | Operations | Genetic screen (Quinn) and every agent that reads evidence |
+| Caldova Group — Rules as data: versions, tests, simulation and approval | Operations | Rules assistant, Grace |
+| Case file — UW-2026-10277 (Aisha Khan) | Case file | Every desk agent working the case |
+| Case file — UW-2026-10301 (Liam O'Connor) | Case file | Every desk agent working the case |
+| Case file — UW-2026-10315 (Rohan Mehta) | Case file | Every desk agent working the case |
+| Case file — UW-2026-10322 (Ella Brooks) | Case file | Every desk agent working the case |
+| Case file — UW-2026-10329 (Mia Thompson) | Case file | Every desk agent working the case |
+| Case file — UW-2026-10334 (Arjun Pillai) | Case file | Every desk agent working the case |
+| Case file — UW-2026-10338 (Lucy Henderson) | Case file | Every desk agent working the case |
+| Case file — UW-2026-10341 (Tomás Alvarez) | Case file | Every desk agent working the case |
+| Case file — UW-2026-10346 (Fatima Haddad) | Case file | Every desk agent working the case |
+| Case file — UW-2026-10350 (Oliver Grant) | Case file | Every desk agent working the case |
+
 ## Schema
 
 One JSON object per file in `uw_knowledge/`; the file name is the `id` plus
@@ -53,7 +85,7 @@ One JSON object per file in `uw_knowledge/`; the file name is the `id` plus
 | --- | --- | --- | --- |
 | `id` | `Edm.String` | key, filterable | Kebab-case, e.g. `guide-medical-manual`. |
 | `title` | `Edm.String` | searchable, filterable, sortable (`en.microsoft`) | Exact title the agents cite. |
-| `category` | `Edm.String` | searchable, filterable, facetable | `Underwriting guide`, `Rule`, `Reinsurance`, `Operations` or `Case file`. |
+| `category` | `Edm.String` | searchable, filterable, facetable | `Underwriting guide`, `Policy terms`, `Rule`, `Reinsurance`, `Operations` or `Case file`. |
 | `caseNumber` | `Edm.String` | searchable, filterable | e.g. `UW-20261119-NB004`; empty except for case files. |
 | `owner` | `Edm.String` | filterable, facetable | Owning team, e.g. `Medical Underwriting`. |
 | `content` | `Edm.String` | searchable (`en.microsoft`) | Plain text with numbered sections: 2,500–7,000 characters for guides and rules, 2,500–5,000 for case files. |
@@ -109,3 +141,6 @@ be changed in place — delete the index and run the script again in either case
   (`caseNumber` is searchable and filterable).
 * When `UnderwritingManual.cs` or `ScenarioCases.cs` change, update the matching
   guides or case files so the agents and the workbench stay consistent.
+* When the desk's `DeskRules.cs` or its cases change, update the `desk-*.json`
+  guides or `case-uw-2026-*.json` files, and keep the titles in
+  `DeskGuard.GuideTitles` and `UnderwritingAgentBase.DeskGuardrails` in step.

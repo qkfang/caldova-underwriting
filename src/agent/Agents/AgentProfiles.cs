@@ -251,7 +251,7 @@ public static class AgentProfiles
     public static IReadOnlyList<AgentProfile> Team { get; } =
         [Intake, Evidence, Medical, Financial, Reinsurance, Decision, Issue, Quality, TeamLeader];
 
-    // ── The underwriting desk (one desk for two books) ──────────────────────
+    // ── The underwriting desk (Northvale Life, with Caldova Life in view) ───
 
     public static readonly AgentProfile LinkFinding = new(
         Key: "link",
@@ -287,8 +287,8 @@ public static class AgentProfiles
         Icon: "🛡️",
         Accent: "#0891b2",
         ConsoleColor: "\u001b[36m",
-        Tagline: "Genetic test content removed before any person — or AI — reads the file.",
-        Purpose: "Screens every document that arrives on a case for predictive genetic test content before any person or AI reads it. The screen removes the content from the working copy, logs the redaction with an audit id and keeps the original in the secured store; the agent never sees what was withheld.",
+        Tagline: "Genetic test content removed before anyone — person or agent — reads the file.",
+        Purpose: "Screens every document that arrives on a case for predictive genetic test content before any person or agent reads it. The screen removes the content from the working copy, logs the redaction with an audit id and keeps the original in the secured store; the agent never sees what was withheld.",
         Responsibilities: new[]
         {
             "Screen every document on arrival, before review.",
@@ -355,7 +355,7 @@ public static class AgentProfiles
         Icon: "📐",
         Accent: "#a16207",
         ConsoleColor: "\u001b[93m",
-        Tagline: "Rule changes drafted, tested and simulated — then approved by people.",
+        Tagline: "Rule changes drafted, tested and run against open cases — then approved by people.",
         Purpose: "Helps the rules owner change underwriting rules that are stored as versioned data: reads the draft and the live version, runs the stored tests and the impact simulation against live cases, and drafts the change note for compliance, a version for advisers and the edge cases worth testing.",
         Responsibilities: new[]
         {

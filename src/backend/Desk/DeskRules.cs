@@ -61,9 +61,10 @@ public record SimulationRun(DateTimeOffset At, string Version, int DecisionsReru
 
 /// <summary>
 /// The desk's rules engine. Rules are versioned data: the Northvale policy's
-/// guaranteed insurability option and reinstatement terms (contractual), the
-/// exposure, financial and treaty guidelines, both books' manual rules (back,
-/// build, smoker status, blood pressure, diving) and the financial guideline
+/// guaranteed insurability option, reinstatement and alteration terms
+/// (contractual), the exposure, financial and treaty guidelines, both books'
+/// manual rules (back, build, smoker status, blood pressure, diving and
+/// flying, mental health, diabetes, occupation) and the financial guideline
 /// versions the rules studio edits. Same inputs, same answer, every time — the
 /// agents explain these results, they never produce a figure. Caldova Life's
 /// rows come from <see cref="UnderwritingManual"/> and the Caldova Life guides,
@@ -82,6 +83,10 @@ public static class DeskRules
     public const string ReinVersion = "v2.0";
     public static readonly DateOnly ReinEffective = new(2023, 7, 1);
     public const int ReinstateMonths = 12;
+
+    public const string AltSet = "NV-ALT";
+    public const string AltVersion = "v1.2";
+    public static readonly DateOnly AltEffective = new(2022, 3, 1);
 
     public static readonly IReadOnlyList<string> QualifyingEvents =
     [
@@ -159,10 +164,18 @@ public static class DeskRules
 
     public static readonly IReadOnlyList<RuleDef> ReinstatementRules =
     [
-        new("REIN-01", "cl. 14.2", "Within 12 months of the lapse? A lapsed policy can be reinstated within 12 months of the lapse date.", Books.Northvale, ReinVersion),
+        new("REIN-01", "cl. 14.2", "Within 12 months of the lapse? A lapsed policy can be reinstated within 12 months of the lapse date. Reinstating after that is an exception to the policy terms, which only the Chief Underwriter can approve.", Books.Northvale, ReinVersion),
         new("REIN-02", "cl. 14.3", "Unpaid premiums paid? All unpaid premiums are paid before the policy is reinstated.", Books.Northvale, ReinVersion),
         new("REIN-03", "cl. 14.4", "Personal statement? The life insured completes a personal statement about their health since the lapse, under the duty to take reasonable care. Northvale may reinstate on standard terms or modified terms, or decline (a decline needs the Chief Underwriter).", Books.Northvale, ReinVersion),
         new("REIN-04", "cl. 14.5", "No claim event since the lapse? Nothing that would be a claim has happened since the lapse.", Books.Northvale, ReinVersion),
+    ];
+
+    public static readonly IReadOnlyList<RuleDef> AlterationRules =
+    [
+        new("ALT-01", "cl. 11.1", "Requested by the policy owner? A request to reduce or cancel cover is signed by the policy owner.", Books.Northvale, AltVersion),
+        new("ALT-02", "cl. 11.2", "No third-party interest? No assignee, mortgagee or lender has an interest noted on the policy; if one has, it consents in writing first.", Books.Northvale, AltVersion),
+        new("ALT-03", "cl. 11.3", "Effective date: the change applies from the next premium due date, or a later date the owner asks for. Cover isn't cancelled with a backdate, and cover that's reduced or cancelled can only be restored with full underwriting.", Books.Northvale, AltVersion),
+        new("ALT-04", "group guideline", "Replacement check: is the cover being reduced or cancelled being replaced by cover still being underwritten anywhere in the Caldova Group? If so, confirm with the adviser and keep the existing cover until the new cover is decided, so the customer isn't left without cover. Don't tell one adviser about another adviser's application.", Books.Group, AltVersion),
     ];
 
     public static readonly IReadOnlyList<RuleDef> GuidelineRules =
@@ -201,12 +214,33 @@ public static class DeskRules
 
     public static readonly IReadOnlyList<RuleDef> PursuitRules =
     [
-        new("NV-2012 · PUR-04", "Northvale manual 2012", "Scuba diving: recreational and certified, to 40 m or less — standard terms (remove a diving exclusion on review). Deeper than 40 m, or technical, cave or wreck-penetration diving — keep the exclusion, or narrow it to those dives.", Books.Northvale, "v1.6"),
-        new("CL-2023 · PUR-02", "Caldova manual 2023", "Diving: recreational to 40 m — standard (no question asked). Below 40 m — questionnaire, then refer: an exclusion or a per mille loading may be needed.", Books.Caldova, "v1.6"),
+        new("NV-2012 · PUR-04", "Northvale manual 2012", "Scuba diving: recreational and certified, to 40 m or less — standard terms (remove a diving exclusion on review). Deeper than 40 m, or technical, cave or wreck-penetration diving — keep the exclusion, or narrow it to those dives.", Books.Northvale, "v1.7"),
+        new("CL-2023 · PUR-02", "Caldova manual 2023", "Diving: recreational to 40 m — standard (no question asked). Below 40 m — questionnaire, then refer: an exclusion or a per mille loading may be needed.", Books.Caldova, "v1.7"),
+        new("NV-2012 · PUR-07", "Northvale manual 2012", "Private flying: a licensed private pilot with 100 hours or more as pilot in command, flying certified aircraft without aerobatics, air displays or racing — standard terms (remove an aviation exclusion on review). Student pilots, under 100 hours, or aerobatic, display or experimental flying — keep the exclusion.", Books.Northvale, "v1.7"),
+        new("CL-2023 · PUR-05", "Caldova manual 2023", "Private aviation: licensed, 100 hours or more, no aerobatic or experimental flying — standard. Otherwise an aviation exclusion or a per mille loading.", Books.Caldova, "v1.7"),
+    ];
+
+    public static readonly IReadOnlyList<RuleDef> MentalHealthRules =
+    [
+        new("NV-2012 · MH-04", "Northvale manual 2012", "Anxiety or depression, mild to moderate: one episode, no treatment (medication or psychological therapy) for 3 years or more, no hospital admission, no time off work for it since and working full duties — remove a mental health exclusion on review. Treatment within 3 years, more than one episode in 5 years, or a hospital admission — keep the exclusion, or narrow it to the condition treated.", Books.Northvale, "v1.3"),
+        new("CL-2023 · MH-02", "Caldova manual 2023", "Anxiety or depression, mild to moderate: 2 years or more without treatment or time off work for it — standard terms. Treatment within 2 years — an exclusion on TPD and income protection, reviewable once 2 years treatment-free. Terms rest on the evidence and the manual's actuarial basis, never on the diagnosis alone.", Books.Caldova, "v1.3"),
+    ];
+
+    public static readonly IReadOnlyList<RuleDef> DiabetesRules =
+    [
+        new("NV-2012 · END-02", "Northvale manual 2012", "Type 2 diabetes without complications, on diet or tablets (no insulin): average HbA1c under 7.0% for 2 years — +50% on life, TPD and trauma; 7.0–7.9% — +100%; 8.0–8.9% — +150%; 9.0% or more, insulin or any complication — refer (postpone or decline). In remission — HbA1c under 6.0% for 2 years without medication — standard terms. Reviewable on request with 2 years of results.", Books.Northvale, "v1.5"),
+        new("CL-2023 · END-01", "Caldova manual 2023", "Type 2 diabetes without complications: HbA1c under 7.0% for 2 years — +50%; 7.0–7.9% — +100%; 8.0% or more, insulin or complications — refer. Remission for 2 years without medication — standard.", Books.Caldova, "v1.5"),
+    ];
+
+    public static readonly IReadOnlyList<RuleDef> OccupationRules =
+    [
+        new("NV-2012 · OCC-03", "Northvale manual 2012", "Occupation change: reclassify on request once the new role has been held for 6 months or more and the duties are confirmed by the employer. Class A — professional or office-based (80% or more at a desk, no manual work beyond site inspections); class B — supervisory or light manual (up to 25% manual work); class C — skilled trades; class D — heavy manual. The new class applies from the next anniversary, and TPD own occupation is then assessed on the new occupation.", Books.Northvale, "v2.2"),
+        new("CL-2023 · OCC-01", "Caldova manual 2023", "Occupation classes come from the occupation list. An office-based role needs 80% or more of the time at a desk; trades moving to estimating, design or supervision are class A or B on the duties. A change applies from the next anniversary.", Books.Caldova, "v2.2"),
     ];
 
     public static IEnumerable<RuleDef> AllRules =>
-        GioRules.Concat(ReinstatementRules).Concat(GuidelineRules).Concat(MskRules).Concat(BuildRules).Concat(SmokerRules).Concat(BloodPressureRules).Concat(PursuitRules);
+        GioRules.Concat(ReinstatementRules).Concat(AlterationRules).Concat(GuidelineRules).Concat(MskRules).Concat(BuildRules).Concat(SmokerRules)
+            .Concat(BloodPressureRules).Concat(PursuitRules).Concat(MentalHealthRules).Concat(DiabetesRules).Concat(OccupationRules);
 
     /// <summary>Finds a rule by id, accepting "MSK-07", "NV-2012 MSK-07", "NV-2012 · MSK-07", "GIO-01" and so on.</summary>
     public static RuleDef? Lookup(string? id)
@@ -219,13 +253,13 @@ public static class DeskRules
 
     private static string Norm(string s) => new string(s.ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
 
-    private static readonly string[] RuleSetIds = ["NV-GIO-2012", "NV-REIN", "MSK", "BUILD", "SMK", "CVS", "PUR", "EXP", "TRT-NV-2012", "TRT-CL-2023"];
+    private static readonly string[] RuleSetIds = ["NV-GIO-2012", "NV-REIN", "NV-ALT", "MSK", "BUILD", "SMK", "CVS", "PUR", "MH", "END", "OCC", "EXP", "TRT-NV-2012", "TRT-CL-2023"];
 
     /// <summary>Rule ids an agent may cite (plus ranges like "GIO-01–05" and rule set ids like "MSK" or "TRT-NV-2012").</summary>
     public static bool IsKnownRule(string cite)
     {
         var c = cite.Trim();
-        if (System.Text.RegularExpressions.Regex.IsMatch(c, @"^(GIO-0[1-6]|REIN-0[1-4])\s*[–-]\s*(GIO-|REIN-)?0?[1-6]$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return true;
+        if (System.Text.RegularExpressions.Regex.IsMatch(c, @"^(GIO-0[1-6]|REIN-0[1-4]|ALT-0[1-4])\s*[–-]\s*(GIO-|REIN-|ALT-)?0?[1-6]$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return true;
         if (c.StartsWith("FIN-NV", StringComparison.OrdinalIgnoreCase) || c.StartsWith("FIN-CL", StringComparison.OrdinalIgnoreCase)) return true;
         if (RuleSetIds.Any(id => id.Equals(c, StringComparison.OrdinalIgnoreCase))) return true;
         return Lookup(c) is not null;
@@ -237,13 +271,17 @@ public static class DeskRules
         new("FIN-CL", "financial guideline", Books.Caldova, FinCaldova.Version, GuidelineRules.Where(r => r.Id == "FIN-CL").ToList()),
         new(GioSet, "insurability option", Books.Northvale, GioVersion, GioRules),
         new(ReinSet, "reinstatement", Books.Northvale, ReinVersion, ReinstatementRules),
+        new(AltSet, "reducing or cancelling cover", Books.Northvale, AltVersion, AlterationRules),
         new("TRT-NV-2012", "treaty limits", "Reinsurer A", "v6", GuidelineRules.Where(r => r.Id == "TRT-NV-2012").ToList()),
         new("TRT-CL-2023", "treaty limits", "Southern Cross Re", "v2", GuidelineRules.Where(r => r.Id == "TRT-CL-2023").ToList()),
         new("MSK", "musculoskeletal referral", "Both books", "v1.8", MskRules),
         new("BUILD", "build and BMI", "Both books", "v2.0", BuildRules),
         new("SMK", "smoker status", "Both books", "v1.4", SmokerRules),
         new("CVS", "blood pressure", "Both books", "v2.1", BloodPressureRules),
-        new("PUR", "pursuits: diving", "Both books", "v1.6", PursuitRules),
+        new("END", "diabetes", "Both books", "v1.5", DiabetesRules),
+        new("MH", "mental health", "Both books", "v1.3", MentalHealthRules),
+        new("OCC", "occupation classes", "Both books", "v2.2", OccupationRules),
+        new("PUR", "pursuits: diving and flying", "Both books", "v1.7", PursuitRules),
         new("EXP", "exposure across the group", "Both books", "v1.0", GuidelineRules.Where(r => r.Id == "EXP-01").ToList()),
     ];
 
@@ -306,14 +344,45 @@ public static class DeskRules
         var eligible = checks.All(c => c.Result == "pass");
         var (outcome, sub, kind) = eligible
             ? ("Eligible to reinstate", termsItem is { } n ? $"on the terms decided in item {n}" : "on the terms the personal statement supports", "ok")
-            : ("Not eligible to reinstate", "a new application is needed", "bad");
+            : !within && checks.Skip(1).All(c => c.Result == "pass")
+                ? ("Not eligible to reinstate", "outside 12 months: a new application, or an exception the Chief Underwriter approves", "bad")
+                : ("Not eligible to reinstate", "a new application is needed", "bad");
         return new(ReinSet, ReinVersion, ReinEffective, "reinstatement", "if all pass, the policy can be reinstated", checks, eligible, outcome, sub, kind, WindowEnds: deadline);
+    }
+
+    /// <summary>Applications still being underwritten that would replace the cover being reduced or cancelled (ALT-04).</summary>
+    public static IReadOnlyList<DeskApplication> Replacements(DeskScenario sc) =>
+        sc.Alteration is { } a
+            ? sc.Applications.Where(x => x.Status == "Pending" && x.CoverText.Contains(a.Benefit, StringComparison.OrdinalIgnoreCase)).ToList()
+            : [];
+
+    public static ContractResult EvaluateAlteration(DeskScenario sc)
+    {
+        var a = sc.Alteration ?? throw new InvalidOperationException($"{sc.CaseNumber} isn't a request to reduce or cancel cover.");
+        var replacing = Replacements(sc);
+        var checks = new List<RuleCheck>
+        {
+            new("ALT-01", "cl. 11.1", "Requested by the policy owner?", "pass", $"Owner: {sc.Person.Name}", $"signed {DeskFmt.ShortYear(a.Signed)}"),
+            new("ALT-02", "cl. 11.2", "No third-party interest?", a.InterestNoted is null ? "pass" : "fail",
+                a.InterestNoted is null ? "None noted" : $"Noted: {a.InterestNoted}", a.InterestNoted is null ? null : "its written consent comes first"),
+            new("ALT-03", "cl. 11.3", "When does it take effect?", "pass", $"From {DeskFmt.ShortYear(a.NextPremiumDue)}", "next premium due date"),
+            new("ALT-04", "group guideline", "Not replacing cover still being underwritten?", replacing.Count == 0 ? "pass" : "warn",
+                replacing.Count == 0 ? "None in either book" : $"{replacing[0].CoverText} pending", replacing.Count == 0 ? null : $"{replacing[0].Number} · {replacing[0].Book}"),
+        };
+        var eligible = a.InterestNoted is null;
+        var (outcome, sub, kind) = !eligible
+            ? ("Needs the interested party's consent", "hold the change until it consents in writing", "bad")
+            : replacing.Count > 0
+                ? ("Confirm with the adviser first", "the cover is being replaced by cover still being underwritten", "warn")
+                : ("Can be changed", $"{a.Change.ToLowerInvariant()} from {DeskFmt.ShortYear(a.NextPremiumDue)}", "ok");
+        return new(AltSet, AltVersion, AltEffective, "reducing or cancelling cover", "the owner's right, from the next premium due date", checks, eligible, outcome, sub, kind);
     }
 
     public static ContractResult Contract(DeskScenario sc, ScenarioItem item, WhatIf w) => item.RuleSet switch
     {
         GioSet => EvaluateGio(sc, w.Increase),
         ReinSet => EvaluateReinstatement(sc),
+        AltSet => EvaluateAlteration(sc),
         _ => throw new ArgumentException($"{item.RuleSet} isn't a contractual rule set."),
     };
 
@@ -332,7 +401,7 @@ public static class DeskRules
         foreach (var g in sc.GroupCovers)
             sources.Add(new($"group:{g.Id}", $"Group cover · {g.Fund}", g.Book, w.GroupAt50 ? g.DeathTpd / 2 : g.DeathTpd,
                 w.GroupAt50 ? $"{g.Fund} group policy (what-if: 50%)" : $"{g.Fund} group policy", true));
-        foreach (var a in sc.Applications.Where(a => a.Status == "Pending"))
+        foreach (var a in sc.Applications.Where(a => a.Status == "Pending" && a.Life > 0))
             sources.Add(new($"pending:{a.Number}", $"{a.Book} application (pending)", a.Book, a.Life, $"{a.Number} · {a.Book}", w.CountPending));
 
         var counted = sources.Where(s => s.Counted && s.Amount > 0).ToList();
@@ -393,6 +462,15 @@ public static class DeskRules
             inputs.Add(new("Declared income", DeskFmt.Money(sc.Person.Income), $"Reinstatement request · {DeskFmt.Short(sc.Received)}"));
             inputs.Add(new("Age", $"{sc.Age}", "Customer record · date of birth"));
         }
+        else if (sc.Alteration is { } alt && item.RuleSet == AltSet)
+        {
+            inputs.Add(new("Change requested", $"{alt.Change} ({DeskFmt.Money(alt.Amount)})", $"Alteration form · {DeskFmt.Short(sc.Received)}"));
+            inputs.Add(new("Signed by", $"{sc.Person.Name} (owner)", $"Alteration form · {DeskFmt.ShortYear(alt.Signed)}"));
+            inputs.Add(new("Interest noted", alt.InterestNoted ?? "None", "Policy admin (MCP)"));
+            inputs.Add(new("Next premium due", DeskFmt.ShortYear(alt.NextPremiumDue), "Policy schedule"));
+            foreach (var app in Replacements(sc))
+                inputs.Add(new("Application still being underwritten", $"{app.CoverText} · {app.Route}", $"{app.Number} · {app.Book} (summary)"));
+        }
         inputs.Add(new("Northvale Life cover", DeskFmt.Money(policyLife), "Policy admin (MCP)"));
         foreach (var s in g.Exposure.Sources.Where(s => s.Kind == "group"))
             inputs.Add(new("Group cover", DeskFmt.Money(s.Amount) + (w.GroupAt50 ? " (50%)" : ""), s.Source.Replace(" (what-if: 50%)", "")));
@@ -419,13 +497,24 @@ public static class DeskRules
         {
             if (contract.Checks.Any(c => c.Id == "GIO-05" && c.Result == "fail") && contract.WindowEnds is { } ends)
                 hints.Add($"the option can be used once the claim closes, until {DeskFmt.Date(ends)}; after that the increase needs full underwriting.");
-            var ask = GioCap + 100_000m;
-            hints.Add(w.Increase > GioCap
-                ? $"asking for {DeskFmt.Compact(w.Increase)} splits it: {DeskFmt.Compact(GioCap)} under the option, {DeskFmt.Compact(w.Increase - GioCap)} fully underwritten."
-                : $"asking for {DeskFmt.Compact(ask)} would split it: {DeskFmt.Compact(GioCap)} under the option, {DeskFmt.Compact(ask - GioCap)} fully underwritten.");
+            if (contract.Checks.Any(c => c.Id == "GIO-02" && c.Result == "fail") && contract.WindowEnds is { } ended)
+                hints.Add($"the option's 90-day window ended on {DeskFmt.Date(ended)}, so the increase can only be considered with full underwriting — the other conditions don't change that.");
+            else
+            {
+                var ask = GioCap + 100_000m;
+                hints.Add(w.Increase > GioCap
+                    ? $"asking for {DeskFmt.Compact(w.Increase)} splits it: {DeskFmt.Compact(GioCap)} under the option, {DeskFmt.Compact(w.Increase - GioCap)} fully underwritten."
+                    : $"asking for {DeskFmt.Compact(ask)} would split it: {DeskFmt.Compact(GioCap)} under the option, {DeskFmt.Compact(ask - GioCap)} fully underwritten.");
+            }
         }
         if (contract.RuleSet == ReinSet && contract.WindowEnds is { } deadline)
-            hints.Add($"the policy can be reinstated until {DeskFmt.Date(deadline)}, 12 months from the lapse; after that a new application is needed.");
+            hints.Add(sc.Received <= deadline
+                ? $"the policy can be reinstated until {DeskFmt.Date(deadline)}, 12 months from the lapse; after that a new application is needed."
+                : $"the 12-month window ended on {DeskFmt.Date(deadline)}: reinstating now is an exception to the policy terms, which only the Chief Underwriter can approve.");
+        if (contract.RuleSet == AltSet && sc.Alteration is { } change)
+            hints.Add(Replacements(sc).Count > 0
+                ? $"if the new cover is accepted on standard terms, the {change.Benefit.ToLowerInvariant()} cover can be cancelled from the next premium due date after the adviser confirms; if it comes with an exclusion or isn't accepted, cancelling now would leave {sc.Person.Him} without that cover."
+                : $"the change takes effect from {DeskFmt.Date(change.NextPremiumDue)}; cover that's reduced or cancelled can only be restored with full underwriting.");
         if (!g.TreatyInside)
             hints.Add($"Northvale cover above {DeskFmt.Compact(DeskSeed.TreatyNorthvale.AutoLimit)} goes to Reinsurer A for facultative cover: {DeskFmt.Compact(g.AboveTreaty)} here, so the Chief Underwriter co-signs.");
         return new(contract, g, inputs, hints, w);
@@ -452,7 +541,7 @@ public static class DeskRules
         _ => "40 or more: +100%",
     };
 
-    /// <summary>Evaluates a judgement rule set (MSK, BUILD, SMK, CVS or PUR) on the scenario's facts, in both books' manuals.</summary>
+    /// <summary>Evaluates a judgement rule set (MSK, BUILD, SMK, CVS, PUR, MH, END or OCC) on the case's facts, in both books' manuals.</summary>
     public static JudgementEval? Judgement(DeskScenario sc, string ruleSet)
     {
         var set = ruleSet.Trim().ToUpperInvariant();
@@ -515,7 +604,7 @@ public static class DeskRules
         if ((set.Contains("PUR") || set.Contains("DIV")) && sc.Diving is { } d)
         {
             var ok = d.DeepestNowM <= 40 && !d.Technical;
-            return new("PUR", "v1.6",
+            return new("PUR", "v1.7",
             [
                 new("Deepest dive before", $"{d.DeepestBeforeM} m", "Pursuits questionnaire p.1"),
                 new($"Deepest dive since {d.RecreationalSince}", $"{d.DeepestNowM} m", "Dive log p.1"),
@@ -523,6 +612,71 @@ public static class DeskRules
                 new("Incidents", d.Incidents ? "Yes" : "None", "Dive log p.1"),
             ], "NV-2012 · PUR-04", ok ? "Remove the exclusion (standard terms)" : "Keep the exclusion",
                "CL-2023 · PUR-02", d.DeepestNowM <= 40 ? "Standard (gives the same result)" : "Questionnaire and refer");
+        }
+        if ((set.Contains("PUR") || set.Contains("AVI") || set.Contains("FLY") || set.Contains("PILOT")) && sc.Aviation is { } av)
+        {
+            var ok = av.HoursNow >= 100 && !av.Aerobatics;
+            return new("PUR", "v1.7",
+            [
+                new("Licence", $"{av.Licence} (since {DeskFmt.Month(av.Licensed)})", "Pilot logbook p.1"),
+                new("Hours at issue", $"{av.HoursAtIssue}", "Aviation questionnaire p.1"),
+                new("Hours now, as pilot in command", $"{av.HoursNow}", "Pilot logbook p.1"),
+                new("Aerobatic, display or experimental flying", av.Aerobatics ? "Yes" : "None", "Aviation questionnaire p.1"),
+                new("Incidents", av.Incidents ? "Yes" : "None", "Pilot logbook p.1"),
+            ], "NV-2012 · PUR-07", ok ? "Remove the exclusion (standard terms)" : "Keep the exclusion",
+               "CL-2023 · PUR-05", ok ? "Standard (gives the same result)" : "Aviation exclusion or a per mille loading");
+        }
+        if ((set.Contains("MH") || set.Contains("MENTAL")) && sc.MentalHealth is { } mh)
+        {
+            var months = MonthsBetween(mh.TreatmentEnded, sc.Received);
+            var nvOk = months >= 36 && mh.Episodes <= 1 && !mh.Hospitalised && !mh.CurrentTreatment && !mh.TimeOffSince && mh.FullDuties;
+            var clOk = months >= 24 && !mh.CurrentTreatment && !mh.TimeOffSince;
+            return new("MH", "v1.3",
+            [
+                new("Condition", mh.Condition, "GP p.1"),
+                new("Episodes", mh.Episodes == 1 ? $"One ({mh.EpisodeYear})" : $"{mh.Episodes} (first {mh.EpisodeYear})", "GP p.1"),
+                new("Treatment ended", DeskFmt.Month(mh.TreatmentEnded), "GP p.1"),
+                new("Years without treatment", $"{months / 12}", "Rules engine"),
+                new("Hospital admission", mh.Hospitalised ? "Yes" : "None", "GP p.1"),
+                new("Time off work for it since", mh.TimeOffSince ? "Yes" : "None", "GP p.1 · alteration form p.2"),
+                new("Duties", mh.FullDuties ? "Full" : "Restricted", "GP p.1"),
+            ], "NV-2012 · MH-04", nvOk ? "Remove the exclusion (standard terms)" : "Keep the exclusion",
+               "CL-2023 · MH-02", clOk ? "Standard terms (gives the same result)" : "Exclusion on TPD and income protection");
+        }
+        if ((set.Contains("END") || set.Contains("DIAB")) && sc.Diabetes is { } dm)
+        {
+            static string Band(decimal a, bool controlled2y) =>
+                a < 7.0m && controlled2y ? "+50%" : a < 8.0m ? "+100%" : a < 9.0m ? "+150%" : "refer";
+            var refer = dm.Insulin || dm.Complications;
+            var remission = !refer && dm.HbA1cAverage < 6.0m && dm.Treatment.StartsWith("None", StringComparison.OrdinalIgnoreCase) && dm.MonthsUnder7 >= 24;
+            var band = Band(dm.HbA1cAverage, dm.MonthsUnder7 >= 24);
+            var nv = refer || band == "refer" ? "Refer (postpone or decline)" : remission ? "Standard terms (remission)" : $"{band} on life, TPD and trauma";
+            var cl = refer || band == "refer" ? "Refer" : remission ? "Standard (gives the same result)" : $"{band} (gives the same result)";
+            return new("END", "v1.5",
+            [
+                new("Diagnosed", DeskFmt.Month(dm.Diagnosed), "GP p.1"),
+                new("HbA1c at issue", $"{dm.HbA1cAtIssue:0.0}%", "Original underwriting file"),
+                new("Average HbA1c", $"{dm.HbA1cAverage:0.0}% over {dm.MonthsUnder7} months", "Pathology p.1"),
+                new("Treatment", dm.Treatment, "GP p.1"),
+                new("Insulin", dm.Insulin ? "Yes" : "No", "GP p.1"),
+                new("Complications", dm.Complications ? "Yes" : "None (eyes, kidneys, feet)", "GP p.1"),
+            ], "NV-2012 · END-02", nv, "CL-2023 · END-01", cl);
+        }
+        if ((set.Contains("OCC") || set.Contains("OCCUP")) && sc.Occupation is { } o)
+        {
+            var months = MonthsBetween(o.StartedNewRole, sc.Received);
+            var cls = months < 6 || !o.EmployerConfirms ? null : o.DeskPercent >= 80 && !o.ManualWork ? "A" : o.DeskPercent >= 75 ? "B" : null;
+            return new("OCC", "v2.2",
+            [
+                new("Occupation at issue", $"{o.From} (class {o.FromClass})", "Policy schedule"),
+                new("Occupation now", o.To, "Employer letter p.1"),
+                new("In the new role", $"{months} months (since {DeskFmt.Month(o.StartedNewRole)})", "Employer letter p.1"),
+                new("At a desk", $"{o.DeskPercent}% of the time", "Employer letter p.1 · alteration form p.2"),
+                new("Manual work", o.ManualWork ? "Yes" : "None (site inspections only)", "Employer letter p.1"),
+                new("Confirmed by the employer", o.EmployerConfirms ? "Yes" : "No", "Employer letter p.1"),
+            ], "NV-2012 · OCC-03",
+               cls is null ? $"Keep class {o.FromClass} for now" : $"Reclassify to class {cls} from the next anniversary ({DeskFmt.ShortYear(sc.NextAnniversary)})",
+               "CL-2023 · OCC-01", cls is null ? $"Class {o.FromClass}" : $"Class {cls} (gives the same result)");
         }
         return null;
     }

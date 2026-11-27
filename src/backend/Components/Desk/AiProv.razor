@@ -1,33 +1,35 @@
-@* Where an AI result came from: live (Foundry) or offline, the agent, model,
-   prompt version, agent version, the AI recommendation id and its status,
-   any guardrail corrections, a link to the agent's session in the
-   walkthrough, and a button to run the agent again. *@
+@* Where an agent's result came from: the agent (and, while it runs, that it's
+   processing), the model and agent version when a model ran, the prompt
+   version, the recommendation id and its status, any guardrail corrections,
+   a link to the agent's session in the case workflow, and a re-run button. *@
 @inherits DeskComponent
 
-<div class="d-prov">
+<div class="d-prov" data-mode="@(ActiveRun is null ? Rec?.Mode : "running")">
+    @if (ShowAgent)
+    {
+        <AgentTag TaskKey="@TaskKey" Watch="@(RunTasks ?? TaskKey)" />
+    }
     @if (ActiveRun is { } run)
     {
-        <span class="d-pill live"><span class="d-spin"></span> @(run.Mode == "live" ? "Running live" : "Running")</span>
-        <span>@AgentName is working · @run.Id@(run.Note is { } n ? $" · {n}" : "")</span>
+        <span>@run.Id@(run.Note is { } n ? $" · {n}" : "")</span>
     }
     else if (Rec is { } rec)
     {
-        <span class="d-pill @(rec.Mode == "live" ? "live" : null)">@(rec.Mode == "live" ? "Live" : "Offline")</span>
-        <span title="@Title(rec)">@rec.AgentName@(rec.Mode == "live" ? $" · {rec.Model}" : "") · @rec.PromptVersion@(rec.AgentVersion is { } v ? $" · agent v{v}" : "") · @rec.Id · @DeskFmt.Stamp(rec.CompletedAt) · @rec.Status@(rec.DecidedBy is { } by && rec.Status is "Accepted" or "Overridden" or "Returned" or "Considered" ? $" by {by}" : "")</span>
+        <span title="@Title(rec)">@Details(rec)</span>
     }
     else
     {
         <span>@Empty</span>
     }
-    <a class="d-link d-prov-session" href="@RunHref(StepFor(TaskKey))" title="Open this agent's session in the walkthrough: timeline, tool calls, live output, prompt and the human review">Session →</a>
+    <a class="d-link d-prov-session" href="@RunHref(StepFor(TaskKey))" title="Open this agent's session in the case workflow: timeline, tool calls, output, prompt and the human review">Session →</a>
     @if (ShowRun)
     {
         <button type="button" class="d-btn sm ghost d-prov-run" disabled="@(ActiveRun is not null || Blocked)" @onclick="RunAgain"
-                title="@(Live ? "Run the Foundry agent on this again; the result replaces this one and is stored as a new AI recommendation." : "Foundry isn't configured here: runs the offline replay again.")">
-            @(Live ? "Run live" : "Run again (offline)")
+                title="Run the agent again on the current records; the new result replaces this one and is stored as a new recommendation.">
+            Re-run
         </button>
     }
-    @if (LastRun?.Note is { } note && ActiveRun is null && note.StartsWith("Live run failed", StringComparison.Ordinal))
+    @if (LastRun?.Note is { } note && ActiveRun is null && note.StartsWith(DeskAgentRunner.ModelUnavailable, StringComparison.Ordinal))
     {
         <span class="d-prov-note">@note</span>
     }
@@ -54,6 +56,9 @@
 
     [Parameter] public bool ShowRun { get; set; } = true;
 
+    /// <summary>Shows the agent (and that it's processing); off where the card's heading already shows it.</summary>
+    [Parameter] public bool ShowAgent { get; set; } = true;
+
     /// <summary>Disables running again (e.g. once the item is decided).</summary>
     [Parameter] public bool Blocked { get; set; }
 
@@ -67,10 +72,20 @@
 
     private DeskRun? LastRun => S.LastRun(TaskKey);
 
-    private string AgentName => DeskTasks.IsTask(Sc, TaskKey) ? AgentProfiles.Find(DeskTasks.Info(Sc, TaskKey).Agent)?.Name ?? "The agent" : "The agent";
+    /// <summary>"gpt-5.5 · v11 · prompt 269dd0 · #55103 · 28 Nov 01:05 · Accepted by Sophie Turner" (the model only when one ran).</summary>
+    private static string Details(AiRec r)
+    {
+        var parts = new List<string>();
+        if (r.Mode == "live") parts.Add(DeskText.ModelName(r.Model) + (r.AgentVersion is { } v ? $" · v{v}" : ""));
+        parts.Add(r.PromptVersion);
+        parts.Add(r.Id);
+        parts.Add(DeskFmt.Stamp(r.CompletedAt));
+        parts.Add(r.Status + (r.DecidedBy is { } by && r.Status is "Accepted" or "Overridden" or "Returned" or "Considered" ? $" by {by}" : ""));
+        return string.Join(" · ", parts);
+    }
 
     private static string Title(AiRec r) =>
-        $"{r.Id} · {r.Task} · run {r.RunId} · {r.DurationMs / 1000.0:0.0} s{(r.ResponseId is { } id ? $" · response {id}" : "")} · sources: {string.Join(", ", r.Sources)}";
+        $"{r.Id} · {r.Task} · run {r.RunId} · {r.DurationMs / 1000.0:0.0} s · {DeskText.RanOn(r.Mode)}{(r.Mode == "live" ? $" ({DeskText.ModelName(r.Model)})" : "")}{(r.ResponseId is { } id ? $" · response {id}" : "")} · sources: {string.Join(", ", r.Sources)}";
 
     private void RunAgain()
     {

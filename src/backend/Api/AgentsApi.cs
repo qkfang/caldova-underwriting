@@ -92,7 +92,7 @@ public static class AgentsApi
                     agentNotes = notes,
                     agentInput = (string?)null,
                     agentRawOutput = (object?)null,
-                    note = error is null ? "Foundry isn't configured here — this is the agent's offline result for the case." : $"Live run failed ({error}) — this is the agent's offline result for the case.",
+                    note = error is null ? "Microsoft Foundry isn't configured here — this result was built from the case's records and rules." : $"Model unavailable ({error}) — this result was built from the case's records and rules.",
                 };
             }
             await WriteAsync(ctx, "done", envelope, ct);
@@ -159,8 +159,8 @@ public static class AgentsApi
                 toolCalls = state.ToolCallsForRun(rec.RunId).Select(t => new { t.Display, t.Result, t.Mode, t.Actor, t.Ok }),
             },
             note = rec.Mode == "live"
-                ? $"Live — stored on the desk as AI recommendation {rec.Id}."
-                : run?.Note ?? $"Foundry isn't configured here — offline result, stored on the desk as AI recommendation {rec.Id}.",
+                ? $"Stored on the desk as recommendation {rec.Id}."
+                : run?.Note ?? $"Built by the rules engine from the case's records — stored on the desk as recommendation {rec.Id}.",
         };
         await WriteAsync(ctx, "done", envelope, ct);
     }

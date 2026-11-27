@@ -7,15 +7,15 @@
 
 @if (Found is null)
 {
-    <div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>@CaseNumber</strong></div>
-    <section class="d-card"><p class="d-empty">No case @CaseNumber on the desk. <a href="desk">Pick a scenario.</a></p></section>
+    <div class="d-crumbs"><a href="desk/run">Cases</a> / <strong>@CaseNumber</strong></div>
+    <section class="d-card"><p class="d-empty">No case @CaseNumber on the desk. <a href="desk/run">Open the case list.</a></p></section>
 }
 else
 {
     var decided = S.DecidedCount();
     var total = Sc.Items.Count;
     <CascadingValue Value="S">
-        <div class="d-crumbs"><a href="desk">Underwriting</a> / <a href="@CaseHref">@Sc.CaseNumber</a> / <strong>Decisions</strong></div>
+        <div class="d-crumbs"><a href="desk/run">Cases</a> / <a href="@CaseHref">@Sc.CaseNumber</a> / <strong>Decisions</strong></div>
 
         <div class="d-head">
             <h1>Decisions and disclosure record</h1>
@@ -47,7 +47,7 @@ else
                     <span class="d-num">@n</span>
                     <h2>@(item?.Title ?? line.Title)</h2>
                     <span class="d-pill @(line.Contractual ? "indigo" : "orange")">@(line.Contractual ? "contractual" : "judgement")</span>
-                    <a class="d-btn sm ghost" style="margin-left:auto" href="@($"{CaseHref}/items/{n}")">@(line.Contractual ? "Decision logic" : "AI reasoning")</a>
+                    <a class="d-btn sm ghost" style="margin-left:auto" href="@($"{CaseHref}/items/{n}")">@(line.Contractual ? "Decision logic" : "Reasoning")</a>
                 </div>
                 <div class="d-sub" style="margin-bottom:10px">@line.Basis</div>
                 <div class="d-dec-cols">
@@ -144,7 +144,7 @@ else
         @if (S.Variation is not null || Running("close") || S.Rec("close") is not null)
         {
             <section class="d-card ai d-closed">
-                <div class="d-card-head"><span class="d-ai-pill">Close</span><a class="d-link" href="@($"{CaseHref}/letter")">Adviser letter →</a></div>
+                <div class="d-card-head"><div class="d-head-l"><h2>Close the case</h2><AgentTag TaskKey="close" Watch="close,letter" /></div><a class="d-link" href="@($"{CaseHref}/letter")">Adviser letter →</a></div>
                 @if (S.Variation is { } sent)
                 {
                     <p><strong>@sent.Summary</strong> (@sent.Id)</p>
@@ -157,7 +157,7 @@ else
                 }
                 <div class="d-sep"></div>
                 <ToolCalls Calls="CloseCalls" Empty="Isla's agent is starting…" />
-                <AiProv TaskKey="close" ShowRun="false" />
+                <AiProv TaskKey="close" ShowRun="false" ShowAgent="false" />
             </section>
         }
 

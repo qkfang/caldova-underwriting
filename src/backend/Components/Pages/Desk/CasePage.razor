@@ -7,13 +7,13 @@
 
 @if (Found is null)
 {
-    <div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>@CaseNumber</strong></div>
-    <section class="d-card"><p class="d-empty">No case @CaseNumber on the desk. <a href="desk">Pick a scenario.</a></p></section>
+    <div class="d-crumbs"><a href="desk/run">Cases</a> / <strong>@CaseNumber</strong></div>
+    <section class="d-card"><p class="d-empty">No case @CaseNumber on the desk. <a href="desk/run">Open the case list.</a></p></section>
 }
 else
 {
     <CascadingValue Value="S">
-        <div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>@Sc.CaseNumber</strong></div>
+        <div class="d-crumbs"><a href="desk/run">Cases</a> / <strong>@Sc.CaseNumber</strong></div>
 
         <div class="d-head">
             <h1>@Sc.Person.Name · @Sc.RequestType</h1>
@@ -33,7 +33,7 @@ else
             <span class="d-pill orange">@Sc.LinkFlag</span>
             <div class="d-actions">
                 <a class="d-btn" href="@MapHref">Relationship map</a>
-                <a class="d-btn" href="@RunHref()">Walkthrough</a>
+                <a class="d-btn" href="@RunHref()">Workflow</a>
                 <a class="d-btn primary" href="@($"{CaseHref}/decisions")">@(S.Variation is null ? "Finalise case" : "Decisions and letter")</a>
             </div>
         </div>
@@ -45,7 +45,7 @@ else
                 <DeskIcon Name="shield-check" />
                 <div class="txt">
                     <strong>@DeskFmt.Plural(S.Redactions().Sum(x => x.Passages), "passage") withheld: @r.Category</strong> (@doc.ShortName.ToLowerInvariant(), p.@r.Page).
-                    Removed from the working copy before any person or AI read it. Original kept in the secured store · Audit @r.AuditId.
+                    Removed from the working copy before any person or agent read it. Original kept in the secured store · Audit @r.AuditId.
                     <AiProv TaskKey="screen" />
                 </div>
                 <a class="d-link" href="@($"desk/audit?case={Sc.CaseNumber}#redactions")">View audit</a>
@@ -64,7 +64,7 @@ else
 
         @if (!S.RequestArrived)
         {
-            <section class="d-card"><p class="d-empty">The adviser's request hasn't arrived yet. <a href="@RunHref("arrive")">Lodge it from the walkthrough.</a></p></section>
+            <section class="d-card"><p class="d-empty">The adviser's request hasn't arrived yet. <a href="@RunHref("arrive")">Lodge it from the case workflow.</a></p></section>
         }
         else
         {
@@ -97,17 +97,21 @@ else
                                     <div><strong>Exposure across the group</strong><span class="d-sub">@DeskFmt.Compact(e.Guidelines.Exposure.Total) vs @DeskFmt.Compact(e.Guidelines.Limit) guideline@(Sc.NoteTo is { } to ? $" · {(S.NoteShared ? $"{to.Label.ToLowerInvariant()} shared" : $"{to.Label.ToLowerInvariant()} not shared yet")}" : "")</span></div>
                                 </li>
                             </ul>
-                            @if (S.Rec($"item{n}")?.As<ActionPayload>() is { } a)
+                            @if (Running($"item{n}"))
                             {
-                                <div><span class="d-ai-pill">Recommended: @(a.Outcome ?? a.Recommendation)</span></div>
+                                <div class="d-rec-line"><AgentTag TaskKey="@($"item{n}")" /> <span class="d-muted">is running the rules engine…</span></div>
+                            }
+                            else if (S.Rec($"item{n}")?.As<ActionPayload>() is { } a)
+                            {
+                                <div class="d-rec-line"><AgentTag TaskKey="@($"item{n}")" /> <span>recommends</span> <strong>@(a.Outcome ?? a.Recommendation)</strong></div>
                             }
                             <div class="d-row"><a class="d-btn primary" href="@($"{CaseHref}/items/{n}")">Open decision logic</a></div>
                         }
                         else
                         {
-                            @if (S.Rec($"item{n}")?.As<ChainPayload>() is { } c)
+                            @if (S.Rec($"item{n}")?.As<ChainPayload>() is { } c && !Running($"item{n}"))
                             {
-                                <div><span class="d-ai-pill">Suggested: @c.Outcome.ToLowerInvariant()</span></div>
+                                <div class="d-rec-line"><AgentTag TaskKey="@($"item{n}")" /> <span>suggests</span> <strong>@c.Outcome.ToLowerInvariant()</strong></div>
                                 <p class="grow">
                                     @DeskText.Summary(c). Matches manual rule @DeskText.RuleShort(c.Manual.Rule).
                                     <span class="d-chip">@DeskFmt.Plural(c.Evidence.Count, "source")</span>
@@ -115,7 +119,14 @@ else
                             }
                             else
                             {
-                                <p class="d-empty grow">@(Running($"item{n}") ? "The evidence reasoning agent is reading the screened evidence…" : "No reasoning yet.")</p>
+                                @if (Running($"item{n}"))
+                                {
+                                    <div class="d-rec-line grow"><AgentTag TaskKey="@($"item{n}")" /> <span class="d-muted">is reading the screened evidence…</span></div>
+                                }
+                                else
+                                {
+                                    <p class="d-empty grow">No reasoning yet.</p>
+                                }
                             }
                             @if (line.Facts.Count > 0)
                             {
@@ -144,7 +155,7 @@ else
                                 <div class="d-quote"><strong>@list.Count(d => d.Outcome == top.Outcome) of @list.Count</strong> similar decisions across both books: @top.Label.ToLowerInvariant().</div>
                             }
                             <div class="d-row">
-                                <a class="d-btn primary" href="@($"{CaseHref}/items/{n}")">Open AI reasoning</a>
+                                <a class="d-btn primary" href="@($"{CaseHref}/items/{n}")">Open reasoning</a>
                                 <a class="d-btn ghost" href="@($"{CaseHref}/decisions#item{n}")">Decide</a>
                             </div>
                         }

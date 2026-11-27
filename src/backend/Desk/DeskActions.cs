@@ -40,9 +40,9 @@ public sealed class DeskActions
         if (rec is null || s.Items().Count < s.Sc.Items.Count) return "Intake hasn't created the decision items yet.";
         if (s.LastReview("intake") is { Choice: ReviewChoices.Confirmed } done && done.RecId == rec.Id) return null;
         var who = People.Nadia;
-        s.UpdateRec(rec.Id, r => r with { Status = "Accepted", DecidedBy = who.Name, DecidedAt = DateTimeOffset.UtcNow, DecisionNote = "Decision items confirmed" });
+        s.UpdateRec(rec.Id, r => r with { Status = "Accepted", DecidedBy = who.Name, DecidedAt = s.Now(), DecisionNote = "Decision items confirmed" });
         Log(s, "dataverse_update", $"dataverse.update(UW case {s.Sc.CaseNumber} → items confirmed)", DeskFmt.Plural(s.Items().Count, "item"), PersonCtx(who, rec.Id));
-        s.AddReview(new StepReview("intake", who.Name, who.Role, ReviewChoices.Confirmed, null, DateTimeOffset.UtcNow, scripted, rec.Id));
+        s.AddReview(new StepReview("intake", who.Name, who.Role, ReviewChoices.Confirmed, null, s.Now(), scripted, rec.Id));
         return null;
     }
 
@@ -59,7 +59,7 @@ public sealed class DeskActions
         var body = (text ?? s.NoteDraft ?? DeskOffline.Link(s).Note).Trim();
         if (body.Length == 0) return "The note is empty.";
         ShareNoteCore(s, to, body, People.Sophie, rec?.Id);
-        s.AddReview(new StepReview("link", People.Sophie.Name, People.Sophie.Role, ReviewChoices.Shared, null, DateTimeOffset.UtcNow, scripted, rec?.Id));
+        s.AddReview(new StepReview("link", People.Sophie.Name, People.Sophie.Role, ReviewChoices.Shared, null, s.Now(), scripted, rec?.Id));
         return null;
     }
 
@@ -68,17 +68,17 @@ public sealed class DeskActions
         var note = s.AddNote(to.Record, body, who.Name, recId);
         Log(s, "dataverse_create", $"dataverse.create(note → {to.Record})", note.Id, PersonCtx(who, recId));
         if (recId is not null)
-            s.UpdateRec(recId, r => r.Status == "Proposed" ? r with { Status = "Accepted", DecidedBy = who.Name, DecidedAt = DateTimeOffset.UtcNow, DecisionNote = $"{to.Label} shared with {to.Audience}" } : r);
+            s.UpdateRec(recId, r => r.Status == "Proposed" ? r with { Status = "Accepted", DecidedBy = who.Name, DecidedAt = s.Now(), DecisionNote = $"{to.Label} shared with {to.Audience}" } : r);
     }
 
     public string? DontShareNote(DeskState s, string? reason)
     {
         if (s.Sc.NoteTo is null) return "No other team needs a note on this case.";
-        if (string.IsNullOrWhiteSpace(reason)) return "Say why the note isn't shared — the reason is stored against the AI recommendation.";
+        if (string.IsNullOrWhiteSpace(reason)) return "Say why the note isn't shared — the reason is stored against the recommendation.";
         var rec = s.Rec("link");
         if (rec is not null)
-            s.UpdateRec(rec.Id, r => r with { Status = "Overridden", DecidedBy = People.Sophie.Name, DecidedAt = DateTimeOffset.UtcNow, DecisionNote = $"Note not shared — {reason.Trim()}" });
-        s.AddReview(new StepReview("link", People.Sophie.Name, People.Sophie.Role, ReviewChoices.NotShared, reason.Trim(), DateTimeOffset.UtcNow, false, rec?.Id));
+            s.UpdateRec(rec.Id, r => r with { Status = "Overridden", DecidedBy = People.Sophie.Name, DecidedAt = s.Now(), DecisionNote = $"Note not shared — {reason.Trim()}" });
+        s.AddReview(new StepReview("link", People.Sophie.Name, People.Sophie.Role, ReviewChoices.NotShared, reason.Trim(), s.Now(), false, rec?.Id));
         return null;
     }
 
@@ -87,8 +87,8 @@ public sealed class DeskActions
     {
         var rec = s.Rec("link");
         if (rec is null) return "The link-finding agent hasn't reported yet.";
-        s.UpdateRec(rec.Id, r => r.Status == "Proposed" ? r with { Status = "Accepted", DecidedBy = People.Sophie.Name, DecidedAt = DateTimeOffset.UtcNow, DecisionNote = "Linked records confirmed" } : r);
-        s.AddReview(new StepReview("link", People.Sophie.Name, People.Sophie.Role, ReviewChoices.Confirmed, null, DateTimeOffset.UtcNow, scripted, rec.Id));
+        s.UpdateRec(rec.Id, r => r.Status == "Proposed" ? r with { Status = "Accepted", DecidedBy = People.Sophie.Name, DecidedAt = s.Now(), DecisionNote = "Linked records confirmed" } : r);
+        s.AddReview(new StepReview("link", People.Sophie.Name, People.Sophie.Role, ReviewChoices.Confirmed, null, s.Now(), scripted, rec.Id));
         return null;
     }
 
@@ -114,10 +114,10 @@ public sealed class DeskActions
         var ai = DeskOutcomes.AiSuggestion(s, n);
         var agrees = ai is not null && option.Outcome.Equals(ai, StringComparison.OrdinalIgnoreCase);
         if (!agrees && ai is not null && string.IsNullOrWhiteSpace(reason))
-            return "Say why you're not following the AI — the reason is stored against its recommendation, with you as the approver.";
+            return "Say why you're not following the recommendation — the reason is stored against it, with you as the approver.";
 
         var needsChief = People.Rank(option.Authority) > People.Rank(by.Level);
-        var d = new ItemDecision(n, option.Outcome, ai ?? "(no AI recommendation)", agrees, agrees ? null : reason?.Trim(), by.Name, DateTimeOffset.UtcNow,
+        var d = new ItemDecision(n, option.Outcome, ai ?? "(no recommendation)", agrees, agrees ? null : reason?.Trim(), by.Name, s.Now(),
             reviewTask && line.ReviewTask is not null, rec?.Id, scripted,
             needsChief ? People.Helen.Name : null, needsChief ? option.AuthorityWhy ?? $"Needs the {option.Authority}." : null);
         s.RecordDecision(d);
@@ -125,12 +125,12 @@ public sealed class DeskActions
         s.AddReview(new StepReview($"item{n}", by.Name, by.Role, option.Outcome, d.Reason, d.At, scripted, rec?.Id));
         if (needsChief)
         {
-            Log(s, "dataverse_update", $"dataverse.update(UW item {n} → awaiting co-signature)", agrees ? "agrees with AI" : "overrides AI · reason stored", ctx);
+            Log(s, "dataverse_update", $"dataverse.update(UW item {n} → awaiting co-signature)", agrees ? "as recommended" : "override · reason stored", ctx);
             Log(s, "dataverse_create", $"dataverse.create(approval request → {People.Helen.Name})", $"co-signature needed: {d.CoSignWhy}", ctx);
             return null;
         }
         if (option.Calls is not { Count: > 0 })
-            Log(s, "dataverse_update", $"dataverse.update(UW item {n} → {option.Outcome.ToLowerInvariant()})", agrees ? "agrees with AI" : "overrides AI · reason stored", ctx);
+            Log(s, "dataverse_update", $"dataverse.update(UW item {n} → {option.Outcome.ToLowerInvariant()})", agrees ? "as recommended" : "override · reason stored", ctx);
         Execute(s, line, option, d, ctx);
         return null;
     }
@@ -142,10 +142,10 @@ public sealed class DeskActions
         var line = s.Sc.ItemOrNull(n);
         if (line is null || s.Item(n)?.Decision is not { AwaitingCoSign: true } d) return $"Nothing on item {n} is waiting for a co-signature.";
         if (People.Rank(by.Level) < People.Rank(People.Helen.Level)) return $"Only the {People.Helen.Role} can co-sign this.";
-        var signed = s.UpdateDecision(n, x => x with { CoSignedBy = by.Name, CoSignedAt = DateTimeOffset.UtcNow })!;
+        var signed = s.UpdateDecision(n, x => x with { CoSignedBy = by.Name, CoSignedAt = s.Now() })!;
         var ctx = PersonCtx(by, d.AiRecommendationId);
         Log(s, "dataverse_update", $"dataverse.update(UW item {n} → co-signed)", $"{by.Name}, {by.Role}", ctx);
-        s.AddReview(new StepReview($"item{n}", by.Name, by.Role, "Co-signed", null, DateTimeOffset.UtcNow, scripted, d.AiRecommendationId));
+        s.AddReview(new StepReview($"item{n}", by.Name, by.Role, "Co-signed", null, s.Now(), scripted, d.AiRecommendationId));
         var option = line.Option(d.Outcome);
         if (option is not null) Execute(s, line, option, signed, PersonCtx(People.Sophie, d.AiRecommendationId) with { Actor = $"{People.Sophie.Name}'s approval, co-signed by {by.Name}" });
         return null;
@@ -159,7 +159,7 @@ public sealed class DeskActions
         if (string.IsNullOrWhiteSpace(reason)) return "Say why — the underwriter sees your reason.";
         s.ClearDecision(n);
         Log(s, "dataverse_update", $"dataverse.update(UW item {n} → sent back)", reason.Trim(), PersonCtx(by, d.AiRecommendationId));
-        s.AddReview(new StepReview($"item{n}", by.Name, by.Role, "Sent back to the underwriter", reason.Trim(), DateTimeOffset.UtcNow, false, d.AiRecommendationId));
+        s.AddReview(new StepReview($"item{n}", by.Name, by.Role, "Sent back to the underwriter", reason.Trim(), s.Now(), false, d.AiRecommendationId));
         return null;
     }
 
@@ -213,11 +213,11 @@ public sealed class DeskActions
     public string? ReturnToAgent(DeskState s, string stepId, string task, string? feedback, Reviewer by, bool live)
     {
         if (string.IsNullOrWhiteSpace(feedback)) return "Tell the agent what to change — your feedback goes into its prompt.";
-        if (s.ActiveRun(task) is not null) return "The agent is already working on this.";
+        if (s.ActiveRun(task) is not null) return "The agent is already processing this.";
         var rec = task is "close" or "letter" ? LatestLetter(s) : s.Rec(task);
         if (rec is not null)
-            s.UpdateRec(rec.Id, r => r with { Status = "Returned", DecidedBy = by.Name, DecidedAt = DateTimeOffset.UtcNow, DecisionNote = feedback.Trim() });
-        s.AddReview(new StepReview(stepId, by.Name, by.Role, ReviewChoices.Returned, null, DateTimeOffset.UtcNow, false, rec?.Id, feedback.Trim()));
+            s.UpdateRec(rec.Id, r => r with { Status = "Returned", DecidedBy = by.Name, DecidedAt = s.Now(), DecisionNote = feedback.Trim() });
+        s.AddReview(new StepReview(stepId, by.Name, by.Role, ReviewChoices.Returned, null, s.Now(), false, rec?.Id, feedback.Trim()));
         var rerun = task == "close" && s.Variation is not null ? "letter" : task;
         _runner.Start(s, rerun, live, $"{by.Name} ({by.Role}): \"{feedback.Trim()}\"");
         return null;
@@ -254,9 +254,9 @@ public sealed class DeskActions
         if (s.Variation is null) return "Send the variation first: the letter explains what changed.";
         if (s.LastReview("close") is { Choice: ReviewChoices.Approved }) return null;
         var who = People.Isla;
-        s.UpdateRec(rec.Id, r => r with { Status = "Accepted", DecidedBy = who.Name, DecidedAt = DateTimeOffset.UtcNow, DecisionNote = "Letter approved and sent" });
+        s.UpdateRec(rec.Id, r => r with { Status = "Accepted", DecidedBy = who.Name, DecidedAt = s.Now(), DecisionNote = "Letter approved and sent" });
         Log(s, "comms_send", $"comms.send(letter → {s.Sc.Adviser.Name}, {s.Sc.Adviser.Practice})", "sent through the adviser portal", PersonCtx(who, rec.Id));
-        s.AddReview(new StepReview("close", who.Name, who.Role, ReviewChoices.Approved, null, DateTimeOffset.UtcNow, scripted, rec.Id));
+        s.AddReview(new StepReview("close", who.Name, who.Role, ReviewChoices.Approved, null, s.Now(), scripted, rec.Id));
         return null;
     }
 
@@ -300,8 +300,8 @@ public sealed class DeskActions
         if (!studio.SendForReview()) return "The draft can't be sent for review in its current state.";
         Log(R, "rules_submit", $"rules.submit(FIN-NV {studio.Draft!.Version} → compliance review)", "in review", Grace);
         if (R.Rec("changenote") is { Status: "Proposed" } note)
-            R.UpdateRec(note.Id, r => r with { Status = "Accepted", DecidedBy = People.Grace.Name, DecidedAt = DateTimeOffset.UtcNow, DecisionNote = "Change note sent with the change for compliance review" });
-        R.AddReview(new StepReview("rules", People.Grace.Name, People.Grace.Role, ReviewChoices.Sent, null, DateTimeOffset.UtcNow, scripted, R.Rec("changenote")?.Id));
+            R.UpdateRec(note.Id, r => r with { Status = "Accepted", DecidedBy = People.Grace.Name, DecidedAt = R.Now(), DecisionNote = "Change note sent with the change for compliance review" });
+        R.AddReview(new StepReview("rules", People.Grace.Name, People.Grace.Role, ReviewChoices.Sent, null, R.Now(), scripted, R.Rec("changenote")?.Id));
         return null;
     }
 
@@ -311,7 +311,7 @@ public sealed class DeskActions
         if (!studio.ApproveRuleChange(People.Quinn.Name)) return "Nothing is waiting for compliance review.";
         Log(R, "rules_approve", $"rules.approve(FIN-NV {studio.Draft!.Version} · effective {DeskFmt.ShortYear(DeskSeed.ProposedEffective)})", "approved · not live until effective",
             new ToolCtx("rules", $"{People.Quinn.Name} ({People.Quinn.Role})"));
-        R.AddReview(new StepReview("compliance", People.Quinn.Name, People.Quinn.Role, ReviewChoices.Approved, null, DateTimeOffset.UtcNow, scripted, R.Rec("changenote")?.Id));
+        R.AddReview(new StepReview("compliance", People.Quinn.Name, People.Quinn.Role, ReviewChoices.Approved, null, R.Now(), scripted, R.Rec("changenote")?.Id));
         return null;
     }
 
@@ -320,7 +320,7 @@ public sealed class DeskActions
         if (!_hub.Studio.ReturnRuleChange()) return "Nothing is waiting for compliance review.";
         Log(R, "rules_return", $"rules.return(FIN-NV {_hub.Studio.Draft!.Version} → draft)", string.IsNullOrWhiteSpace(reason) ? "returned to the rules owner" : reason.Trim(),
             new ToolCtx("rules", $"{People.Quinn.Name} ({People.Quinn.Role})"));
-        R.AddReview(new StepReview("compliance", People.Quinn.Name, People.Quinn.Role, ReviewChoices.Returned, null, DateTimeOffset.UtcNow, false, R.Rec("changenote")?.Id, reason?.Trim()));
+        R.AddReview(new StepReview("compliance", People.Quinn.Name, People.Quinn.Role, ReviewChoices.Returned, null, R.Now(), false, R.Rec("changenote")?.Id, reason?.Trim()));
         return null;
     }
 

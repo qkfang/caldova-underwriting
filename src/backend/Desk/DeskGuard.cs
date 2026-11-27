@@ -23,11 +23,12 @@ public static class DeskGuard
         "Caldova Group — Disclosure records and the duty that applied",
         "Caldova Group — Financial guidelines by book (FIN-NV, FIN-CL, EXP-01)",
         "Caldova Group — Genetic screen and redaction",
+        "Caldova Group — Mental health, diabetes and occupation rules by book",
         "Caldova Group — Musculoskeletal and build rules by book",
         "Caldova Group — Smoker status, blood pressure and pursuits rules by book",
         "Caldova Group — Reinsurance treaties by book",
         "Caldova Group — Rules as data: versions, tests, simulation and approval",
-        "Caldova Group — Underwriting desk for two books",
+        "Caldova Group — Underwriting across Northvale Life and Caldova Life",
         "Caldova Life — Automated underwriting (STP) mandate",
         "Caldova Life — Decision letters and the Life Code",
         "Caldova Life — Evidence requirements grid",
@@ -42,6 +43,7 @@ public static class DeskGuard
         "Caldova Life — Underwriting quality assurance framework",
         "Caldova Life — Underwriting systems landscape",
         "Northvale Life — Guaranteed insurability option (NV-GIO-2012)",
+        "Northvale Life — Reducing or cancelling cover (NV-ALT)",
         "Northvale Life — Reinstatement of a lapsed policy (NV-REIN)",
         "Rule — Anti-discrimination law in underwriting",
         "Rule — APRA income protection sustainability measures",
@@ -86,7 +88,11 @@ public static class DeskGuard
         {
             set.Add(gio.Requested);
             set.Add(sc.Policy.Life + gio.Requested);
+            set.Add(Math.Min(gio.Requested, DeskRules.GioCap));
+            set.Add(Math.Max(0, gio.Requested - DeskRules.GioCap));
+            set.Add(sc.Policy.Life + Math.Min(gio.Requested, DeskRules.GioCap));
         }
+        if (sc.Alteration is { } alt) set.Add(alt.Amount);
         foreach (var a in sc.Applications) set.Add(a.Life);
         foreach (var g in sc.GroupCovers)
         {
@@ -409,7 +415,7 @@ public static class DeskOffline
         var first = r[0];
         var doc = s.Sc.Document(first.DocumentId);
         var n = r.Sum(x => x.Passages);
-        return $"{DeskFmt.Plural(n, "passage")} withheld: {first.Category} ({doc.ShortName.ToLowerInvariant()}, p.{first.Page}). Removed from the working copy before any person or AI read it. Original kept in the secured store · Audit {first.AuditId}.";
+        return $"{DeskFmt.Plural(n, "passage")} withheld: {first.Category} ({doc.ShortName.ToLowerInvariant()}, p.{first.Page}). Removed from the working copy before any person or agent read it. Original kept in the secured store · Audit {first.AuditId}.";
     }
 
     public static IntakePayload Intake(DeskState s) =>
@@ -452,9 +458,9 @@ public static class DeskOffline
             sb.AppendLine(para);
             sb.AppendLine();
         }
-        sb.AppendLine(sc.Reinstatement is not null
+        sb.AppendLine(sc.LetterClose?.Invoke(s) ?? (sc.Reinstatement is not null
             ? $"{Cap(p.His)} premium from the reinstatement date reflects these terms; the policy schedule we send {p.Him} confirms them. {Cap(p.His)} answers to the personal statement's health questions are recorded with the exact wording and the duty that applied (the duty to take reasonable care not to make a misrepresentation)."
-            : $"{Cap(p.His)} premium from the next anniversary will reflect these changes; the policy schedule we send {p.Him} confirms the new terms. {Cap(p.His)} answers to this request's health questions are recorded with the exact wording and the duty that applied (the duty to take reasonable care not to make a misrepresentation).");
+            : $"{Cap(p.His)} premium from the next anniversary will reflect these changes; the policy schedule we send {p.Him} confirms the new terms. {Cap(p.His)} answers to this request's health questions are recorded with the exact wording and the duty that applied (the duty to take reasonable care not to make a misrepresentation)."));
         sb.AppendLine();
         sb.AppendLine($"If {p.He} would like the information we relied on, we'll provide it within 10 business days, and medical detail can be shared through {p.His} GP. {Cap(p.He)} can ask us to review any decision, and if {p.He}'s unhappy with our response {p.He} can contact our complaints team and then the Australian Financial Complaints Authority (AFCA).");
         sb.AppendLine();

@@ -4,7 +4,7 @@ A demo for **Caldova Life**, a fictional Australian life insurer, showing its un
 
 The heart of the demo is the **Underwriting Workbench** (`/workbench`): pick a case, run the team, and watch each agent work its step, the systems it touches, and the decision wait for a human approver before anything is issued.
 
-The **underwriting desk** (`/desk`) shows the same idea for alterations and reinstatements across two insurer entities — **AI that shows its working**: pick one of four scenarios and step through it agent session by agent session, with each person's review, or run it end to end; then see it on a customer 360, a relationship map, decision logic drawn as a flow with what-if, the AI's evidence chain with every step cited, decisions with the disclosure record, and a rules studio. See [docs/desk.md](docs/desk.md).
+The **underwriting desk** (`/desk`) shows the same idea for alterations and reinstatements across two insurer entities — **AI that shows its working** — as the team's day-to-day application: the desk's agents and the day's queue on the home page, a searchable case list with each case's status, a customer list, and each case's workflow agent session by agent session, with each person's review; then a customer 360, a relationship map, decision logic drawn as a flow with what-if, the AI's evidence chain with every step cited, decisions with the disclosure record, and a rules studio. See [docs/desk.md](docs/desk.md).
 
 ![Underwriting Workbench](docs/res/workbench.png)
 
@@ -32,16 +32,22 @@ See [docs/agents.md](docs/agents.md) for the design, tools and orchestration, an
 
 ## The underwriting desk — AI that shows its working
 
-Caldova Group bought Northvale Life's retail book. Sophie Turner works alterations and reinstatements on it with the Caldova Life book in view. Pick a scenario:
+Caldova Group bought Northvale Life's retail book. Sophie Turner works alterations and reinstatements on it with the Caldova Life book in view. The desk's queue has ten cases, at different stages at the start of the day:
 
-| Scenario | Case | What it shows |
+| Case | Customer | What it shows |
 |---|---|---|
-| 🏠 **Aisha Khan** | `UW-2026-10277` | An increase, an exclusion and a loading — while a new Caldova Life application takes total life cover to $2.46m against a $2.03m guideline; Sophie overrides the AI on the loading; the case leads to a rule change, tested, simulated and approved by compliance |
-| 👶 **Liam O'Connor** | `UW-2026-10301` | A claim open in the other book puts the insurability increase on hold; non-smoker rates from the next anniversary |
-| 🔁 **Rohan Mehta** | `UW-2026-10315` | Reinstating a lapsed policy with terms consistent with the other book's rating of the same condition |
-| 💍 **Ella Brooks** | `UW-2026-10322` | A same-name record that isn't her; an increase above the treaty's automatic limit — facultative, co-signed by the Chief Underwriter |
+| `UW-2026-10277` | **Aisha Khan** | An increase, an exclusion and a loading — while a new Caldova Life application takes total life cover to $2.46m against a $2.03m guideline; Sophie overrides the AI on the loading; the case leads to a rule change, tested, simulated and approved by compliance |
+| `UW-2026-10301` | **Liam O'Connor** | A claim open in the other book puts the insurability increase on hold; non-smoker rates from the next anniversary |
+| `UW-2026-10315` | **Rohan Mehta** | Reinstating a lapsed policy with terms consistent with the other book's rating of the same condition |
+| `UW-2026-10322` | **Ella Brooks** | A same-name record that isn't her; an increase above the treaty's automatic limit — facultative, co-signed by the Chief Underwriter |
+| `UW-2026-10329` | **Mia Thompson** | A mental health exclusion removed on the evidence; a genetic passage withheld; the other book already accepted her on standard terms |
+| `UW-2026-10334` | **Arjun Pillai** | An insurability increase asked for after the 90-day window (full underwriting); an occupation class change to office-based |
+| `UW-2026-10338` | **Lucy Henderson** | A policy lapsed more than 12 months ago after notices went to an old address the group had already updated: reinstated by exception, co-signed by the Chief Underwriter |
+| `UW-2026-10341` | **Tomás Alvarez** | An increase above the option's per-event cap ($500k under the option, the rest underwritten); a private flying exclusion removed |
+| `UW-2026-10346` | **Fatima Haddad** | A type 2 diabetes loading reduced on two years of results, with a review task; nothing linked in the other book |
+| `UW-2026-10350` | **Oliver Grant** | Cancelling trauma cover while replacement cover is still being underwritten in the other book: confirm with the adviser first |
 
-The **walkthrough** (`/desk/run/{scenario}`) runs a scenario step by step as tabs — request, genetic screen, intake, linked records, similar decisions, each item, close (and the rule change) — showing each agent session (timeline, MCP tool calls, streamed output, result, prompt, raw output, instructions, guardrails) beside the person who reviews it: accept, override with a reason, co-sign, send back, or return the work to the agent with feedback. **Run to the end** pauses for each person's review or follows the scenario's script.
+Each **case workflow** (`/desk/run/{case}`) runs the case step by step as tabs — request, genetic screen, intake, linked records, similar decisions, each item, close (and the rule change) — showing each agent session (timeline, MCP tool calls, streamed output, result, prompt, raw output, instructions, guardrails) beside the person who reviews it: accept, override with a reason, co-sign, send back, or return the work to the agent with feedback. **Run all steps** stops at each review or completes the reviews automatically.
 
 Five more Foundry agents work beside Sophie and Grace, the rules owner:
 
@@ -55,9 +61,9 @@ Five more Foundry agents work beside Sophie and Grace, the rules owner:
 
 Nadia's agent splits the request into decision items and Isla's sends the variation and drafts the adviser letter. The rules engine produces every figure; every AI suggestion is stored with its model, prompt version and sources, and who accepted, changed or returned it; people decide every item, and Helen Zhao co-signs anything above Sophie's authority.
 
-| Walkthrough | Relationship map | AI reasoning |
+| Case workflow | Relationship map | Reasoning |
 |---|---|---|
-| ![Walkthrough](docs/res/desk-walkthrough.png) | ![Relationship map](docs/res/desk-relationship-map.png) | ![AI reasoning](docs/res/desk-ai-reasoning.png) |
+| ![Case workflow](docs/res/desk-walkthrough.png) | ![Relationship map](docs/res/desk-relationship-map.png) | ![Reasoning](docs/res/desk-ai-reasoning.png) |
 
 ## Scenarios
 
@@ -136,7 +142,7 @@ dotnet run -- --medical "Rate Sarah Mitchell's hypertension and BMI on UW-202611
 |---|---|---|
 | ![Console](docs/res/console.png) | ![Agent page](docs/res/agent-page.png) | ![Architecture](docs/res/architecture.png) |
 
-A live run of a referred case takes about four minutes (each Foundry agent streams its step, searches `uw_knowledge` and calls its MCP tools); tick **Replay offline** on the workbench for a 15-second run. On the desk, **Run end to end** runs a scenario's agents live, with scripted reviews, in a few minutes.
+A live run of a referred case takes about four minutes (each Foundry agent streams its step, searches `uw_knowledge` and calls its MCP tools); tick **Replay offline** on the workbench for a 15-second run. On the desk, **Run all steps** with **Complete reviews automatically** runs a case's agents live in a few minutes.
 
 ## Principles
 

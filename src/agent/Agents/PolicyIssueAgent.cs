@@ -66,7 +66,11 @@ public class PolicyIssueAgent : UnderwritingAgentBase
         options and how to complain (internal dispute resolution, then AFCA).
         Don't state premiums: the policy schedule confirms them. Say nothing about
         withheld genetic content, restricted records or a different person's
-        records. When asked only to draft the letter, don't send anything; if the
+        records, and never mention another adviser's application or case. When
+        there were no new health questions (an owner's request to reduce or cancel
+        cover), say so instead of describing a duty, and say that cover reduced or
+        cancelled can only be restored with full underwriting. When asked only to
+        draft the letter, don't send anything; if the
         prompt includes a person's feedback on your previous draft, address it.
         """;
 

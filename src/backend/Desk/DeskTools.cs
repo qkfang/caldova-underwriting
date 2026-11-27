@@ -73,7 +73,7 @@ public class DeskTools
         {
             var adv = sc.AdviserById(a.AdviserId);
             records.Add(new { table = "application", id = a.Number, book = a.Book, relationship = $"life insured · {a.Status.ToLowerInvariant()}", created = DeskFmt.Date(a.Lodged),
-                summary = $"Life {DeskFmt.Money(a.Life)} · {a.Route} · lodged {DeskFmt.Date(a.Lodged)}{(adv is null ? "" : $" by {adv.Name} ({adv.Practice}, {adv.Relationship})")}" });
+                summary = $"{a.CoverText} · {a.Route} · lodged {DeskFmt.Date(a.Lodged)}{(adv is null ? "" : $" by {adv.Name} ({adv.Practice}, {adv.Relationship})")}" });
         }
         foreach (var g in sc.GroupCovers)
             records.Add(new { table = "group_cover", id = g.Id, book = g.Book, relationship = "member", summary = $"{g.Fund} · default death and TPD {DeskFmt.Money(g.DeathTpd)} · {g.Extra} · member since {g.MemberSince}" });
@@ -164,7 +164,7 @@ public class DeskTools
                 {
                     applications = sc.Applications.Select(a => new
                     {
-                        a.Number, a.Book, life = DeskFmt.Money(a.Life), a.Status, a.Route, lodged = DeskFmt.Date(a.Lodged),
+                        a.Number, a.Book, cover = a.CoverText, lifeCover = a.Life > 0 ? DeskFmt.Money(a.Life) : "none (not life cover)", a.Status, a.Route, lodged = DeskFmt.Date(a.Lodged),
                         adviser = sc.AdviserById(a.AdviserId) is { } adv ? $"{adv.Name}, {adv.Practice}" : null,
                         decision = a.Status == "Pending" ? $"Not yet decided (discretionary new business, with a {a.Book} underwriter)" : a.Status,
                         noteShared = sc.NoteTo?.Record == a.Number ? s.NoteShared : (bool?)null,
@@ -272,7 +272,7 @@ public class DeskTools
             case "ai_recommendation" or "recommendation":
             {
                 var id = s.ReserveRecId(ctx.RunId);
-                Log(s, "dataverse_create", $"dataverse.create(AI recommendation {id})", "created", ctx);
+                Log(s, "dataverse_create", $"dataverse.create(recommendation {id})", "created", ctx);
                 return new { created = true, table = "ai_recommendation", id, note = "Stored with the model, prompt version, sources and tool calls; a person accepts or changes it." };
             }
             case "uw_request_item" or "item" or "decision_item":
@@ -450,6 +450,18 @@ public class DeskTools
             Log(s, "rules_evaluate", $"rules.evaluate({DeskRules.ReinSet}, {DeskRules.ReinVersion}){(rein.Eligible ? " ✓" : "")}", rein.Outcome, ctx);
             return ContractView(rein, "contractual — if all pass, the policy can be reinstated (the terms are underwritten on the personal statement)");
         }
+        if (set.Contains("ALT") || set.Contains("CANCEL") || set.Contains("REDUC"))
+        {
+            if (sc.Alteration is null)
+            {
+                Log(s, "rules_evaluate", $"rules.evaluate({DeskRules.AltSet})", "no reduction or cancellation on this case", ctx, ok: false);
+                return new { error = $"{sc.CaseNumber} doesn't reduce or cancel cover.", ruleSets = RuleSetsOnCase(sc) };
+            }
+            var alt = DeskRules.EvaluateAlteration(sc);
+            s.LogEngineRun(DeskRules.AltSet, DeskRules.AltVersion, $"{alt.Outcome}: {alt.OutcomeSub}", ctx.Actor);
+            Log(s, "rules_evaluate", $"rules.evaluate({DeskRules.AltSet}, {DeskRules.AltVersion})", alt.Outcome, ctx);
+            return ContractView(alt, "contractual — the owner can reduce or cancel cover; the replacement check (ALT-04) is a group guideline");
+        }
 
         var guidelines = set.Length == 0 || set.Contains("GUIDE") || set.Contains("FIN") || set.Contains("EXP") || set.Contains("TRT") || set.Contains("TREATY");
         if (!guidelines)
@@ -575,6 +587,8 @@ public class DeskTools
             reinstatement = sc.Reinstatement is { } r
                 ? new { lapsed = DeskFmt.Date(r.LapsedOn), reason = r.LapseReason, unpaidPremiumsPaid = DeskFmt.Money(r.ArrearsPaid), paidOn = DeskFmt.Date(r.ArrearsPaidOn), reinstateBy = DeskFmt.Date(r.LapsedOn.AddMonths(DeskRules.ReinstateMonths)) }
                 : null,
+            interestNoted = sc.Alteration?.InterestNoted ?? "none",
+            nextPremiumDue = sc.Alteration is { } a ? DeskFmt.Date(a.NextPremiumDue) : null,
         };
     }
 

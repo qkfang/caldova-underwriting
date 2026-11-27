@@ -1,0 +1,21 @@
+{
+  "id": "case-uw-2026-10346",
+  "title": "Case file — UW-2026-10346 (Fatima Haddad)",
+  "category": "Case file",
+  "caseNumber": "UW-2026-10346",
+  "owner": "Underwriting desk",
+  "content": "Case UW-2026-10346: an alteration request on Northvale Protect (2015) policy NV-LT-2015-197730, received Fri 27 Nov 2026 from Lena Vukovic (Harris Park Wealth, ADV-NV-2611, adviser since 2015). Worked on the underwriting desk by Sophie Turner, Senior Underwriter.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\nLife insured and owner: Fatima Haddad, born 23 Jan 1979 (47), Parramatta NSW, chartered accountant and partner in Haddad & Partners Chartered Accountants (since 2012), declared income $240,000, customer since 2015.\nPolicy (issued 2 Nov 2015): Life $1,200,000, TPD own occupation $800,000 and Trauma $200,000, each with a +100% loading for type 2 diabetes (HbA1c 7.8% at issue).\nRequest (one decision item):\n1. Review the +100% diabetes loading — type 2 diabetes diagnosed in Jun 2014, treated with metformin, diet and exercise and never with insulin; five HbA1c results from Nov 2024 to Nov 2026, 6.3–6.5% (average 6.4%, all under 7.0%); eye, kidney and foot checks normal in Oct 2026, with no complications. Judgement: END rules.\nDocuments: alteration form, GP report (Dr Hana Saleh, Church Street Family Medical, 20 Nov 2026), pathology results (HbA1c, Nov 2024 – Nov 2026). Every document is screened for genetic test content before review: nothing withheld.\nLinked records (Caldova Life): nothing linked — no policies, applications, group cover or claims on her life in the Caldova Life book. That's a valid finding: the decision rests on Northvale's manual and her results.\nRules engine results: total life cover on her life $1,200,000, within the Northvale guideline of $2,880,000 (12 × income). Type 2 diabetes without complications, on tablets, with an average HbA1c under 7.0% for 2 years: NV-2012 · END-02 gives +50% on life, TPD and trauma, and CL-2023 · END-01 gives the same result. It isn't remission, which needs HbA1c under 6.0% for 2 years without medication.\nDecisions on the case: Sophie confirms there's nothing linked. She reduces the loading from +100% to +50% on life, TPD and trauma, and creates a review task for Nov 2028 (HbA1c results), telling the adviser: the loading can be reviewed again then with two more years of results, and if her diabetes goes into remission without medication, it can come off.\nDisclosure: the alteration's three questions are answered under the duty to take reasonable care not to make a misrepresentation. Her original 2015 application's 42 answers are held as data under the duty of disclosure.",
+  "tags": [
+    "case-file",
+    "uw-2026-10346",
+    "fatima-haddad",
+    "alteration",
+    "northvale-life",
+    "type-2-diabetes",
+    "hba1c",
+    "loading-review",
+    "review-task",
+    "nothing-linked"
+  ],
+  "lastUpdated": "2026-11-27T00:00:00Z"
+}

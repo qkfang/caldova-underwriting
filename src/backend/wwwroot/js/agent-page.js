@@ -28,7 +28,7 @@
 
         btn.addEventListener('click', async () => {
             btn.disabled = true;
-            btn.textContent = 'Working…';
+            btn.textContent = 'Processing…';
             setStatus('Running the agent on ' + caseSel.value + '…');
             const narrative = scope.querySelector('.engage-narrative-body');
             if (narrative) narrative.textContent = '';
@@ -37,11 +37,11 @@
                     url: '/agents/' + encodeURIComponent(key) + '/process',
                     body: { caseNumber: caseSel.value, question: question.value },
                     onDelta: (_chunk, full) => window.engageTabsStreamNarrative && window.engageTabsStreamNarrative(scope, full),
-                    onError: msg => setStatus('Live run failed: ' + msg + ' — showing the offline result.', true),
+                    onError: msg => setStatus('Model unavailable: ' + msg + ' — showing the result built from the case\'s records.', true),
                     onDone: env => {
                         window.engageTabsRender && window.engageTabsRender(scope, env);
-                        if (env && env.mode === 'live') setStatus('Live — Microsoft Foundry agent run complete.');
-                        else setStatus(env && env.note ? env.note : 'Offline result.', false);
+                        if (env && env.mode === 'live') setStatus('Run complete on Microsoft Foundry.' + (env.note ? ' ' + env.note : ''));
+                        else setStatus(env && env.note ? env.note : 'Result built from the case\'s records.', false);
                     }
                 });
             } catch (e) {

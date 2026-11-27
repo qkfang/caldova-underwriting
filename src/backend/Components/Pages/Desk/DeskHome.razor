@@ -5,146 +5,80 @@
 
 <PageTitle>Underwriting desk — Caldova Group</PageTitle>
 
-<section class="d-card d-intro">
-    <div>
-        <div class="d-crumbs" style="margin-bottom:6px">Caldova Group · underwriting desk</div>
-        <h1>One desk for two books</h1>
-        <p>
-            Caldova Group bought Northvale Life's retail book, which is now closed to new business. @People.Sophie.Name, a senior underwriter,
-            works alterations and reinstatements on it and sees everything linked to the same person in Caldova Life's book. Agents on Microsoft Foundry
-            screen out genetic test content, split each request into decision items, find linked records, reason from the evidence to the manual and find
-            similar past decisions. They show their working; the rules engine produces every figure; people decide.
-        </p>
-        <p class="d-sub">
-            Pick a scenario. <strong>Step through</strong> it one agent session at a time — each session shows the agent's timeline, tool calls, live output,
-            prompt and result, then the person who reviews it — or <strong>run it end to end</strong>, pausing for each review or following the scenario's script.
-        </p>
-    </div>
-    <div class="d-intro-side">
-        <span class="d-pill @(Live ? "live" : null)">@(Live ? $"Agents live on Foundry · {Runner.Model}" : "Agents offline (Foundry isn't configured here)")</span>
-        <p class="d-small d-muted" style="margin-top:8px">
-            @if (Live)
-            {
-                @(Runner.McpConnected ? "Each agent calls the desk's tools through the MCP server; every call is logged against its run." : "This environment has no public MCP URL, so the desk runs each agent's tool calls and puts the results in its prompt.")
-            }
-            else
-            {
-                @("Each agent's result is replayed from the same records and rules engine the live agents use.")
-            }
-        </p>
-        <button type="button" class="d-btn sm ghost" style="margin-top:8px" disabled="@AnyBusy" @onclick="ResetAll">Reset every scenario to its morning</button>
-    </div>
-</section>
+@{
+    var statuses = Hub.States.Select(s => (s, st: Walk.CaseStatusOf(s))).ToList();
+    var open = statuses.Where(x => !x.st.Closed).Select(x => x.s).ToList();
+    var waiting = statuses.Count(x => x.st.Waiting is not null);
+    var cosign = statuses.Count(x => x.st.Waiting == People.Helen);
+    var working = statuses.Count(x => x.st.Tone == "live");
+    var closed = statuses.Count(x => x.st.Closed);
+}
 
-<div class="d-scn-grid">
-    @foreach (var s in Hub.States)
-    {
-        var sc = s.Sc;
-        var (done, total) = Walk.Progress(s);
-        var untouched = DeskWalkthrough.Untouched(s);
-        var busy = s.Auto is not null || s.AnyActiveRuns();
-        <section class="d-card d-scn" style="--accent:@sc.Accent">
-            <div class="d-scn-top">
-                <span class="d-scn-icon">@sc.Icon</span>
-                <div>
-                    <h2>@sc.Person.Name</h2>
-                    <div class="d-sub d-small">@sc.Age · @sc.Person.Occupation · @sc.Person.Suburb @sc.Person.State</div>
-                </div>
-                <span class="d-pill indigo" style="margin-left:auto">@sc.CaseNumber</span>
-            </div>
-            <h3>@sc.Title</h3>
-            <p class="d-sub">@sc.Tagline</p>
-            <div class="d-scn-shows">
-                @foreach (var x in sc.Shows)
-                {
-                    <span class="d-chip">@x</span>
-                }
-            </div>
-            <ul class="d-scn-items">
-                @foreach (var i in sc.Items)
-                {
-                    var d = s.Item(i.N)?.Decision;
-                    <li>
-                        <span class="d-num">@i.N</span>
-                        <span>@i.Short</span>
-                        <span class="d-pill @(i.Contractual ? "indigo" : "orange") sm">@(i.Contractual ? "contractual" : "judgement")</span>
-                        @if (d is { AwaitingCoSign: false })
-                        {
-                            <span class="d-pill green sm">@d.Outcome</span>
-                        }
-                        else if (d is not null)
-                        {
-                            <span class="d-pill amber sm">co-sign</span>
-                        }
-                    </li>
-                }
-            </ul>
-            <div class="d-scn-progress">
-                <div class="d-row" style="justify-content:space-between">
-                    <span class="d-small"><strong>@done of @total</strong> steps · @Walk.Phase(s)</span>
-                    @if (s.Auto is { } a)
-                    {
-                        <span class="d-pill @(a.Waiting is null ? "live" : "amber") sm">@if (a.Waiting is null)
-                            {
-                                <span class="d-spin"></span>
-                            } end to end</span>
-                    }
-                </div>
-                <div class="d-progress"><span style="width:@(done * 100 / total)%; background:@sc.Accent"></span></div>
-            </div>
-            <details class="d-scn-outcome">
-                <summary>How it ends</summary>
-                <p class="d-sub d-small">@sc.Outcome</p>
-            </details>
-            <div class="d-row d-scn-actions">
-                <button type="button" class="d-btn primary" disabled="@busy" @onclick="() => StepThrough(s)" title="@(untouched ? "Starts from the request arriving, so you run each agent and each review yourself" : "Carries on from where the scenario is")">
-                    @(untouched ? "Step through" : done == total ? "Review the steps" : "Continue")
-                </button>
-                <button type="button" class="d-btn orange" disabled="@(busy || done == total)" @onclick="() => EndToEnd(s)" title="Runs every step in order: agents @(Live ? "live" : "offline"), and each person's review as the scenario scripts it">Run end to end</button>
-                <a class="d-btn ghost" href="@($"desk/cases/{sc.CaseNumber}")">Open the case</a>
-            </div>
-        </section>
-    }
+<div class="d-home-head">
+    <div>
+        <h1>Underwriting desk</h1>
+        <p class="d-sub">Alterations and reinstatements · Northvale Life · @DeskFmt.Date(Today)</p>
+    </div>
+    <div class="d-tiles">
+        <a class="d-tile" href="desk/run?show=open"><strong>@open.Count</strong><span>Open cases</span></a>
+        <a class="d-tile amber" href="desk/run?show=waiting"><strong>@waiting</strong><span>Waiting for a person</span></a>
+        <a class="d-tile" href="desk/run?show=cosign"><strong>@cosign</strong><span>Waiting for co-signature</span></a>
+        <a class="d-tile live" href="desk/run?show=agents"><strong>@working</strong><span>Agents processing</span></a>
+        <a class="d-tile green" href="desk/run?show=closed"><strong>@closed</strong><span>Closed</span></a>
+    </div>
 </div>
 
-<section style="margin:6px 0 18px">
-    <div class="d-card-head" style="margin:0 2px 12px"><h2>The agents on the desk</h2><span class="d-muted d-small">Foundry agents · tools through the MCP server <code>caldova-uw-mcp</code></span></div>
-    <div class="d-agents-grid">
+<section class="d-home-agents">
+    <div class="d-section-head">
+        <h2>Agents</h2>
+        <span class="d-muted d-small">Each supports a person on the desk. They prepare and recommend; people decide.</span>
+    </div>
+    <div class="d-agents-row">
         @foreach (var p in DeskAgents)
         {
-            var runs = Hub.States.SelectMany(x => x.Runs()).Where(r => r.AgentKey == p.Key).ToList();
-            <a class="d-card d-agent-card" style="--accent:@p.Accent; color:inherit" href="@($"agents/{p.Key}")">
+            var runs = Hub.States.SelectMany(x => x.Runs().Select(r => (x, r))).Where(t => t.r.AgentKey == p.Key).ToList();
+            var active = runs.FirstOrDefault(t => t.r.Active);
+            var last = runs.Where(t => !t.r.Active).Select(t => t.r).OrderBy(r => r.EndedAt ?? r.StartedAt).LastOrDefault();
+            var today = runs.Count(t => DateOnly.FromDateTime(DeskFmt.Local(t.r.StartedAt).DateTime) == Today);
+            var lastAt = last?.EndedAt is { } ended ? DeskFmt.Stamp(ended) : null;
+            <a class="d-card d-agent-tile" style="--accent:@p.Accent" href="@($"agents/{p.Key}")" title="@p.Purpose">
                 <div class="top">
                     <span class="ic">@p.Icon</span>
                     <div>
                         <strong>@p.Name</strong>
-                        <div class="d-sub d-small">@p.Persona — @p.Role · <code>@p.AgentId</code></div>
+                        <div class="d-muted d-small">supports @p.Persona · @p.Role</div>
                     </div>
                 </div>
                 <p class="d-sub d-small">@p.Tagline</p>
-                <div style="margin-top:8px">
-                    @foreach (var t in p.McpTools.Where(DeskTool))
+                <div class="d-agent-status">
+                    @if (active.r is { } r)
                     {
-                        <span class="d-chip" style="margin:0 4px 4px 0">@t</span>
+                        <span class="d-pill live sm"><span class="d-spin"></span> processing</span>
+                        <span class="d-small">@active.x.Sc.CaseNumber · @(DeskTasks.IsTask(active.x.Sc, r.Task) ? DeskTasks.Info(active.x.Sc, r.Task).Title.ToLowerInvariant() : r.Task)</span>
+                    }
+                    else
+                    {
+                        <span class="d-muted d-small">@(today > 0 ? $"{DeskFmt.Plural(today, "run")} today" : "No runs today")@(lastAt is null ? "" : $" · last {lastAt}")</span>
                     }
                 </div>
-                <div class="d-muted d-small" style="margin-top:6px">@(runs.Count == 0 ? "No runs yet" : $"{DeskFmt.Plural(runs.Count, "run")} across the scenarios · {runs.Count(r => r.Mode == "live")} live")</div>
             </a>
         }
     </div>
 </section>
 
 <section class="d-card">
-    <div class="d-card-head"><h2>Guardrails</h2></div>
-    <ul class="d-need">
-        <li>The rules engine does every check and calculation. AI never decides eligibility or produces a figure: the desk checks every amount an agent writes against the engine and the records.</li>
-        <li>Every AI suggestion is stored with the model, prompt version, agent version and sources used, and who accepted, changed or returned it (<a href="desk/audit">audit</a>).</li>
-        <li>What can be seen across the two insurer entities is set by security roles. The map, search and agents follow the same rules: restricted relatives stay restricted, claims are summaries only, and a same-name record isn't treated as the same person.</li>
-        <li>Genetic test content is removed before review, by design: no tool returns the original, and documents can't be read until they're screened.</li>
-        <li>People decide. Agents can only create AI recommendations and decision items; notes, decisions, tasks, variations and rule approvals need a person — and outcomes above the underwriter's authority need the Chief Underwriter's co-signature.</li>
-        <li>Anyone reviewing an agent's work can return it with feedback; the agent runs again with the feedback in its prompt, and both results stay in the audit.</li>
-        <li>Rule changes need passing tests, a simulation and compliance approval before they take effect.</li>
-    </ul>
+    <div class="d-card-head">
+        <h2>Open cases</h2>
+        <a class="d-link" href="desk/run">All cases →</a>
+    </div>
+    @if (open.Count == 0)
+    {
+        <p class="d-empty">Every case is closed.</p>
+    }
+    else
+    {
+        <CaseTable States="open" Compact="true" />
+    }
 </section>
 
 <DeskToast Message="@Toast" OnClose="() => Toast = null" />
@@ -156,31 +90,5 @@
 
     private static IEnumerable<AgentProfile> DeskAgents => DeskKeys.Select(k => AgentProfiles.Find(k)!);
 
-    private static bool DeskTool(string tool) =>
-        tool.StartsWith("dataverse_", StringComparison.Ordinal) || tool.StartsWith("documents_", StringComparison.Ordinal) || tool.StartsWith("screen_", StringComparison.Ordinal) ||
-        tool.StartsWith("manual_", StringComparison.Ordinal) || tool.StartsWith("admin_", StringComparison.Ordinal) ||
-        tool is "rules_evaluate" or "rules_getRuleSet" or "rules_runTests" or "rules_simulate";
-
-    private bool AnyBusy => Hub.States.Any(s => s.Auto is not null || s.AnyActiveRuns());
-
-    private async Task StepThrough(DeskState s)
-    {
-        Hub.SetActive(s.Key);
-        if (DeskWalkthrough.Untouched(s) && s.StartedAs == DeskStart.Morning) await Walk.ResetAsync(s, DeskStart.Fresh);
-        Nav.NavigateTo($"desk/run/{s.Key}");
-    }
-
-    private async Task EndToEnd(DeskState s)
-    {
-        Hub.SetActive(s.Key);
-        if (DeskWalkthrough.Untouched(s) && s.StartedAs == DeskStart.Morning) await Walk.ResetAsync(s, DeskStart.Fresh);
-        Walk.StartAuto(s, Live, pauseAtReviews: false);
-        Nav.NavigateTo($"desk/run/{s.Key}");
-    }
-
-    private void ResetAll()
-    {
-        if (AnyBusy) return;
-        Runner.ResetAllMorning();
-    }
+    private static DateOnly Today => DateOnly.FromDateTime(DeskFmt.Local(DateTimeOffset.UtcNow).DateTime);
 }

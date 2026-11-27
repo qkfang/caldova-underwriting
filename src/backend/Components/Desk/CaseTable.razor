@@ -1,0 +1,92 @@
+@* The case list: each case with its customer, request, status, next action
+   and progress. A row opens the case's workflow. *@
+@inherits DeskComponent
+
+<table class="d-table d-queue">
+    <thead>
+        <tr>
+            <th>Case</th>
+            <th>Customer</th>
+            <th>Request</th>
+            @if (!Compact)
+            {
+                <th>Received</th>
+            }
+            <th>Status</th>
+            <th>Next</th>
+            <th class="d-queue-progress">Progress</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in States)
+        {
+            var sc = s.Sc;
+            var st = Walk.CaseStatusOf(s);
+            var (done, total) = Walk.Progress(s);
+            <tr class="d-row-link" @onclick="() => Nav.NavigateTo(RunHrefFor(sc))" title="Open @sc.CaseNumber">
+                <td class="num">
+                    <a href="@RunHrefFor(sc)" @onclick:stopPropagation="true"><strong>@sc.CaseNumber</strong></a>
+                    <div class="d-muted d-small">@DeskText.Cap(sc.RequestType)</div>
+                </td>
+                <td>
+                    <div class="d-cust">
+                        <span class="d-avatar xs">@sc.Person.Initials</span>
+                        <span>
+                            <a href="@($"desk/customers/{sc.Person.Id}")" @onclick:stopPropagation="true">@sc.Person.Name</a>
+                            <span class="d-muted d-small" style="display:block">@sc.Age · @sc.Person.Suburb @sc.Person.State</span>
+                        </span>
+                    </div>
+                </td>
+                <td>
+                    <ul class="d-req-mini">
+                        @foreach (var i in sc.Items)
+                        {
+                            var d = s.Item(i.N)?.Decision;
+                            <li>
+                                <span>@i.Short</span>
+                                @if (d is { AwaitingCoSign: true })
+                                {
+                                    <span class="d-pill amber sm">co-signature</span>
+                                }
+                                else if (d is not null)
+                                {
+                                    <span class="d-pill green sm">@d.Outcome</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </td>
+                @if (!Compact)
+                {
+                    <td class="num">@DeskFmt.Short(sc.Received)<div class="d-muted d-small">@sc.Adviser.Name</div></td>
+                }
+                <td>
+                    <span class="d-pill @st.Tone">@if (st.Tone == "live")
+                        {
+                            <span class="d-spin"></span>
+                        }@st.Label</span>
+                    @if (s.Auto is { } auto)
+                    {
+                        <div class="d-muted d-small" style="margin-top:4px">@(auto.Waiting is null ? "running all steps" : "paused for a review")</div>
+                    }
+                </td>
+                <td class="d-small">@st.Next</td>
+                <td class="d-queue-progress">
+                    <div class="d-progress"><span style="width:@(done * 100 / total)%"></span></div>
+                    <div class="d-muted d-small">@done of @total steps</div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<DeskState> States { get; set; } = [];
+
+    /// <summary>Leaves out the received column (the home page's list).</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    protected override bool WatchAll => true;
+
+    private static string RunHrefFor(DeskScenario sc) => $"desk/run/{sc.Key}";
+}

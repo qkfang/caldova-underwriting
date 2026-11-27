@@ -3,12 +3,12 @@
 @rendermode InteractiveServer
 @inherits DeskComponent
 
-<PageTitle>@(Found is null ? "Scenario" : $"{Sc.Person.Name} — {Sc.Title}") · walkthrough</PageTitle>
+<PageTitle>@(Found is null ? "Case" : $"{Sc.CaseNumber} · {Sc.Person.Name}") — workflow</PageTitle>
 
 @if (Found is null)
 {
-    <div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>Scenario</strong></div>
-    <section class="d-card"><p class="d-empty">No scenario "@Key". <a href="desk">Pick one from the desk.</a></p></section>
+    <div class="d-crumbs"><a href="desk/run">Cases</a> / <strong>@Key</strong></div>
+    <section class="d-card"><p class="d-empty">No case "@Key". <a href="desk/run">Open the case list.</a></p></section>
 }
 else
 {
@@ -17,73 +17,80 @@ else
     var current = all.FirstOrDefault(x => !x.Done);
     var done = all.Count(x => x.Done);
     var profile = AgentProfiles.Find(sel.Step.AgentKey);
-    var story = Story.TryGetValue(sel.Step.Id, out var st) ? st : default;
+    var status = Walk.CaseStatusOf(S);
 
     <CascadingValue Value="S">
-        <div class="d-crumbs"><a href="desk">Underwriting</a> / <a href="desk">Scenarios</a> / <strong>@Sc.Person.Name</strong></div>
+        <div class="d-crumbs"><a href="desk/run">Cases</a> / <strong>@Sc.CaseNumber</strong></div>
 
         <div class="d-head">
-            <h1><span class="d-scn-icon" style="--accent:@Sc.Accent">@Sc.Icon</span> @Sc.Person.Name · @Sc.Title</h1>
+            <span class="d-avatar-lg sm">@Sc.Person.Initials</span>
+            <div>
+                <h1>@Sc.Person.Name</h1>
+                <div class="d-sub d-small">
+                    @DeskText.Cap(Sc.RequestType) · received @DeskFmt.Date(Sc.Received) from @Sc.Adviser.Name (@Sc.Adviser.Practice) · @Sc.Policy.Product @Sc.Policy.Number
+                </div>
+            </div>
             <span class="d-pill indigo">@Sc.CaseNumber</span>
-            <span class="d-pill">@DeskText.Cap(Sc.RequestType)</span>
+            <span class="d-pill @status.Tone">@status.Label</span>
             <div class="d-actions">
                 <a class="d-btn" href="@PersonHref">Customer 360</a>
-                <a class="d-btn" href="@CaseHref">Case</a>
+                <a class="d-btn" href="@CaseHref">Case record</a>
                 <a class="d-btn ghost" href="@($"desk/audit?case={Sc.CaseNumber}")">Audit</a>
+                <details class="d-menu right">
+                    <summary class="d-btn ghost" title="Case administration" aria-label="Case administration">⋯</summary>
+                    <div class="d-menu-body">
+                        <button type="button" class="d-btn sm ghost" disabled="@AgentsWorking" @onclick="() => Reset(DeskStart.Fresh)">Reprocess from receipt</button>
+                        <p class="d-muted d-small">Takes the case back to the request being received: every agent runs again, and every review is done again.</p>
+                        <button type="button" class="d-btn sm ghost" disabled="@AgentsWorking" @onclick="() => Reset(DeskStart.Morning)">Restore the start-of-day state</button>
+                        <p class="d-muted d-small">Back where the case stood this morning, before today's reviews and runs.</p>
+                    </div>
+                </details>
             </div>
         </div>
 
         <section class="d-card d-runbar">
             <div class="d-runbar-progress">
                 <div class="d-row" style="justify-content:space-between">
-                    <strong>@(current is null ? "Complete" : $"Step {current.Step.Index} of {all.Count} · {current.Step.Title}")</strong>
+                    <strong>@(current is null ? "Closed" : $"Step {current.Step.Index} of {all.Count} · {current.Step.Title}")</strong>
                     <span class="d-sub d-small">@done of @all.Count steps done</span>
                 </div>
-                <div class="d-progress"><span style="width:@(done * 100 / all.Count)%; background:@Sc.Accent"></span></div>
+                <div class="d-progress"><span style="width:@(done * 100 / all.Count)%"></span></div>
                 <div class="d-runbar-status">
                     @if (S.Auto is { } auto)
                     {
                         <span class="d-pill @(auto.Waiting is null ? "live" : "amber")">@if (auto.Waiting is null)
                             {
                                 <span class="d-spin"></span>
-                            } @(auto.Live ? "Live" : "Offline") · end to end · @(auto.PauseAtReviews ? "pausing for people" : "scripted reviews")</span>
+                            } Running all steps · @(auto.PauseAtReviews ? "stopping at each review" : "completing reviews automatically")</span>
                         <span class="d-sub">@auto.Note</span>
                     }
                     else if (current is null)
                     {
-                        <span class="d-pill green">✓ Complete</span>
-                        <span class="d-sub">@Sc.Outcome</span>
+                        <span class="d-pill green">✓ Closed</span>
+                        <span class="d-sub">@status.Next · @string.Join(" · ", DeskWalkthrough.DecisionLines(S))</span>
                     }
                     else
                     {
-                        <span class="d-sub">@(S.StartedAs == DeskStart.Morning && DeskWalkthrough.Untouched(S) ? "The agents' offline work from this morning is in; nothing is reviewed yet. Start from the arrival to run each agent yourself." : current.Label)</span>
+                        <span class="d-sub">@(current.WaitingForPerson ? $"{status.Label}: {status.Next.ToLowerInvariant()}" : current.Label)</span>
                     }
                 </div>
             </div>
             <div class="d-runbar-ctrl">
-                <label class="d-switch" title="@(Live ? $"Run the Foundry agents ({Runner.Model}){(Runner.McpConnected ? " with MCP tools" : "")}" : "Foundry isn't configured here: agents replay offline from the same records and rules")">
-                    <input type="checkbox" checked="@(LiveRuns && Live)" disabled="@(!Live)" @onchange="e => LiveRuns = (bool)e.Value!" />
-                    <span>@(LiveRuns && Live ? "Live agents on Foundry" : "Offline replay")</span>
-                </label>
-                <select class="d-select sm" @bind="Mode" aria-label="Human reviews in an end-to-end run" disabled="@(S.Auto is not null)">
-                    <option value="pause">Pause for each person's review</option>
-                    <option value="script">Follow the scenario's script</option>
-                </select>
                 <div class="d-row">
                     <button type="button" class="d-btn" disabled="@(S.Auto is not null || current is null)" @onclick="RunNext">▶ Run next step</button>
                     @if (S.Auto is null)
                     {
-                        <button type="button" class="d-btn orange" disabled="@(current is null)" @onclick="RunToEnd">⏩ Run to the end</button>
+                        <button type="button" class="d-btn orange" disabled="@(current is null)" @onclick="RunToEnd">⏩ Run all steps</button>
                     }
                     else
                     {
                         <button type="button" class="d-btn primary" @onclick="Stop">■ Stop</button>
                     }
                 </div>
-                <div class="d-row d-small">
-                    <button type="button" class="d-btn sm ghost" disabled="@Busy" @onclick="() => Reset(DeskStart.Fresh)" title="Before the request arrives: run every agent and every review yourself">↺ Start from the arrival</button>
-                    <button type="button" class="d-btn sm ghost" disabled="@Busy" @onclick="() => Reset(DeskStart.Morning)" title="The request has arrived and the agents' offline results are in; nothing reviewed">Reset to this morning</button>
-                </div>
+                <select class="d-select sm" @bind="Mode" aria-label="Reviews when running all steps" disabled="@(S.Auto is not null)">
+                    <option value="pause">Stop at each review</option>
+                    <option value="script">Complete reviews automatically</option>
+                </select>
             </div>
         </section>
 
@@ -110,27 +117,28 @@ else
         <div class="d-run-grid">
             <section class="d-card d-run-main">
                 <div class="d-step-head">
-                    <span class="d-step-ic" style="--accent:@(profile?.Accent ?? Sc.Accent)">@sel.Step.Icon</span>
+                    <span class="d-step-ic" style="--accent:@(profile?.Accent ?? "#3d2f9e")">@sel.Step.Icon</span>
                     <div>
                         <div class="d-sub d-small">Step @sel.Step.Index of @all.Count</div>
                         <h2>@sel.Step.Title</h2>
                     </div>
                     @if (profile is not null)
                     {
-                        <a class="d-agent-chip" href="@($"agents/{profile.Key}")" style="--accent:@profile.Accent" title="@profile.Tagline">
-                            <span>@profile.Icon</span>
-                            <span><strong>@profile.Name</strong><em>supports @profile.Persona · @profile.Role</em></span>
+                        var processing = sel.State == StepState.Running || (sel.Step.Task is { } watching && Running(watching)) || (sel.Step.Kind == "close" && Running("letter"));
+                        <a class="d-agent-chip @(processing ? "busy" : null)" href="@($"agents/{profile.Key}")" style="--accent:@profile.Accent" title="@profile.Tagline">
+                            @if (processing)
+                            {
+                                <span class="d-spin"></span>
+                            }
+                            else
+                            {
+                                <span>@profile.Icon</span>
+                            }
+                            <span><strong>@profile.Name</strong><em>@(processing ? "processing…" : $"supports {profile.Persona} · {profile.Role}")</em></span>
                         </a>
                     }
                 </div>
                 <p class="d-sub" style="margin:8px 0 12px">@sel.Step.Blurb</p>
-                @if (story.Sees is not null)
-                {
-                    <div class="d-story">
-                        <div><span class="d-label">What @(sel.Step.Reviewer?.First ?? People.Sophie.First) sees</span><p>@story.Sees</p></div>
-                        <div><span class="d-label">What's happening underneath</span><p class="d-src">@story.Underneath</p></div>
-                    </div>
-                }
 
                 @if (sel.Step.IsAgent)
                 {
@@ -140,16 +148,16 @@ else
                             <button type="button" class="d-btn orange" disabled="@(!(sel.Available && sel.State is StepState.Ready or StepState.Returned) || S.Auto is not null)" @onclick="() => RunStep(sel.Step.Id)">
                                 @if (sel.State == StepState.Running)
                                 {
-                                    <span class="d-spin"></span> <span>@profile?.Name is working</span>
+                                    <span class="d-spin"></span> <span>@profile?.Name is processing</span>
                                 }
                                 else
                                 {
-                                    <span>▶ Run @(profile?.Name ?? "the agent")@(LiveRuns && Live ? " live" : " (offline)")</span>
+                                    <span>▶ Run @(profile?.Name ?? "the agent")</span>
                                 }
                             </button>
                             @if (sel.State == StepState.Review && sel.Step.Task is { } again)
                             {
-                                <button type="button" class="d-btn ghost" disabled="@(S.Auto is not null)" @onclick="() => Rerun(again)" title="Run the agent again on the same inputs; the new result replaces this one">Run again</button>
+                                <button type="button" class="d-btn ghost" disabled="@(S.Auto is not null)" @onclick="() => Rerun(again)" title="Run the agent again on the current records; the new result replaces this one">Re-run</button>
                             }
                             @if (!sel.Available && sel.State is StepState.Locked)
                             {
@@ -170,7 +178,7 @@ else
                                     <li><span class="d-num">@i.N</span><span>@i.Short</span></li>
                                 }
                             </ul>
-                            <p class="d-sub d-small" style="margin-top:8px">From @Sc.Adviser.Name (@Sc.Adviser.Practice) · received @DeskFmt.Date(Sc.Received) · @Sc.AlterationDisclosure.Questions questions under the @Sc.AlterationDisclosure.Duty.ToLowerInvariant()</p>
+                            <p class="d-sub d-small" style="margin-top:8px">From @Sc.Adviser.Name (@Sc.Adviser.Practice) · received @DeskFmt.Date(Sc.Received) · @DeskText.DisclosureLine(Sc)</p>
                         </div>
                         <div>
                             <p class="d-label">Documents (screened before anyone reads them)</p>
@@ -213,7 +221,7 @@ else
             <aside class="d-run-side">
                 <section class="d-card">
                     <div class="d-card-head"><h2>Human review</h2></div>
-                    <ReviewPanel Status="sel" LiveRuns="@(LiveRuns && Live)" />
+                    <ReviewPanel Status="sel" LiveRuns="Live" />
                 </section>
                 @if (sel.Step.IsAgent)
                 {
@@ -236,21 +244,19 @@ else
 
     private string? Selected { get; set; }
     private bool Follow { get; set; } = true;
-    private bool LiveRuns { get; set; } = true;
     private string Mode { get; set; } = "pause";
-    private string? _storyFor;
-    private IReadOnlyDictionary<string, (string Sees, string Underneath)> Story { get; set; } = new Dictionary<string, (string, string)>();
+    private string? _caseFor;
 
-    private bool Busy => S.Auto is not null || S.AnyActiveRuns();
+    /// <summary>An agent is mid-run: resetting waits until it finishes. (A run of all steps is stopped by the reset.)</summary>
+    private bool AgentsWorking => S.AnyActiveRuns();
 
     protected override void OnParametersSet()
     {
         FindScenario(Key);
         if (Found is null) return;
-        if (_storyFor != Sc.Key)
+        if (_caseFor != Sc.Key)
         {
-            _storyFor = Sc.Key;
-            Story = Sc.Story(Sc);
+            _caseFor = Sc.Key;
             Selected = null;
             Follow = true;
         }
@@ -273,7 +279,7 @@ else
         }
     }
 
-    /// <summary>Picks the step the scenario is on when nothing is selected, and keeps following it during an end-to-end run.</summary>
+    /// <summary>Picks the step the case is on when nothing is selected, and keeps following it while all steps run.</summary>
     private void Track()
     {
         if (Selected is not null && !(Follow && S.Auto is not null)) return;
@@ -289,11 +295,11 @@ else
 
     private void RunStep(string id)
     {
-        Report(Walk.RunStep(S, id, LiveRuns && Live));
+        Report(Walk.RunStep(S, id, Live));
         Selected = id;
     }
 
-    private void Rerun(string task) => Runner.Start(S, task, LiveRuns && Live);
+    private void Rerun(string task) => Runner.Start(S, task, Live);
 
     private void RunNext()
     {
@@ -301,14 +307,14 @@ else
         if (cur is null) return;
         Selected = cur.Step.Id;
         Follow = true;
-        if (cur.State is StepState.Ready or StepState.Returned) Report(Walk.RunStep(S, cur.Step.Id, LiveRuns && Live));
+        if (cur.State is StepState.Ready or StepState.Returned) Report(Walk.RunStep(S, cur.Step.Id, Live));
         else if (cur.WaitingForPerson) Report($"Waiting for {(cur.State == StepState.CoSign ? People.Helen.Name : cur.Step.Reviewer?.Name)}: the review is on the right.");
     }
 
     private void RunToEnd()
     {
         Follow = true;
-        Walk.StartAuto(S, LiveRuns && Live, Mode == "pause");
+        Walk.StartAuto(S, Live, Mode == "pause");
     }
 
     private void Stop() => Walk.StopAuto(S);

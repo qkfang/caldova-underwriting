@@ -1,4 +1,4 @@
-@* What the guardrails checked on an AI result before anyone saw it. *@
+@* What the guardrails checked on an agent's result before anyone saw it. *@
 @inherits DeskComponent
 
 <div class="d-guard">
@@ -9,7 +9,7 @@
     else
     {
         var c = Rec.Checks ?? DeskGuard.Audit(Rec.Payload);
-        var corrections = Rec.GuardNotes.Where(n => !n.StartsWith("Live run failed", StringComparison.Ordinal)).ToList();
+        var corrections = Rec.GuardNotes.Where(n => !n.StartsWith(DeskAgentRunner.ModelUnavailable, StringComparison.Ordinal)).ToList();
         <ul class="d-guard-list">
             <li class="ok">
                 <span class="d-ck ok">✓</span>
@@ -50,7 +50,7 @@
                 <span class="d-ck ok">✓</span>
                 <div>
                     <strong>People decide</strong>
-                    <span class="d-sub">Stored as AI recommendation @Rec.Id (@Rec.Status.ToLowerInvariant()); agents can't decide, share notes or change a policy.</span>
+                    <span class="d-sub">Stored as recommendation @Rec.Id (@Rec.Status.ToLowerInvariant()); agents can't decide, share notes or change a policy.</span>
                 </div>
             </li>
             <li class="@(corrections.Count == 0 ? "ok" : "warn")">

@@ -49,15 +49,15 @@
         </div>
     </div>
     <div class="ar-row">
-        <div class="ar-label"><a href="desk">Underwriting desk</a><br />(one desk for two books)</div>
+        <div class="ar-label"><a href="desk">Underwriting desk</a><br />(Northvale Life alterations and reinstatements)</div>
         <div class="ar-lane foundry">
             @foreach (var a in AgentProfiles.Desk)
             {
                 <div class="ar-box new"><b>@a.Icon @a.Department</b><span>@a.Persona — <code>@a.AgentId</code></span></div>
             }
-            <div class="ar-box"><b>🗃️ Desk records</b><span>Simulated Dataverse tables: people, cover, cases, decisions, AI recommendations; security roles across both books</span></div>
+            <div class="ar-box"><b>🗃️ Dataverse</b><span>People, cover, cases, decisions, AI recommendations; security roles across both books</span></div>
             <div class="ar-box"><b>📐 Rules as data</b><span>Versioned rules, tests and impact simulation; the engine produces every figure</span></div>
-            <div class="ar-box"><b>🛡️ Genetic screen</b><span>Redacts the working copy before any person or AI reads it</span></div>
+            <div class="ar-box"><b>🛡️ Genetic screen</b><span>Redacts the working copy before any person or agent reads it</span></div>
         </div>
     </div>
     <div class="ar-arrow">▼ MCP tools / API gateway ▼</div>
@@ -133,7 +133,7 @@
         "crm" => Systems.Crm,
         "qa" => Systems.DataPlatform,
         "workbench" => Systems.DataPlatform,
-        "dataverse" => "Desk records (simulated Dataverse)",
+        "dataverse" => "Dataverse",
         "documents" or "screen" => "Document store (screened copies)",
         "admin" => "Northvale admin system",
         _ => tool,

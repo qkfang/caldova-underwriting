@@ -1,0 +1,20 @@
+{
+  "id": "case-uw-2026-10329",
+  "title": "Case file — UW-2026-10329 (Mia Thompson)",
+  "category": "Case file",
+  "caseNumber": "UW-2026-10329",
+  "owner": "Underwriting desk",
+  "content": "Case UW-2026-10329: an alteration request on Northvale Protect (2016) policy NV-LT-2016-219874, received Thu 26 Nov 2026 from Harriet Cole (Sturt Street Financial, ADV-NV-2290, adviser since 2016). Worked on the underwriting desk by Sophie Turner, Senior Underwriter.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\nLife insured and owner: Mia Thompson, born 18 Apr 1992 (34), Ballarat VIC, primary school teacher with Lake Wendouree Primary School (full time), declared income $98,000, customer since 2016.\nPolicy (issued 22 Aug 2016): Life $650,000; TPD own occupation $650,000 with a mental health exclusion, applied at issue for an episode of anxiety in 2015; Trauma $100,000.\nRequest (one decision item):\n1. Remove the mental health exclusion on TPD — one episode of generalised anxiety in 2015, treated with 10 sessions of cognitive behavioural therapy and medication that finished in Feb 2016, six months before the policy was issued. No treatment, referral or time off work for it since, no hospital admission at any time, and she works full time on full duties. Judgement: MH rules.\nDocuments: alteration form, GP report (Dr Nikhil Rao, Sturt Street Medical, 19 Nov 2026), psychologist's discharge letter (Ballarat Psychology Clinic, 12 Feb 2016). Every document is screened for genetic test content before review; one passage on the psychologist's discharge letter, p.2, is withheld (audit AUD-7751).\nLinked records (Caldova Life): income protection policy CL-IP-2024-31207 ($5,700 a month, 60-day wait, to age 65), accepted on standard terms on Mon 18 Mar 2024 after full underwriting that included the same 2015 episode (decision UW-2024-0412). It isn't life cover, so it doesn't count towards total life cover. No claim in either book.\nRules engine results: total life cover on her life $650,000, within the Northvale guideline of $1,470,000 (15 × income). One episode, 10 years without treatment, no hospital admission, no time off work for it since and full duties: NV-2012 · MH-04 gives remove the exclusion (standard terms), and CL-2023 · MH-02 gives the same result — consistent with the Caldova Life decision.\nDecisions on the case: Sophie confirms the linked income protection decision, then removes the mental health exclusion from TPD — consistent with how Caldova Life assessed the same history in 2024.\nDisclosure: the alteration's three questions are answered under the duty to take reasonable care not to make a misrepresentation, and her answers match her GP's report. Her original 2016 application's 39 answers are held as data under the duty of disclosure.",
+  "tags": [
+    "case-file",
+    "uw-2026-10329",
+    "mia-thompson",
+    "alteration",
+    "northvale-life",
+    "mental-health-exclusion",
+    "anxiety",
+    "income-protection",
+    "consistent-terms"
+  ],
+  "lastUpdated": "2026-11-27T00:00:00Z"
+}

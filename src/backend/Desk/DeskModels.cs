@@ -2,11 +2,11 @@ using System.Globalization;
 
 namespace CaldovaUnderwriting.App.Desk;
 
-// The underwriting desk ("one desk for two books"). Records shaped like the
-// core data model of a headless CRM on Dataverse: people and cover, the
-// underwriting case and its decision items, evidence, disclosure answers,
-// decisions, redactions, rules as data and AI recommendations. Everything is
-// fictional and simulated in memory.
+// The underwriting desk: Northvale Life alterations and reinstatements, with
+// the Caldova Life book in view. Records shaped like the core data model of a
+// headless CRM on Dataverse: people and cover, the underwriting case and its
+// decision items, evidence, disclosure answers, decisions, redactions, rules
+// as data and AI recommendations. Everything is fictional and held in memory.
 
 public static class Books
 {
@@ -52,7 +52,14 @@ public record DeskPolicy(
 }
 
 public record DeskApplication(
-    string Number, string Book, string PersonId, decimal Life, string Status, string Route, DateOnly Lodged, string AdviserId, string TreatyId);
+    string Number, string Book, string PersonId, decimal Life, string Status, string Route, DateOnly Lodged, string AdviserId, string TreatyId,
+    string? Cover = null)
+{
+    /// <summary>What the application asks for: "Life $750,000", or its cover when it isn't life cover (e.g. "Trauma $200,000").</summary>
+    public string CoverText => Cover ?? $"Life {DeskFmt.Money(Life)}";
+
+    public string CoverCompact => Cover ?? $"Life {DeskFmt.Compact(Life)}";
+}
 
 public record DeskGroupCover(string Id, string Book, string Fund, string PersonId, decimal DeathTpd, string Extra, int MemberSince, string EmployerId);
 
@@ -200,8 +207,18 @@ public enum DeskStart
 /// <summary>Formatting for the desk: AUD, dates like "Tue 24 Nov 2026", Sydney time.</summary>
 public static class DeskFmt
 {
-    private static readonly CultureInfo Au = CultureInfo.GetCultureInfo("en-AU");
+    private static readonly CultureInfo Au = AuCulture();
     private static readonly TimeZoneInfo Sydney = FindSydney();
+
+    /// <summary>en-AU, with three-letter month abbreviations throughout ("Jun", "Jul", "Sep" rather than "June", "July", "Sept").</summary>
+    private static CultureInfo AuCulture()
+    {
+        var c = (CultureInfo)CultureInfo.GetCultureInfo("en-AU").Clone();
+        string[] months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", ""];
+        c.DateTimeFormat.AbbreviatedMonthNames = months;
+        c.DateTimeFormat.AbbreviatedMonthGenitiveNames = months;
+        return CultureInfo.ReadOnly(c);
+    }
 
     private static TimeZoneInfo FindSydney()
     {

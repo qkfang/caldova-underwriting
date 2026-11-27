@@ -1,8 +1,9 @@
-@* A contractual decision item (an insurability option, reinstatement) drawn
-   as decision logic: the policy's conditions in one lane and the guidelines
-   in another, each rule with the version that ran, the inputs traced to their
-   sources, what-if, and the AI's recommended action with the exact calls the
-   desk runs when a person approves. *@
+@* A contractual decision item (an insurability option, reinstatement,
+   reducing or cancelling cover) drawn as decision logic: the policy's
+   conditions in one lane and the guidelines in another, each rule with the
+   version that ran, the inputs traced to their sources, what-if, and the AI's
+   recommended action with the exact calls the desk runs when a person
+   approves. *@
 @inherits DeskComponent
 
 @{
@@ -11,7 +12,7 @@
 }
 
 <div class="d-crumbs">
-    <a href="desk">Underwriting</a> / <a href="@CaseHref">@Sc.CaseNumber</a> / <a href="@CaseHref">Item @N</a> / <strong>Decision logic</strong>
+    <a href="desk/run">Cases</a> / <a href="@CaseHref">@Sc.CaseNumber</a> / <a href="@CaseHref">Item @N</a> / <strong>Decision logic</strong>
 </div>
 
 <div class="d-head">
@@ -98,7 +99,7 @@
             <tbody>
                 @foreach (var i in e.Inputs)
                 {
-                    <tr><td>@i.Input</td><td class="num">@i.Value</td><td class="d-src">@i.Source</td></tr>
+                    <tr><td>@i.Input</td><td class="@(i.Value.Length <= 24 ? "num" : null)">@i.Value</td><td class="d-src">@i.Source</td></tr>
                 }
             </tbody>
         </table>
@@ -106,7 +107,7 @@
 
     <section class="d-card">
         <div class="d-card-head"><h2>What if…</h2></div>
-        @if (Sc.Applications.Any(a => a.Status == "Pending"))
+        @if (Sc.Applications.Any(a => a.Status == "Pending" && a.Life > 0))
         {
             <label class="d-toggle"><input type="checkbox" checked="@W.CountPending" @onchange="ev => W = W with { CountPending = (bool)ev.Value! }" /> Count the pending application</label>
         }
@@ -132,7 +133,7 @@
     </section>
 
     <section class="d-card ai">
-        <div class="d-card-head"><span class="d-ai-pill">Recommended action</span></div>
+        <div class="d-card-head"><h2>Recommended action</h2><AgentTag TaskKey="@($"item{N}")" /></div>
         @if (Action is { } a)
         {
             <p>
@@ -158,13 +159,13 @@
         }
         else
         {
-            <p class="d-empty">@(Running($"item{N}") ? "The evidence reasoning agent is running the rules engine…" : "No recommendation yet.")</p>
+            <p class="d-empty">@(Running($"item{N}") ? "Running the rules engine and reading the records…" : "No recommendation yet.")</p>
         }
         @if (Sc.NoteTo is { } to)
         {
             <p class="d-sub d-small" style="margin-top:8px">@to.Label for @to.Audience: @(S.NoteShared ? "shared" : S.LastReview("link") is { Choice: ReviewChoices.NotShared } ? "not shared (Sophie's decision)" : "not shared yet — share it at the linked-records review")</p>
         }
-        <AiProv TaskKey="@($"item{N}")" Blocked="S.Item(N)?.Decision is not null" />
+        <AiProv TaskKey="@($"item{N}")" Blocked="S.Item(N)?.Decision is not null" ShowAgent="false" />
     </section>
 </div>
 

@@ -8,24 +8,23 @@
 <CascadingValue Value="S">
 <div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>Audit</strong></div>
 
-<nav class="d-scn-tabs" aria-label="Scenario">
-    @foreach (var s in Hub.States)
-    {
-        <a class="@(s == S ? "on" : null)" href="@($"desk/audit?case={s.Sc.CaseNumber}")" style="--accent:@s.Sc.Accent">@s.Sc.Icon @s.Sc.Person.Name <span class="d-muted d-small">@s.Sc.CaseNumber</span></a>
-    }
-</nav>
-
 <div class="d-head">
     <h1>Audit · @Sc.Person.Name</h1>
-    <span class="d-pill">@DeskFmt.Plural(S.Recs().Count, "AI recommendation")</span>
+    <select class="d-select" aria-label="Case" value="@Sc.CaseNumber" @onchange="PickCase">
+        @foreach (var s in Hub.States)
+        {
+            <option value="@s.Sc.CaseNumber">@s.Sc.CaseNumber · @s.Sc.Person.Name</option>
+        }
+    </select>
+    <span class="d-pill">@DeskFmt.Plural(S.Recs().Count, "agent recommendation")</span>
     <span class="d-pill">@DeskFmt.Plural(S.Reviews().Count, "human review")</span>
     <span class="d-pill">@DeskFmt.Plural(S.ToolCalls().Count, "tool call")</span>
     <span class="d-pill">@DeskFmt.Plural(S.Redactions().Count, "redaction")</span>
-    <div class="d-actions"><a class="d-btn" href="@RunHref()">Walkthrough</a></div>
+    <div class="d-actions"><a class="d-btn" href="@RunHref()">Workflow</a></div>
 </div>
 
 <section class="d-card d-audit-section" id="recs">
-    <div class="d-card-head"><h2>AI recommendations</h2><span class="d-muted d-small">stored with the model, prompt version and sources, and who accepted, changed or returned them</span></div>
+    <div class="d-card-head"><h2>Agent recommendations</h2><span class="d-muted d-small">stored with the agent, model, prompt version and sources, and who accepted, changed or returned them</span></div>
     <table class="d-table tight">
         <thead><tr><th>Id</th><th>Task</th><th>Agent</th><th>Model</th><th>Prompt</th><th>Completed</th><th>Status</th><th>Sources</th></tr></thead>
         <tbody>
@@ -38,7 +37,7 @@
                             <div class="d-muted d-small">after feedback: @fb</div>
                         }</td>
                     <td>@r.AgentName<div class="d-muted d-small">@r.AgentId@(r.AgentVersion is { } v ? $" v{v}" : "")</div></td>
-                    <td>@r.Model<div class="d-muted d-small">@r.Mode@(r.ResponseId is { } id ? $" · {id[..Math.Min(18, id.Length)]}…" : "")</div></td>
+                    <td>@(r.Mode == "live" ? DeskText.ModelName(r.Model) : "—")<div class="d-muted d-small">@DeskText.RanOn(r.Mode)@(r.ResponseId is { } id ? $" · {id[..Math.Min(18, id.Length)]}…" : "")</div></td>
                     <td class="num">@r.PromptVersion</td>
                     <td class="num">@DeskFmt.Stamp(r.CompletedAt)</td>
                     <td><span class="d-pill @(r.Status switch { "Accepted" or "Applied" or "Considered" => "green", "Overridden" or "Returned" => "orange", "Superseded" => null, _ => "indigo" })">@r.Status</span>@if (r.DecidedBy is { } by)
@@ -82,7 +81,7 @@
                                 <div class="d-small d-sub">Feedback to the agent: @fb</div>
                             }@if (r.Scripted)
                             {
-                                <span class="d-pill sm">scripted</span>
+                                <span class="d-pill sm" title="Completed by a run that completes reviews automatically">auto</span>
                             }</td>
                         <td class="num">@r.RecId</td>
                     </tr>
@@ -120,9 +119,9 @@
     </section>
 
     <section class="d-card" id="decisions">
-        <div class="d-card-head"><h2>Decisions</h2><span class="d-muted d-small">by a person, against the AI recommendation</span></div>
+        <div class="d-card-head"><h2>Decisions</h2><span class="d-muted d-small">by a person, against the agent's recommendation</span></div>
         <table class="d-table tight">
-            <thead><tr><th>Item</th><th>Decision</th><th>AI</th><th>By</th></tr></thead>
+            <thead><tr><th>Item</th><th>Decision</th><th>Recommendation</th><th>By</th></tr></thead>
             <tbody>
                 @foreach (var i in S.Items().Where(i => i.Decision is not null))
                 {
@@ -136,7 +135,7 @@
                             {
                                 <div class="d-small d-sub">@rt</div>
                             }</td>
-                        <td><span class="d-pill @(d.AgreesWithAi ? "green" : "orange")">@(d.AgreesWithAi ? "agrees" : "overrides")</span><div class="d-small d-muted">@d.AiRecommendationId</div></td>
+                        <td><span class="d-pill @(d.AgreesWithAi ? "green" : "orange")">@(d.AgreesWithAi ? "as recommended" : "override")</span><div class="d-small d-muted">@d.AiRecommendationId</div></td>
                         <td class="d-src">@d.By · @DeskFmt.Stamp(d.At)@(d.CoSignedBy is { } cs ? $" · co-signed by {cs}" : d.AwaitingCoSign ? $" · waiting for {d.CoSignNeeded}" : "")</td>
                     </tr>
                 }
@@ -152,7 +151,7 @@
         }
         @foreach (var n in S.Notes())
         {
-            <p><strong>@n.Id → @n.To</strong> · @n.By · @DeskFmt.Stamp(n.At)@(n.AiRecommendationId is { } rec ? $" · from AI recommendation {rec}" : "")</p>
+            <p><strong>@n.Id → @n.To</strong> · @n.By · @DeskFmt.Stamp(n.At)@(n.AiRecommendationId is { } rec ? $" · from recommendation {rec}" : "")</p>
             <p class="d-sub d-small" style="margin:4px 0 10px">@n.Text</p>
         }
         @foreach (var t in S.Tasks())
@@ -203,7 +202,7 @@
 <section class="d-card d-audit-section" id="calls">
     <div class="d-card-head"><h2>Tool calls</h2><span class="d-muted d-small">every MCP tool call and every action on a person's approval</span></div>
     <table class="d-table tight">
-        <thead><tr><th>#</th><th>When</th><th>Call</th><th>Run</th><th>Mode</th><th>Actor</th></tr></thead>
+        <thead><tr><th>#</th><th>When</th><th>Call</th><th>Run</th><th>Via</th><th>Actor</th></tr></thead>
         <tbody>
             @foreach (var c in S.ToolCalls().AsEnumerable().Reverse())
             {
@@ -213,7 +212,7 @@
                     <td class="num">@DeskFmt.Stamp(c.At)</td>
                     <td class="d-calls"><b>@name</b>@args <span class="r">→ @c.Result</span></td>
                     <td class="num">@c.RunId</td>
-                    <td>@c.Mode</td>
+                    <td>@DeskText.Via(c.Mode)</td>
                     <td class="d-src">@c.Actor</td>
                 </tr>
             }
@@ -229,5 +228,10 @@
     {
         FindScenario(CaseParam);
         Found ??= Hub.Active;
+    }
+
+    private void PickCase(ChangeEventArgs e)
+    {
+        if (e.Value?.ToString() is { Length: > 0 } c) Nav.NavigateTo($"desk/audit?case={Uri.EscapeDataString(c)}");
     }
 }

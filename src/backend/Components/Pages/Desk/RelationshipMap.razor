@@ -8,7 +8,7 @@
 @if (Found is null)
 {
     <div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>Relationship map</strong></div>
-    <section class="d-card"><p class="d-empty">No customer "@PersonId". <a href="desk">Pick a scenario.</a></p></section>
+    <section class="d-card"><p class="d-empty">No customer "@PersonId". <a href="desk/run">Open the case list.</a></p></section>
 }
 else
 {
@@ -16,7 +16,7 @@ else
     var link = S.Rec("link")?.As<LinkPayload>();
     <CascadingValue Value="S">
         <div class="d-crumbs">
-            <a href="@PersonHref">Customers</a> /
+            <a href="desk/customers">Customers</a> /
             <a href="@PersonHref">@Sc.Person.Name</a> /
             <strong>Relationship map</strong>
         </div>
@@ -120,7 +120,7 @@ else
                 <section class="d-card">
                     <div class="d-card-head">
                         <h2>Life cover on @Sc.Person.First</h2>
-                        <a class="d-link" href="@($"{CaseHref}/items/{(Sc.Items.FirstOrDefault(i => i.Contractual) ?? Sc.Items[0]).N}")" title="Total cover comes from the rules engine (EXP-01), not the AI">rules engine</a>
+                        <a class="d-link" href="@($"{CaseHref}/items/{(Sc.Items.FirstOrDefault(i => i.Contractual) ?? Sc.Items[0]).N}")" title="Total cover comes from the rules engine (EXP-01), not the agent">rules engine</a>
                     </div>
                     <div class="d-cover-total">
                         <span class="v">@DeskFmt.Compact(g.Exposure.Total)</span>
@@ -158,7 +158,7 @@ else
                 </section>
 
                 <section class="d-card ai">
-                    <div class="d-card-head"><span class="d-ai-pill">Link found</span></div>
+                    <div class="d-card-head"><h2>Link found</h2><AgentTag TaskKey="link" /></div>
                     @if (link is { } l)
                     {
                         <p>@Inline(l.LinkFound)</p>
@@ -229,9 +229,9 @@ else
                     }
                     else
                     {
-                        <p class="d-empty">@(S.RequestArrived ? "The link-finding agent is searching both books…" : "No open request yet.")</p>
+                        <p class="d-empty">@(S.RequestArrived ? "Searching both books for linked records…" : "No open request yet.")</p>
                     }
-                    <AiProv TaskKey="link" Blocked="S.NoteShared" />
+                    <AiProv TaskKey="link" Blocked="S.NoteShared" ShowAgent="false" />
                 </section>
 
                 <section class="d-card">
@@ -325,6 +325,7 @@ else
         if (Sc.OtherPolicies.Count > 0) return $"other:{Sc.OtherPolicies[0].Number}";
         if (Sc.PossibleMatches.Count > 0) return $"match:{Sc.PossibleMatches[0].Id}";
         if (Sc.Applications.Count > 0) return $"app:{Sc.Applications[0].Number}";
+        if (Sc.GroupCovers.Count > 0) return $"group:{Sc.GroupCovers[0].Id}";
         return "person";
     }
 
@@ -350,7 +351,7 @@ else
         foreach (var adv in sc.OtherAdvisers)
             nodes.Add(new($"adviser:{adv.Id}", "advisers", adv.Book, "Adviser", adv.Name, $"{adv.Practice} · {adv.Relationship}", sc.Received.Year, "#4a4f6d", "", "cl"));
         foreach (var app in sc.Applications)
-            nodes.Add(new($"app:{app.Number}", "applications", app.Book, $"Application · {app.Status.ToLowerInvariant()}", app.Number, $"Life {DeskFmt.Compact(app.Life)} · referred · {DeskFmt.Short(app.Lodged)}", app.Lodged.Year, "#ff6a3d", "app", "cl"));
+            nodes.Add(new($"app:{app.Number}", "applications", app.Book, $"Application · {app.Status.ToLowerInvariant()}", app.Number, $"{app.CoverCompact} · {app.Route.Split(" — ")[0].ToLowerInvariant()} · {DeskFmt.Short(app.Lodged)}", app.Lodged.Year, "#ff6a3d", "app", "cl"));
         foreach (var o in sc.OtherPolicies)
             nodes.Add(new($"other:{o.Number}", "policies", o.Book, o.Product, o.Number, $"{o.Cover.Split(" · ")[0]} · {o.Terms}", o.Issued.Year, "#3d2f9e", "app", "cl"));
         foreach (var gc in sc.GroupCovers)
@@ -404,6 +405,8 @@ else
         : Sc.Claims.Any(x => x.Id == record) ? $"claim:{record}"
         : Sc.PossibleMatches.Any(x => x.Id == record) ? $"match:{record}"
         : Sc.OtherPolicies.Any(x => x.Number == record) ? $"other:{record}"
+        : Sc.GroupCovers.Any(x => x.Id == record) ? $"group:{record}"
+        : Sc.Policy.Number == record ? "policy"
         : null;
 
     private IEnumerable<MapEdge> VisibleEdges =>
@@ -493,10 +496,10 @@ else
         var kind = n.Id.Split(':')[0];
         return kind switch
         {
-            "related" => @<p class="d-sub">You can see that a related record exists, but not its details. Your security role doesn't include this record. Dataverse applies this to the map, search and AI alike.</p>,
+            "related" => @<p class="d-sub">You can see that a related record exists, but not its details. Your security role doesn't include this record. The same rule applies to the map, search and the agents.</p>,
             "match" when Sc.PossibleMatches.FirstOrDefault(m => m.Id == id) is { } m => @<div><table class="d-kv"><tr><td>Record</td><td>@m.Id · @m.Record</td></tr><tr><td>Born</td><td>@m.Born</td></tr><tr><td>Place</td><td>@m.Place</td></tr><tr><td>Verdict</td><td><strong>@m.Verdict</strong></td></tr></table><p class="d-small d-muted" style="margin-top:8px">Same name, different person: not linked, not counted in total cover.</p></div>,
             "person" => @<div><p class="d-sub">@Sc.Age · @Sc.Person.Suburb @Sc.Person.State · @Sc.Person.Occupation · income @DeskFmt.Money(Sc.Person.Income). Customer since @Sc.Person.CustomerSince.</p><a class="d-btn sm" style="margin-top:10px" href="@PersonHref">Open customer 360</a></div>,
-            "app" when Sc.Applications.FirstOrDefault(x => x.Number == id) is { } app => @<div><table class="d-kv"><tr><td>Application</td><td>@app.Number · @app.Book</td></tr><tr><td>Life cover</td><td>@DeskFmt.Money(app.Life)</td></tr><tr><td>Status</td><td>@app.Status · @app.Route</td></tr><tr><td>Lodged</td><td>@DeskFmt.Date(app.Lodged)@(Sc.AdviserById(app.AdviserId) is { } adv ? $" by {adv.Name} ({adv.Practice})" : "")</td></tr><tr><td>Note</td><td>@(Sc.NoteTo?.Record == app.Number ? (S.NoteShared ? $"Shared by {People.Sophie.Name}" : "Not shared yet") : "—")</td></tr></table><p class="d-small d-muted" style="margin-top:8px">A @app.Book underwriter assesses this application. You can see the summary through the group-wide linked view.</p></div>,
+            "app" when Sc.Applications.FirstOrDefault(x => x.Number == id) is { } app => @<div><table class="d-kv"><tr><td>Application</td><td>@app.Number · @app.Book</td></tr><tr><td>Cover</td><td>@app.CoverText</td></tr><tr><td>Status</td><td>@app.Status · @app.Route</td></tr><tr><td>Lodged</td><td>@DeskFmt.Date(app.Lodged)@(Sc.AdviserById(app.AdviserId) is { } adv ? $" by {adv.Name} ({adv.Practice})" : "")</td></tr><tr><td>Note</td><td>@(Sc.NoteTo?.Record == app.Number ? (S.NoteShared ? $"Shared by {People.Sophie.Name}" : "Not shared yet") : "—")</td></tr></table><p class="d-small d-muted" style="margin-top:8px">A @app.Book underwriter assesses this application. You can see the summary through the group-wide linked view.</p></div>,
             "other" when Sc.OtherPolicies.FirstOrDefault(x => x.Number == id) is { } o => @<div><table class="d-kv"><tr><td>Policy</td><td>@o.Number · @o.Product (@o.Book)</td></tr><tr><td>Cover</td><td>@o.Cover</td></tr><tr><td>Status</td><td>@o.Status since @DeskFmt.ShortYear(o.Issued)</td></tr><tr><td>Terms</td><td>@o.Terms</td></tr>@if (o.DecisionCase is { } dc)
             {
                 <tr><td>Decision</td><td>@dc</td></tr>

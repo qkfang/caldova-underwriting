@@ -11,7 +11,7 @@
     <section class="d-card" style="max-width:720px">
         <div class="d-row" style="margin-bottom:10px"><span class="d-pill">Person · restricted</span></div>
         <h1 class="d-title" style="margin-bottom:8px">@r.Name · @(r.Relationship?.ToLowerInvariant() ?? "related")</h1>
-        <p class="d-sub">You can see that a related record exists, but not its details. Your security role doesn't include this record. Dataverse applies this to the map, search and AI alike.</p>
+        <p class="d-sub">You can see that a related record exists, but not its details. Your security role doesn't include this record. The same rule applies to the map, search and the agents.</p>
         <p class="d-small d-muted" style="margin-top:12px">Signed in as @People.Sophie.Name · @DeskTools.SophieRole</p>
     </section>
 }
@@ -40,8 +40,8 @@ else if (Found is null && MatchOwner is { } mo)
 else if (Found is null)
 {
     <PageTitle>Customer — Caldova Group</PageTitle>
-    <div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>Customers</strong></div>
-    <section class="d-card"><p class="d-empty">No customer "@PersonId". <a href="desk">Pick a scenario.</a></p></section>
+    <div class="d-crumbs"><a href="desk/customers">Customers</a> / <strong>@PersonId</strong></div>
+    <section class="d-card"><p class="d-empty">No customer "@PersonId". <a href="desk/run">Open the case list.</a></p></section>
 }
 else
 {
@@ -51,7 +51,7 @@ else
     var linked = Sc.Applications.Count + Sc.GroupCovers.Count + Sc.Claims.Count + Sc.OtherPolicies.Count + Sc.Related.Count;
     <PageTitle>@a.Name — Customer 360 · Caldova Group</PageTitle>
     <CascadingValue Value="S">
-        <div class="d-crumbs"><a href="@PersonHref">Customers</a> / <strong>@a.Name</strong></div>
+        <div class="d-crumbs"><a href="desk/customers">Customers</a> / <strong>@a.Name</strong></div>
 
         <section class="d-card d-person">
             <div class="d-avatar-lg">@a.Initials</div>
@@ -69,7 +69,7 @@ else
             </div>
             <div class="d-actions">
                 <a class="d-btn" href="@MapHref">Open relationship map</a>
-                <a class="d-btn" href="@RunHref()">Walkthrough</a>
+                <a class="d-btn" href="@RunHref()">Workflow</a>
                 <a class="d-btn primary" href="@CaseHref">Open underwriting case</a>
             </div>
         </section>
@@ -171,7 +171,7 @@ else
                                     <span class="d-pill cl sq">@app.Book</span>
                                     <div>
                                         <strong>Application @app.Number</strong>
-                                        <div class="d-sub">@DeskFmt.Money(app.Life) life · @app.Status.ToLowerInvariant() · lodged @DeskFmt.Short(app.Lodged)@(Sc.AdviserById(app.AdviserId) is { } adv ? $" by {adv.Name}" : "")</div>
+                                        <div class="d-sub">@app.CoverText · @app.Status.ToLowerInvariant() · lodged @DeskFmt.Short(app.Lodged)@(Sc.AdviserById(app.AdviserId) is { } adv ? $" by {adv.Name}" : "")</div>
                                     </div>
                                 </li>
                             }
@@ -238,7 +238,7 @@ else
             </div>
             <div class="d-c360-side">
                 <section class="d-card ai a-ai">
-                    <div class="d-card-head"><span class="d-ai-pill">What you need to know</span></div>
+                    <div class="d-card-head"><h2>What you need to know</h2><AgentTag TaskKey="link" /></div>
                     @if (link is { } l)
                     {
                         <ul class="d-need">
@@ -260,9 +260,9 @@ else
                     }
                     else
                     {
-                        <p class="d-empty">@(S.RequestArrived ? "The link-finding agent is searching both books…" : "No open request. The link-finding agent runs when a request arrives.")</p>
+                        <p class="d-empty">@(S.RequestArrived ? "Searching both books for linked records…" : "No open request. The Link-finding Agent runs when a request arrives.")</p>
                     }
-                    <AiProv TaskKey="link" Empty="Not run yet." />
+                    <AiProv TaskKey="link" Empty="Not run yet." ShowAgent="false" />
                 </section>
 
                 <section class="d-card a-disc">
@@ -281,7 +281,7 @@ else
                                 <span class="d-tl-dot orange"></span>
                                 <div>
                                     <strong>@Sc.AlterationDisclosure.Title</strong>
-                                    <div class="d-sub">@DeskFmt.ShortYear(Sc.AlterationDisclosure.Date) · reasonable care duty@(S.DisclosureStored ? $" · {Sc.AlterationDisclosure.Answers.Count} answers held as data" : "")</div>
+                                    <div class="d-sub">@DeskFmt.ShortYear(Sc.AlterationDisclosure.Date) · @DeskText.DutyShort(Sc.AlterationDisclosure)@(S.DisclosureStored ? $" · {Sc.AlterationDisclosure.Answers.Count} answers held as data" : "")</div>
                                 </div>
                             </div>
                         }

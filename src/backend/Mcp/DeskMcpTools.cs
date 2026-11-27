@@ -65,7 +65,7 @@ public class DeskMcpTools
         J(_tools.Create(S(runId, caseNumber), table, n, title, kind, basis, summary, ToolCtx.Mcp(runId)));
 
     [McpServerTool(Name = "dataverse_searchDecisions"),
-     Description("Search past underwriting decisions across both books for comparable cases (e.g. 'lumbar exclusion review', 'build loading review', 'smoker status review', 'treated blood pressure terms', 'diving exclusion review'): how many, how they went, and each one's summary.")]
+     Description("Search past underwriting decisions across both books for comparable cases (e.g. 'lumbar exclusion review', 'build loading review', 'smoker status review', 'treated blood pressure terms', 'diving exclusion review', 'aviation exclusion review', 'mental health exclusion review', 'diabetes loading review', 'occupation class change'): how many, how they went, and each one's summary.")]
     public string SearchDecisions(
         [Description("What kind of decision, e.g. 'lumbar exclusion review'")] string topic,
         [Description(RunIdHelp)] string? runId = null,
@@ -96,7 +96,7 @@ public class DeskMcpTools
         J(_tools.ScreenGenetic(S(runId, caseNumber), documentId, ToolCtx.Mcp(runId)));
 
     [McpServerTool(Name = "manual_lookup"),
-     Description("Look up a rule in either book's underwriting manual or the policy terms, e.g. 'NV-2012 · MSK-07', 'CL-2023 · MSK-04', 'BUILD-NV-02', 'NV-2012 · SMK-03', 'NV-2012 · CVS-03', 'NV-2012 · PUR-04', 'GIO-05', 'REIN-03', 'FIN-NV-03', 'EXP-01', 'TRT-NV-2012'.")]
+     Description("Look up a rule in either book's underwriting manual or the policy terms, e.g. 'NV-2012 · MSK-07', 'CL-2023 · MSK-04', 'BUILD-NV-02', 'NV-2012 · SMK-03', 'NV-2012 · CVS-03', 'NV-2012 · PUR-04', 'NV-2012 · PUR-07', 'NV-2012 · MH-04', 'NV-2012 · END-02', 'NV-2012 · OCC-03', 'GIO-05', 'REIN-03', 'ALT-04', 'FIN-NV-03', 'EXP-01', 'TRT-NV-2012'.")]
     public string LookupRule(
         [Description("Rule id")] string ruleId,
         [Description(RunIdHelp)] string? runId = null,
@@ -104,9 +104,9 @@ public class DeskMcpTools
         J(_tools.LookupRule(S(runId, caseNumber), ruleId, ToolCtx.Mcp(runId)));
 
     [McpServerTool(Name = "rules_evaluate"),
-     Description("Run the rules engine (rules as versioned data) on the case. ruleSet 'NV-GIO-2012' evaluates the guaranteed insurability option and 'NV-REIN' reinstatement of a lapsed policy (both contractual); 'guidelines' evaluates total life cover across both books (EXP-01), the Northvale financial guideline (FIN-NV-03) and the treaty (TRT-NV-2012); 'MSK', 'BUILD', 'SMK', 'CVS' and 'PUR' evaluate the back, build, smoker-status, blood-pressure and diving rules in both books' manuals. The engine produces every figure — quote them, never calculate your own.")]
+     Description("Run the rules engine (rules as versioned data) on the case. ruleSet 'NV-GIO-2012' evaluates the guaranteed insurability option, 'NV-REIN' reinstatement of a lapsed policy and 'NV-ALT' reducing or cancelling cover (all contractual); 'guidelines' evaluates total life cover across both books (EXP-01), the Northvale financial guideline (FIN-NV-03) and the treaty (TRT-NV-2012); 'MSK', 'BUILD', 'SMK', 'CVS', 'PUR', 'MH', 'END' and 'OCC' evaluate the back, build, smoker-status, blood-pressure, pursuits (diving and private flying), mental health, diabetes and occupation-class rules in both books' manuals. The engine produces every figure — quote them, never calculate your own.")]
     public string Evaluate(
-        [Description("'NV-GIO-2012', 'NV-REIN', 'guidelines', 'MSK', 'BUILD', 'SMK', 'CVS' or 'PUR'")] string ruleSet,
+        [Description("'NV-GIO-2012', 'NV-REIN', 'NV-ALT', 'guidelines', 'MSK', 'BUILD', 'SMK', 'CVS', 'PUR', 'MH', 'END' or 'OCC'")] string ruleSet,
         [Description("What-if: count pending applications (default true)")] bool? countPending = null,
         [Description("What-if: count group cover at 50% (default false)")] bool? groupAt50 = null,
         [Description("What-if: the increase requested in dollars (default: the amount on the request)")] decimal? increase = null,
@@ -117,7 +117,7 @@ public class DeskMcpTools
     [McpServerTool(Name = "rules_getRuleSet"),
      Description("Read a rule set's versions as stored in the Rule Version table: for 'FIN-NV' the live version, the draft and Caldova Life's FIN-CL for comparison; otherwise the rule set's rules.")]
     public string GetRuleSet(
-        [Description("Rule set id, e.g. 'FIN-NV', 'NV-GIO-2012', 'NV-REIN', 'MSK'")] string ruleSetId,
+        [Description("Rule set id, e.g. 'FIN-NV', 'NV-GIO-2012', 'NV-REIN', 'NV-ALT', 'MSK', 'MH'")] string ruleSetId,
         [Description(RunIdHelp)] string? runId = null) =>
         J(_tools.GetRuleSet(S(runId, null), ruleSetId, ToolCtx.Mcp(runId)));
 

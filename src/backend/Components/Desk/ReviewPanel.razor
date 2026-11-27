@@ -1,4 +1,4 @@
-@* The human side of a walkthrough step: who reviews the agent's work, what
+@* The human side of a workflow step: who reviews the agent's work, what
    they decide (confirm, share, decide, co-sign, approve, send back), the
    option to return the work to the agent with feedback, and every review
    recorded on the step. *@
@@ -129,7 +129,14 @@
         case "agent" when st.Item is { } n:
             @if (Status.Rec is null && S.Item(n)?.Decision is null)
             {
-                <p class="d-empty">@(Status.State == StepState.Running ? "The agent is working on its recommendation." : "Run the agent first — or decide without it on the item's page.")</p>
+                @if (Status.State == StepState.Running)
+                {
+                    <div class="d-rec-line"><AgentTag TaskKey="@($"item{n}")" /> <span class="d-muted">is preparing its recommendation…</span></div>
+                }
+                else
+                {
+                    <p class="d-empty">Run the agent first — or decide without it on the item's page.</p>
+                }
             }
             else
             {
@@ -244,7 +251,7 @@
                         @r.Choice@(r.Reason is { } why ? $" — {why}" : "")
                         @if (r.Scripted)
                         {
-                            <span class="d-pill" title="Recorded by an end-to-end run following the scenario's script">scripted</span>
+                            <span class="d-pill" title="Completed by a run that completes reviews automatically">auto</span>
                         }
                     </div>
                     @if (r.Feedback is { } fb)
@@ -289,7 +296,7 @@
         <details class="d-return">
             <summary>Return to the agent with feedback</summary>
             <textarea class="d-textarea" @bind="Feedback" placeholder="What the agent should change — it goes into the agent's prompt"></textarea>
-            <button type="button" class="d-btn sm" style="margin-top:6px" @onclick="() => Return(task)">Return and run again@(LiveRuns && Live ? " (live)" : "")</button>
+            <button type="button" class="d-btn sm" style="margin-top:6px" @onclick="() => Return(task)">Return and run again</button>
         </details>
     };
 

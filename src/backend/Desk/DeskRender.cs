@@ -103,7 +103,7 @@ public static class DeskRender
             sb.AppendLine().AppendLine("**Guardrail corrections**").AppendLine();
             foreach (var n in rec.GuardNotes) sb.AppendLine($"- {n}");
         }
-        sb.AppendLine().AppendLine($"_AI recommendation {rec.Id} on {sc.CaseNumber} · {(rec.Mode == "live" ? rec.Model : "offline replay")} · {rec.PromptVersion} · [see it on the desk]({ScreenFor(sc, rec.Task)})_");
+        sb.AppendLine().AppendLine($"_Recommendation {rec.Id} on {sc.CaseNumber} · {(rec.Mode == "live" ? rec.Model.Replace(" (Foundry)", "") : "rules engine")} · {rec.PromptVersion} · [see it on the desk]({ScreenFor(sc, rec.Task)})_");
         return sb.ToString();
     }
 }

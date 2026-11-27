@@ -8,10 +8,10 @@ namespace CaldovaUnderwriting.App.Components.Desk;
 
 /// <summary>
 /// Base for the desk's interactive screens and panels. Each screen shows one
-/// scenario's case: a page finds it from its route, and its panels get it as a
-/// cascading value. The desk's state is shared (agents work in the background,
-/// other people act on the case), so every screen re-renders when its
-/// scenario changes — or, for screens that show every scenario, when any does.
+/// case: a page finds it from its route, and its panels get it as a cascading
+/// value. The desk's state is shared (agents work in the background, other
+/// people act on the case), so every screen re-renders when its case changes
+/// — or, for screens that list every case, when any does.
 /// </summary>
 public abstract class DeskComponent : ComponentBase, IDisposable
 {
@@ -95,7 +95,7 @@ public abstract class DeskComponent : ComponentBase, IDisposable
 
     protected string RunHref(string? step = null) => $"desk/run/{Sc.Key}{(step is null ? "" : $"?step={step}")}";
 
-    /// <summary>The walkthrough step a task's result belongs to.</summary>
+    /// <summary>The workflow step a task's result belongs to.</summary>
     protected static string StepFor(string task) => task switch
     {
         "letter" or "close" => "close",
@@ -135,7 +135,37 @@ public static partial class DeskText
 
     public static string Ago(DateTimeOffset at) => DeskFmt.Stamp(at);
 
+    /// <summary>"gpt-5.5 (Foundry)" → "gpt-5.5".</summary>
+    public static string ModelName(string model) => model.Replace(" (Foundry)", "", StringComparison.Ordinal);
+
+    /// <summary>Where an agent run ran: on Microsoft Foundry (a model call), or in the rules engine from the case's records.</summary>
+    public static string RanOn(string mode) => mode == "live" ? "Microsoft Foundry" : "Rules engine";
+
+    /// <summary>How a tool call was made, for the audit: by an agent through MCP, in an agent's tool plan, for an agent's prompt, or by a person or the workflow.</summary>
+    public static string Via(string mode) => mode switch
+    {
+        "live" => "MCP",
+        "offline" => "tool plan",
+        "prefetch" => "for the prompt",
+        "rules" => "rules studio",
+        _ => mode,
+    };
+
     public static string Cap(string s) => s.Length == 0 || char.IsUpper(s[0]) ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
+    /// <summary>"3 questions under the duty to take reasonable care", or the declaration that applied.</summary>
+    public static string DisclosureLine(DeskScenario sc)
+    {
+        var d = sc.AlterationDisclosure;
+        return IsReasonableCare(d)
+            ? $"{DeskFmt.Plural(d.Questions, "question")} under the duty to take reasonable care"
+            : $"{DeskFmt.Plural(d.Questions, "question")} · {d.Duty.ToLowerInvariant()}";
+    }
+
+    /// <summary>"reasonable care duty" or the declaration's own name, for the disclosure history.</summary>
+    public static string DutyShort(DisclosureSet d) => IsReasonableCare(d) ? "reasonable care duty" : d.Duty.Split(" (")[0].ToLowerInvariant();
+
+    private static bool IsReasonableCare(DisclosureSet d) => d.Duty.StartsWith("Reasonable care", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>"Remove exclusion" → "remove".</summary>
     public static string Verb(string outcome) => outcome.Split(' ')[0].ToLowerInvariant();

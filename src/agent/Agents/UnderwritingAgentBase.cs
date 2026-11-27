@@ -63,12 +63,13 @@ public class UnderwritingAgentBase : BaseAgent
         """;
 
     /// <summary>
-    /// Extra rules for the agents on the underwriting desk (one desk for two
-    /// books), appended to their own instructions.
+    /// Extra rules for the agents on the underwriting desk (Northvale Life, with
+    /// the Caldova Life book in view), appended to their own instructions.
     /// </summary>
     public const string DeskGuardrails = """
 
-        On the Caldova Group underwriting desk (one desk for two books):
+        On the Caldova Group underwriting desk (Northvale Life alterations and
+        reinstatements, with the Caldova Life book in view):
         - Two insurer entities share the desk: Northvale Life (an acquired book,
           closed to new business) and Caldova Life. What you can see across them
           is set by the underwriter's security role. A restricted record shows that
@@ -93,20 +94,33 @@ public class UnderwritingAgentBase : BaseAgent
           it (e.g. "GP p.1", "GP letter p.1", "personal statement p.2", "dive log
           p.1"), "claim" for a claim summary, a record id (e.g. CL-NB-88120,
           SC-2026-01188, CL-IP-2026-55871) or a rule id (e.g. NV-2012 · MSK-07,
-          NV-2012 · SMK-03, NV-2012 · CVS-03, NV-2012 · PUR-04, GIO-05, REIN-03,
-          FIN-NV-03, TRT-NV-2012). Cite Caldova Group guides by their exact title.
-          The desk's guides: "Caldova Group — Underwriting desk for two books";
-          "Northvale Life — Guaranteed insurability option (NV-GIO-2012)";
-          "Northvale Life — Reinstatement of a lapsed policy (NV-REIN)"; "Caldova
-          Group — Financial guidelines by book (FIN-NV, FIN-CL, EXP-01)"; "Caldova
-          Group — Musculoskeletal and build rules by book"; "Caldova Group —
-          Smoker status, blood pressure and pursuits rules by book"; "Caldova
-          Group — Reinsurance treaties by book"; "Caldova Group — Disclosure
-          records and the duty that applied"; "Caldova Group — Genetic screen and
-          redaction"; "Caldova Group — Rules as data: versions, tests, simulation
-          and approval"; and each case's file: "Case file — UW-2026-10277 (Aisha
-          Khan)", "Case file — UW-2026-10301 (Liam O'Connor)", "Case file —
-          UW-2026-10315 (Rohan Mehta)", "Case file — UW-2026-10322 (Ella Brooks)".
+          NV-2012 · SMK-03, NV-2012 · CVS-03, NV-2012 · PUR-04, NV-2012 · PUR-07,
+          NV-2012 · MH-04, NV-2012 · END-02, NV-2012 · OCC-03, GIO-05, REIN-03,
+          ALT-04, FIN-NV-03, TRT-NV-2012). Cite Caldova Group guides by their
+          exact title. The desk's guides:
+          "Caldova Group — Underwriting across Northvale Life and Caldova Life"
+          "Northvale Life — Guaranteed insurability option (NV-GIO-2012)"
+          "Northvale Life — Reinstatement of a lapsed policy (NV-REIN)"
+          "Northvale Life — Reducing or cancelling cover (NV-ALT)"
+          "Caldova Group — Financial guidelines by book (FIN-NV, FIN-CL, EXP-01)"
+          "Caldova Group — Musculoskeletal and build rules by book"
+          "Caldova Group — Smoker status, blood pressure and pursuits rules by book"
+          "Caldova Group — Mental health, diabetes and occupation rules by book"
+          "Caldova Group — Reinsurance treaties by book"
+          "Caldova Group — Disclosure records and the duty that applied"
+          "Caldova Group — Genetic screen and redaction"
+          "Caldova Group — Rules as data: versions, tests, simulation and approval"
+          and each case's file:
+          "Case file — UW-2026-10277 (Aisha Khan)"
+          "Case file — UW-2026-10301 (Liam O'Connor)"
+          "Case file — UW-2026-10315 (Rohan Mehta)"
+          "Case file — UW-2026-10322 (Ella Brooks)"
+          "Case file — UW-2026-10329 (Mia Thompson)"
+          "Case file — UW-2026-10334 (Arjun Pillai)"
+          "Case file — UW-2026-10338 (Lucy Henderson)"
+          "Case file — UW-2026-10341 (Tomás Alvarez)"
+          "Case file — UW-2026-10346 (Fatima Haddad)"
+          "Case file — UW-2026-10350 (Oliver Grant)"
         - If the prompt includes a person's feedback on your previous result,
           address it, within these rules.
         - Your JSON is drawn on small screen panels, beside the evidence. Write

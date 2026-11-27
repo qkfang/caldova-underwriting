@@ -1,0 +1,21 @@
+{
+  "id": "case-uw-2026-10350",
+  "title": "Case file — UW-2026-10350 (Oliver Grant)",
+  "category": "Case file",
+  "caseNumber": "UW-2026-10350",
+  "owner": "Underwriting desk",
+  "content": "Case UW-2026-10350: an alteration request on Northvale Protect (2008) policy NV-LT-2008-061904, received Fri 27 Nov 2026 from Neil Prentice (Mary Valley Financial, ADV-NV-1206, adviser since 2008). Worked on the underwriting desk by Sophie Turner, Senior Underwriter.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\nLife insured and owner: Oliver Grant, born 30 Jul 1968 (58), Gympie QLD, beef cattle farmer and owner of Grant Pastoral Co. (since 1995), income on file $150,000, customer since 2008.\nPolicy (issued 19 Aug 2008, standard terms): Life $700,000, TPD any occupation $400,000, Trauma $200,000. Premiums are paid monthly on the 19th; the next is due Sat 19 Dec 2026. No assignment or third-party interest is noted.\nRequest (one decision item):\n1. Cancel the trauma cover of $200,000 — the premiums have become hard to justify; life and TPD cover continue unchanged. The owner signed on Wed 25 Nov 2026 and wants the change from the next premium due date. Contractual: NV-ALT (policy terms cl. 11), with the group's replacement check (ALT-04).\nDocuments: alteration form with the owner's declaration, policy schedule (anniversary 19 Aug 2026). Every document is screened for genetic test content before review: nothing withheld.\nLinked records (Caldova Life): new application CL-NB-88431 for trauma cover of $200,000, lodged Fri 20 Nov 2026 by a different adviser, Bianca Moore (Sunshine Coast Risk Advice, ADV-CL-6630), and referred with a GP report requested — not yet decided. It would replace the cover he's asked Northvale to cancel. Trauma cover doesn't count towards total life cover. No claim in either book.\nRules engine results: ALT-01–03 pass — the owner signed the request, no third-party interest is noted, and the change would apply from the next premium due date, Sat 19 Dec 2026. ALT-04 flags that the cover is being replaced by cover still being underwritten (CL-NB-88431), so the outcome is to confirm with the adviser first. Total life cover on his life $700,000, within the Northvale guideline of $1,200,000 (8 × income): life cover isn't changing.\nDecisions on the case: Sophie shares a replacement note with the Caldova Life new business underwriter on CL-NB-88431: the desk is confirming with his Northvale adviser before cancelling, so the trauma cover stays in force while the application is assessed. She holds the cancellation, with a follow-up task to confirm with Neil Prentice and keep the trauma cover until CL-NB-88431 is decided. The letter to Neil Prentice asks him to confirm with Oliver that he still wants the cover cancelled now and recommends keeping it until any new cover is in place; it doesn't mention the other adviser's application. Nothing on the policy changes until the adviser confirms; once he does, the cover is cancelled from the next premium due date after that. Cover that's cancelled can only be restored with a new application and full underwriting.\nDisclosure: no health questions — the owner's declaration (the change from the next premium due date: yes; anyone else with an interest in the policy: no) is recorded with its exact wording. His original 2008 application's 35 answers are held as data under the duty of disclosure.",
+  "tags": [
+    "case-file",
+    "uw-2026-10350",
+    "oliver-grant",
+    "alteration",
+    "northvale-life",
+    "cancel-cover",
+    "trauma",
+    "replacement-check",
+    "linked-application",
+    "owners-declaration"
+  ],
+  "lastUpdated": "2026-11-27T00:00:00Z"
+}

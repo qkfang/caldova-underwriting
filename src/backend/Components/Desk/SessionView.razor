@@ -1,5 +1,5 @@
-@* One agent session in the walkthrough: what the agent did (its timeline of
-   events and MCP tool calls, its live output and the Foundry response
+@* One agent session in a case's workflow: what the agent did (its timeline of
+   events and MCP tool calls, its streaming output and the Foundry response
    items), its result, the prompt it got, its raw output and its
    instructions. *@
 @inherits DeskComponent
@@ -20,7 +20,7 @@
         <select class="d-select sm" style="margin-left:auto" aria-label="Run" value="@run?.Id" @onchange="e => RunId = e.Value?.ToString()">
             @foreach (var r in Runs.AsEnumerable().Reverse())
             {
-                <option value="@r.Id">@r.Id · @r.Mode · @(r.Active ? "running" : r.RecId ?? r.Status)@(r.Feedback is not null ? " · after feedback" : "")</option>
+                <option value="@r.Id">@r.Id · @DeskText.RanOn(r.Mode) · @(r.Active ? "processing" : r.RecId ?? r.Status)@(r.Feedback is not null ? " · after feedback" : "")</option>
             }
         </select>
     }
@@ -38,9 +38,9 @@
             {
                 <div class="d-meta">
                     <div><span>Agent</span><strong>@profile?.Icon @profile?.Name</strong><em>supports @profile?.Persona · <code>@profile?.AgentId</code></em></div>
-                    <div><span>Mode</span><strong>@(run.Mode == "live" ? "Live on Foundry" : "Offline replay")</strong><em>@(run.Mode == "live" ? $"{Runner.Model}{(rec?.AgentVersion is { } v ? $" · agent v{v}" : "")}" : "same records and rules engine")</em></div>
-                    <div><span>Run</span><strong>@run.Id</strong><em>@DeskFmt.Stamp(run.StartedAt)@(run.EndedAt is { } end ? $" · {DeskFmt.Seconds(end - run.StartedAt)}" : " · running")@(run.Attempts > 1 ? $" · attempt {run.Attempts}" : "")</em></div>
-                    <div><span>Result</span><strong>@(rec?.Id ?? "—")</strong><em>@(rec is null ? run.Active ? "working…" : "no result" : $"{rec.Status} · {rec.PromptVersion}")</em></div>
+                    <div><span>Ran on</span><strong>@DeskText.RanOn(run.Mode)</strong><em>@(run.Mode == "live" ? $"{Runner.Model}{(rec?.AgentVersion is { } v ? $" · agent v{v}" : "")}" : "the case's records · no model call")</em></div>
+                    <div><span>Run</span><strong>@run.Id</strong><em>@DeskFmt.Stamp(run.StartedAt)@(run.EndedAt is { } end ? $" · {DeskFmt.Seconds(end - run.StartedAt)}" : " · processing")@(run.Attempts > 1 ? $" · attempt {run.Attempts}" : "")</em></div>
+                    <div><span>Result</span><strong>@(rec?.Id ?? "—")</strong><em>@(rec is null ? run.Active ? "processing…" : "no result" : $"{rec.Status} · {rec.PromptVersion}")</em></div>
                 </div>
                 @if (run.Feedback is { } fb)
                 {
@@ -65,7 +65,7 @@
                                             <span class="d-calls-inline"><b>@name</b>@args <span class="r">→ @call.Result</span></span>
                                             @if (call.Mode is "approval" or "prefetch" or "workflow")
                                             {
-                                                <span class="d-muted d-small"> · @call.Mode</span>
+                                                <span class="d-muted d-small"> · @DeskText.Via(call.Mode)</span>
                                             }
                                         }
                                         else
@@ -76,19 +76,19 @@
                             }
                             @if (run.Active)
                             {
-                                <li class="live"><span class="t">now</span><span class="ic"><span class="d-spin"></span></span><span class="x">Working…</span></li>
+                                <li class="live"><span class="t">now</span><span class="ic"><span class="d-spin"></span></span><span class="x">@profile?.Name processing…</span></li>
                             }
                         </ol>
                     </div>
                     <div>
-                        <p class="d-label">@(run.Active ? "Live output" : "Output")</p>
+                        <p class="d-label">@(run.Active ? "Output (streaming)" : "Output")</p>
                         <pre class="d-stream @(run.Active ? "live" : null)">@(S.Stream(run.Id) ?? (rec?.RunId == run.Id ? rec.RawText : ""))@if (run.Active)
                             {
                                 <span class="cursor">▍</span>
                             }</pre>
                         @if (rec?.Items is { Count: > 0 } items && rec.RunId == run.Id)
                         {
-                            <p class="d-label" style="margin-top:8px">@(rec.Mode == "live" ? "Foundry response items" : "Replay")</p>
+                            <p class="d-label" style="margin-top:8px">@(rec.Mode == "live" ? "Foundry response items" : "Rules engine run")</p>
                             <div>
                                 @foreach (var it in items)
                                 {
@@ -125,7 +125,7 @@
         case "prompt":
             @if (((rec?.RunId == run?.Id ? rec?.Prompt : null) ?? run?.Prompt) is { } prompt)
             {
-                <p class="d-sub d-small" style="margin-bottom:6px">@(run?.Mode == "live" ? "Sent to the Foundry agent." : "Offline runs replay the tool plan; this is the prompt a live run sends.")</p>
+                <p class="d-sub d-small" style="margin-bottom:6px">@(run?.Mode == "live" ? "Sent to the Foundry agent." : "The rules engine built this result from the case's records, without a model call. This is the prompt the agent receives.")</p>
                 <pre class="d-pre">@prompt</pre>
             }
             else if (Status.Step.Task is { } task && DeskTasks.IsTask(Sc, task))

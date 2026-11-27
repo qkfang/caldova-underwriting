@@ -1,7 +1,7 @@
-@* A person's decision on one decision item: the item's outcomes (the AI's
-   suggestion marked, outcomes the rules engine rules out disabled, outcomes
+@* A person's decision on one decision item: the item's outcomes (the agent's
+   recommendation marked, outcomes the rules engine rules out disabled, outcomes
    above the underwriter's authority flagged), the reason when not following
-   the AI, an optional review task, the calls the desk runs on approval — and,
+   the recommendation, an optional review task, the calls the desk runs on approval — and,
    when an outcome needs it, the Chief Underwriter's co-signature. *@
 @inherits DeskComponent
 
@@ -21,7 +21,7 @@ else if (Item.Decision is { AwaitingCoSign: true } pending)
         <span class="d-pill amber">Co-signature needed</span>
     </div>
     <p>
-        @pending.By chose <strong>@pending.Outcome</strong>@(pending.AgreesWithAi ? " (agrees with the AI)" : $" (overrides the AI: {pending.Reason})").
+        @pending.By chose <strong>@pending.Outcome</strong>@(pending.AgreesWithAi ? " (as recommended)" : $" (override: {pending.Reason})").
         <span class="d-sub">@pending.CoSignWhy</span>
     </p>
     @if (line.Option(pending.Outcome)?.Calls is { Count: > 0 } calls)
@@ -58,10 +58,10 @@ else if (Item.Decision is { } d)
     <div class="d-decided">
         <div class="d-row">
             <span class="d-pill green">✓ @d.Outcome</span>
-            <span class="d-pill @(d.AgreesWithAi ? "green" : "orange")">@(d.AgreesWithAi ? "agrees with AI" : "overrides AI")</span>
+            <span class="d-pill @(d.AgreesWithAi ? "green" : "orange")">@(d.AgreesWithAi ? "as recommended" : "override")</span>
             @if (d.Scripted)
             {
-                <span class="d-pill" title="Recorded by an end-to-end run following the scenario's script">scripted</span>
+                <span class="d-pill" title="Completed by a run that completes reviews automatically">auto</span>
             }
         </div>
         @if (d.Reason is { } why)
@@ -71,7 +71,7 @@ else if (Item.Decision is { } d)
         }
         <p class="d-sub d-small" style="margin-top:8px">
             @d.By · @DeskFmt.Stamp(d.At)@(d.CoSignedBy is { } cs ? $" · co-signed by {cs} · {DeskFmt.Stamp(d.CoSignedAt!.Value)}" : "") ·
-            stored against AI recommendation @(d.AiRecommendationId ?? "—")
+            stored against recommendation @(d.AiRecommendationId ?? "—")
         </p>
         @if (d.ReviewTask && line.ReviewTaskLine is { } rt)
         {
@@ -85,14 +85,18 @@ else if (Item.Decision is { } d)
 }
 else
 {
-    <div class="d-ai-line">
-        @if (Ai is { } ai)
+    <div class="d-rec-line">
+        @if (Running($"item{N}"))
         {
-            <span class="d-ai-pill">AI suggests</span> <strong>@ai</strong> <span class="d-muted d-small">@Rec?.Id · @(Rec?.Mode == "live" ? "live" : "offline")</span>
+            <AgentTag TaskKey="@($"item{N}")" /> <span class="d-muted">is preparing its recommendation…</span>
+        }
+        else if (Ai is { } ai)
+        {
+            <AgentTag TaskKey="@($"item{N}")" /> <span>recommends</span> <strong>@ai</strong> <span class="d-muted d-small">@Rec?.Id</span>
         }
         else
         {
-            <span class="d-muted">@(Running($"item{N}") ? "The agent is working on its recommendation…" : "No AI recommendation yet: you can still decide.")</span>
+            <span class="d-muted">No recommendation yet: you can still decide.</span>
         }
     </div>
     <div class="d-opts" role="radiogroup" aria-label="@($"Outcome for item {N}")">
@@ -104,11 +108,7 @@ else
                 <span class="t">@o.Outcome</span>
                 @if (o.Outcome == Ai)
                 {
-                    <span class="d-ai-pill">AI</span>
-                }
-                @if (ShowScript && o.Outcome == line.Script.Choice)
-                {
-                    <span class="d-pill" title="What @People.Sophie.First decides in the scenario">scenario</span>
+                    <span class="d-rec-pill">Recommended</span>
                 }
                 @if (People.Rank(o.Authority) > People.Rank(People.Sophie.Level))
                 {
@@ -125,7 +125,7 @@ else
     {
         @if (Ai is not null && chosen.Outcome != Ai)
         {
-            <label class="d-label" for="@($"why-{N}")">Why you're not following the AI (required — stored against @(Rec?.Id ?? "the recommendation"))</label>
+            <label class="d-label" for="@($"why-{N}")">Why you're not following the recommendation (required — stored against @(Rec?.Id ?? "it"))</label>
             <textarea id="@($"why-{N}")" class="d-textarea" @bind="Reason" placeholder="Why the evidence supports a different outcome"></textarea>
         }
         @if (line.ReviewTask is { } rtask)
@@ -154,10 +154,6 @@ else
     }
     <div class="d-row" style="margin-top:12px">
         <button type="button" class="d-btn primary" disabled="@(Chosen is null)" @onclick="Decide">Record decision</button>
-        @if (ShowScript && line.Option(line.Script.Choice) is { } scripted && scripted.IsAvailable(S) && Selected != scripted.Outcome)
-        {
-            <button type="button" class="d-btn ghost" @onclick="UseScript" title="Pre-fill what @People.Sophie.First decides in the scenario">Use the scenario's decision</button>
-        }
     </div>
 }
 
@@ -165,9 +161,6 @@ else
 
 @code {
     [Parameter, EditorRequired] public int N { get; set; }
-
-    /// <summary>Offers the scenario's own decision as a pre-fill.</summary>
-    [Parameter] public bool ShowScript { get; set; } = true;
 
     private string? Selected { get; set; }
     private string Reason { get; set; } = "";
@@ -199,15 +192,6 @@ else
         Selected = outcome;
         var line = Line!;
         ReviewTask = outcome == line.Script.Choice && line.Script.ReviewTask;
-        if (outcome == line.Script.Choice && string.IsNullOrWhiteSpace(Reason) && line.Script.Reason is { } r && outcome != Ai) Reason = r;
-    }
-
-    private void UseScript()
-    {
-        var line = Line!;
-        Selected = line.Script.Choice;
-        Reason = line.Script.Reason ?? (Ai is not null && Ai != line.Script.Choice ? "" : Reason);
-        ReviewTask = line.Script.ReviewTask;
     }
 
     private void Decide()

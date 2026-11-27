@@ -2,10 +2,10 @@ namespace CaldovaUnderwriting.App.Desk;
 
 public enum ItemKind
 {
-    /// <summary>A right the policy gives (an insurability option, reinstatement): decided by its conditions.</summary>
+    /// <summary>A right the policy gives (an insurability option, reinstatement, reducing or cancelling cover): decided by its conditions.</summary>
     Contractual,
 
-    /// <summary>An underwriting judgement on evidence (an exclusion, a loading, smoker status, pursuits).</summary>
+    /// <summary>An underwriting judgement on evidence (an exclusion, a loading, smoker status, occupation, pursuits).</summary>
     Judgement,
 }
 
@@ -73,6 +73,17 @@ public record BloodPressureFacts(int Systolic, int Diastolic, int Medications, b
 
 public record DivingFacts(int DeepestBeforeM, int DeepestNowM, int RecreationalSince, bool Technical, bool Incidents);
 
+public record AviationFacts(string Licence, DateOnly Licensed, int HoursAtIssue, int HoursNow, bool Aerobatics, bool Incidents);
+
+public record MentalHealthFacts(string Condition, int Episodes, int EpisodeYear, DateOnly TreatmentEnded, bool TimeOffSince, bool Hospitalised, bool CurrentTreatment, bool FullDuties);
+
+public record OccupationFacts(string From, string FromClass, string To, DateOnly StartedNewRole, int DeskPercent, bool ManualWork, bool EmployerConfirms);
+
+public record DiabetesFacts(DateOnly Diagnosed, decimal HbA1cAtIssue, decimal HbA1cAverage, int MonthsUnder7, string Treatment, bool Insulin, bool Complications);
+
+/// <summary>A request to reduce or cancel cover: which benefit, when the owner signed it, and when it would take effect.</summary>
+public record AlterationFacts(string Change, string Benefit, decimal Amount, DateOnly Signed, DateOnly NextPremiumDue, string? InterestNoted = null);
+
 /// <summary>One line of the request, split by intake into a decision item with its own rules, evidence and outcome.</summary>
 public sealed record ScenarioItem
 {
@@ -118,20 +129,17 @@ public sealed record ScenarioItem
 public sealed record LinkTarget(string Record, string Label, string Audience);
 
 /// <summary>
-/// One underwriting desk scenario: a Northvale Life request on one person,
+/// One case on the underwriting desk: a Northvale Life request on one person,
 /// with everything linked to them in both books, the documents, the decision
-/// items and their rules, the agents' offline results and what the people on
-/// the desk decide. Pick one on the desk and walk it through, step by step.
+/// items and their rules, the agents' offline results and the decisions the
+/// people on the desk record when a run completes reviews automatically.
 /// </summary>
 public sealed class DeskScenario
 {
     public required string Key { get; init; }
+
+    /// <summary>A short summary of the request, for page titles and case pickers.</summary>
     public required string Title { get; init; }
-    public required string Tagline { get; init; }
-    public required string Icon { get; init; }
-    public required string Accent { get; init; }
-    public required IReadOnlyList<string> Shows { get; init; }
-    public required string Outcome { get; init; }
     public required string RequestType { get; init; }
     public required string LinkFlag { get; init; }
 
@@ -163,11 +171,16 @@ public sealed class DeskScenario
 
     public GioFacts? Gio { get; init; }
     public ReinstatementFacts? Reinstatement { get; init; }
+    public AlterationFacts? Alteration { get; init; }
     public MskFacts? Msk { get; init; }
     public BuildFacts? Build { get; init; }
     public SmokerFacts? Smoker { get; init; }
     public BloodPressureFacts? BloodPressure { get; init; }
     public DivingFacts? Diving { get; init; }
+    public AviationFacts? Aviation { get; init; }
+    public MentalHealthFacts? MentalHealth { get; init; }
+    public OccupationFacts? Occupation { get; init; }
+    public DiabetesFacts? Diabetes { get; init; }
 
     public required Func<DeskState, LinkPayload> OfflineLink { get; init; }
     public LinkTarget? NoteTo { get; init; }
@@ -178,6 +191,14 @@ public sealed class DeskScenario
     /// <summary>The case exposes a rules gap, and the walkthrough ends in the rules studio.</summary>
     public bool RulesChange { get; init; }
 
+    /// <summary>
+    /// Where the case stands at the start of the day. Null: the agents' first results are in and nothing is
+    /// reviewed (intake waits for confirmation). A step id ("link", "item1"): the earlier reviews are done and
+    /// the case waits at that step. "cosign:item1": the item is decided and waits for the co-signature.
+    /// "closed": the variation is sent and the letter approved.
+    /// </summary>
+    public string? StartsAt { get; init; }
+
     /// <summary>Record amounts the agents may quote that the rules engine doesn't produce (premiums paid, monthly benefits).</summary>
     public IReadOnlyList<decimal> ExtraAmounts { get; init; } = [];
 
@@ -187,8 +208,8 @@ public sealed class DeskScenario
     /// <summary>First AI recommendation number on the case (recommendations are numbered #55101, #55102…).</summary>
     public int RecBase { get; init; } = 55100;
 
-    /// <summary>What the underwriter sees at each step, and what's happening underneath (by step id), worked out from the case.</summary>
-    public required Func<DeskScenario, IReadOnlyDictionary<string, (string Sees, string Underneath)>> Story { get; init; }
+    /// <summary>The offline letter's closing paragraph, when the standard one (premium from the next anniversary, health questions) doesn't fit.</summary>
+    public Func<DeskState, string>? LetterClose { get; init; }
 
     public ScenarioItem Item(int n) => Items.First(i => i.N == n);
 
