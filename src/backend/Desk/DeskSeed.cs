@@ -2,21 +2,20 @@ using CaldovaUnderwriting.App.Services;
 
 namespace CaldovaUnderwriting.App.Desk;
 
+/// <summary>An outcome of a similar-decisions topic, with the label and colour the screens use.</summary>
+public record TopicOutcome(string Outcome, string Label, string Colour);
+
+/// <summary>A kind of past decision the similar-decisions search can find.</summary>
+public record DecisionTopic(string Key, string Title, string Query, string Years, IReadOnlyList<TopicOutcome> Outcomes);
+
 /// <summary>
-/// The underwriting desk scenario: one life, two books, three requests.
-/// Aisha Khan holds a 2012 Northvale Life policy and asks, through her
-/// long-standing adviser, to increase her life cover under the policy's
-/// guaranteed insurability option, remove a lumbar spine exclusion and review a
-/// build loading. Four days earlier a different adviser lodged a new Caldova
-/// Life application for her, and she also has group cover and a closed claim in
-/// the Caldova Life book. Every name, policy and figure is fictional.
+/// Data shared by every scenario on the desk: the people, the two treaties,
+/// past decisions (searched for similar decisions), and the rules studio's
+/// open cases, past financial decisions and test cases. The scenarios
+/// themselves are in <see cref="DeskScenarios"/>. Everything is fictional.
 /// </summary>
 public static class DeskSeed
 {
-    public const string CaseNumber = "UW-2026-10277";
-    public const string PolicyNumber = "NV-LT-2012-118843";
-    public const string ApplicationNumber = "CL-NB-88120";
-
     public const string Underwriter = "Sophie Turner";
     public const string UnderwriterRole = "Senior Underwriter";
     public const string UnderwriterInitials = "ST";
@@ -25,30 +24,10 @@ public static class DeskSeed
     public const string RulesOwnerInitials = "GL";
     public const string ComplianceReviewer = "Quinn Harper";
     public const string ComplianceRole = "Underwriting Quality & Compliance Lead";
+    public const string ChiefUnderwriter = "Helen Zhao";
 
-    public static readonly DateOnly Received = new(2026, 11, 24);
-    public static readonly DateOnly HomeSettled = new(2026, 10, 30);
-    public static readonly DateOnly ApplicationLodged = new(2026, 11, 20);
-    public static readonly DateOnly GpMeasured = new(2026, 11, 12);
+    /// <summary>When the rules studio's FIN-NV alignment would take effect, if approved.</summary>
     public static readonly DateOnly ProposedEffective = new(2027, 2, 1);
-    public const string ReviewMonth = "Nov 2027";
-
-    /// <summary>When the request arrived and the agents worked it, for the "morning" state.</summary>
-    public static readonly DateTimeOffset ArrivedAt = new(2026, 11, 24, 9, 12, 0, TimeSpan.FromHours(11));
-
-    public static readonly DeskPerson Aisha = new(
-        "aisha-khan", "Aisha Khan", "AK", new DateOnly(1987, 6, 9), "Brunswick", "VIC", "Pharmacist",
-        135_000m, 2012, 167, 77m);
-
-    /// <summary>Her husband. Sophie's security role doesn't include his records: the desk shows that a record exists, not what's in it.</summary>
-    public static readonly DeskPerson Omar = new(
-        "omar-khan", "Omar Khan", "OK", default, "", "", "", 0m, 0, 0, 0m, Restricted: true, Relationship: "Spouse");
-
-    public const decimal Weight2012 = 95m;
-
-    public static readonly DeskAdviser Moretti = new("ADV-NV-2207", "Daniel Moretti", "Northside Wealth", "since 2012");
-    public static readonly DeskAdviser Nair = new("ADV-CL-5531", "Priya Nair", "Harbour Advice", "first contact");
-    public static readonly DeskEmployer Employer = new("EMP-0412", "Brunswick Pharmacy Group", 2017);
 
     public static readonly DeskTreaty TreatyNorthvale = new(
         "TRT-NV-2012", "Northvale individual risk 2012", Books.Northvale, "Reinsurer A", 500_000m, 2_500_000m, "v6");
@@ -58,98 +37,62 @@ public static class DeskSeed
         "TRT-CL-2023", "Caldova individual risk 2023", Books.Caldova, "Southern Cross Re",
         UnderwritingManual.Retention["Life"], UnderwritingManual.AutomaticAcceptanceLimit["Life"], "v2");
 
-    public static readonly DeskPolicy Policy = new(
-        PolicyNumber, Books.Northvale, "Northvale Protect (2012)", "In force", new DateOnly(2012, 3, 14), Moretti.Id, Aisha.Id,
-        [
-            new("Life", 900_000m, [new("+50% loading · BMI", "loading")]),
-            new("TPD (own occupation)", 900_000m, [new("Exclusion · lumbar spine", "exclusion"), new("+50% loading", "loading")]),
-            new("Trauma", 150_000m, [new("+50% loading", "loading")]),
-        ],
-        "Up to $500,000 per event", "Life events incl. home purchase · within 90 days · before age 55",
-        TreatyNorthvale.Id, [Omar.Id]);
+    // ── Similar decisions ───────────────────────────────────────────────────
 
-    public static readonly DeskApplication Application = new(
-        ApplicationNumber, Books.Caldova, Aisha.Id, 750_000m, "Pending", "Referred by automated underwriting (disclosed back history)",
-        ApplicationLodged, Nair.Id, TreatyCaldova.Id);
-
-    public static readonly DeskGroupCover Group = new(
-        "GRP-KS-30718", Books.Caldova, "Kestrel Super", Aisha.Id, 310_000m, "salary continuance", 2017, Employer.Id);
-
-    public static readonly DeskClaim Claim = new(
-        "SC-2019-00417", Books.Caldova, "Salary continuance claim", 2019, "Closed", "6 weeks", "lumbar strain", "summary only",
-        "Salary continuance through Kestrel Super (Caldova Life group policy): off work 8 Jul–16 Aug 2019 (6 weeks) with a lumbar strain; benefit paid; closed 20 Aug 2019. The medical file is restricted to the claims team.");
-
-    public static readonly IReadOnlyList<RequestLine> RequestLines =
+    public static readonly IReadOnlyList<DecisionTopic> Topics =
     [
-        new(1, "Increase life cover +$500,000", "contractual", "Guaranteed insurability option · contractual right", "NV-GIO-2012", "Increase life cover +$500,000 (home purchase)"),
-        new(2, "Remove lumbar spine exclusion", "judgement", "Medical underwriting · evidence and the manual", "MSK", "Remove lumbar spine exclusion"),
-        new(3, "Review +50% loading", "judgement", "Build loading review · GP-measured height and weight", "BUILD-NV", "Review +50% loading (weight loss)"),
+        new("lumbar-exclusion", "Lumbar spine exclusion reviews (mechanical back pain)", "lumbar exclusion review", "2021–26",
+        [
+            new("Removed", "Exclusion removed", "#12a37a"),
+            new("Narrowed", "Narrowed (e.g. surgery only)", "#d99a1c"),
+            new("Kept", "Kept", "#d0473a"),
+        ]),
+        new("build-loading", "Build loading reviews after weight loss", "build loading review", "2022–26",
+        [
+            new("Removed", "Loading removed", "#12a37a"),
+            new("Reduced with review", "Reduced, with a review", "#d99a1c"),
+            new("Kept", "Kept", "#d0473a"),
+        ]),
+        new("smoker-status", "Changes to non-smoker rates (declaration and cotinine test)", "smoker status review", "2022–26",
+        [
+            new("Changed", "Changed to non-smoker rates", "#12a37a"),
+            new("Deferred", "Deferred (nicotine within 12 months)", "#d99a1c"),
+            new("Kept", "Kept smoker rates", "#d0473a"),
+        ]),
+        new("blood-pressure", "Treated high blood pressure (new business and reinstatements)", "treated blood pressure terms", "2022–26",
+        [
+            new("+25% loading", "+25% loading", "#12a37a"),
+            new("+50% loading", "+50% loading", "#d99a1c"),
+            new("Standard", "Standard terms", "#3d6fd9"),
+            new("Postponed", "Postponed", "#d0473a"),
+        ]),
+        new("diving", "Scuba diving exclusion reviews", "diving exclusion review", "2021–26",
+        [
+            new("Removed", "Exclusion removed", "#12a37a"),
+            new("Narrowed", "Narrowed", "#d99a1c"),
+            new("Kept", "Kept", "#d0473a"),
+        ]),
     ];
 
-    /// <summary>The genetic passage on the specialist letter. It stays in the secured store: no tool returns it.</summary>
-    internal const string GeneticPassage =
-        "Ms Khan told me that in 2024 she had a predictive genetic test through a family cascade-testing program, and she shared the result with me.";
+    public static DecisionTopic Topic(string key) => Topics.First(t => t.Key == key);
 
-    public static readonly IReadOnlyList<DeskDocument> Documents =
-    [
-        new("DOC-ALT", "alteration-form.pdf", "Alteration request form", "Alteration form", "Request", "Adviser portal · Daniel Moretti",
-            Received,
-            [
-                new(1, "Alteration request for Northvale Protect policy NV-LT-2012-118843. Life insured and owner: Aisha Khan. Adviser: Daniel Moretti, Northside Wealth (ADV-NV-2207). " +
-                       "Requests: (1) increase life cover by $500,000 under the guaranteed insurability option — qualifying event: home purchase, settled Fri 30 Oct 2026 (contract of sale attached); " +
-                       "(2) remove the lumbar spine exclusion — no back problems since 2019; (3) review the +50% build loading — weight now 77 kg. " +
-                       "Declared annual income: $135,000 (pharmacist, Brunswick Pharmacy Group, full time). Signed Mon 23 Nov 2026; received Tue 24 Nov 2026."),
-                new(2, "Questions answered under the duty to take reasonable care not to make a misrepresentation (explained on screen before the questions): " +
-                       "In the last 5 years, have you seen anyone for back or neck pain? No. What is your current height and weight? 167 cm, 77 kg. " +
-                       "Are you working full duties in your usual occupation? Yes. Since your policy started, have you had any condition you haven't told us about? No."),
-            ],
-            false, "The adviser's request: three changes, declared income and the disclosure answers"),
-        new("DOC-SALE", "contract-of-sale.pdf", "Contract of sale (extract)", "Contract of sale", "Request evidence", "Adviser upload", Received,
-            [new(1, "Contract of sale, residential property in Brunswick VIC. Purchaser: Aisha Khan (and co-purchaser). Settlement: Fri 30 Oct 2026. Uploaded by the adviser on Tue 24 Nov 2026.")],
-            false, "Home purchase settled Fri 30 Oct 2026"),
-        new("DOC-GP", "gp-report.pdf", "GP report — Dr Hannah Ito, Brunswick Family Doctors (12 Nov 2026)", "GP report", "Medical evidence", "Email capture (AI/OCR)", Received,
-            [
-                new(1, "Patient: Aisha Khan, known to this practice since 2010. History: mechanical lumbar strain in 2011 after lifting stock at work; physiotherapy; resolved within 8 weeks. " +
-                       "Build measured in the clinic on 12 Nov 2026: height 167 cm, weight 77 kg (BMI 27.6). Weight was 95 kg in Feb 2026: 18 kg lost over the last 9 months through a structured diet and exercise program supervised by this practice and an endocrinologist. " +
-                       "Blood pressure 118/76. Non-smoker."),
-                new(2, "Back: one further episode of lower back pain in Jul 2019 (lifting at work) — 6 weeks off work, physiotherapy, full recovery. No back consultations, imaging or treatment since 2019. No current medication. " +
-                       "Work: full duties as a pharmacist, a standing role, full time. No other significant history."),
-            ],
-            true, "History, current status, BMI"),
-        new("DOC-PHYSIO", "physio-discharge-2019.pdf", "Physiotherapy discharge summary — Brunswick Physiotherapy (16 Aug 2019)", "Physio discharge", "Medical evidence", "Adviser upload", Received,
-            [new(1, "Condition: acute lumbar strain (lifting), Jul 2019. Treatment: 8 sessions over 6 weeks with a graded return to work. Discharged 16 Aug 2019 with full function, pain-free and a full range of movement; home exercise program.")],
-            true, "Full function on discharge"),
-        new("DOC-SPEC", "specialist.pdf", "Specialist letter — Dr Lena Park, endocrinologist (20 Aug 2026)", "Specialist letter", "Medical evidence", "Adviser upload", Received,
-            [
-                new(1, "Thank you for referring Ms Khan for weight management. Since February she has followed a structured diet and exercise program; her weight has fallen from 95 kg to 82 kg so far. " +
-                       "HbA1c and thyroid function are normal: no diabetes or metabolic disorder. No musculoskeletal symptoms reported."),
-                new(2, "Family history: " + GeneticPassage + " Plan: continue the program with her GP; no further specialist review is needed."),
-            ],
-            true, "Weight management; discharged to GP care"),
-    ];
+    /// <summary>The topic a free-text search is about, e.g. "lumbar exclusion review" → lumbar-exclusion.</summary>
+    public static DecisionTopic? TopicFor(string? text)
+    {
+        var t = (text ?? "").ToLowerInvariant();
+        if (t.Contains("lumbar") || t.Contains("back") || t.Contains("spine") || t.Contains("msk")) return Topic("lumbar-exclusion");
+        if (t.Contains("build") || t.Contains("bmi") || t.Contains("weight")) return Topic("build-loading");
+        if (t.Contains("smok") || t.Contains("nicotine") || t.Contains("cotinine") || t.Contains("vap") || t.Contains("tobacco")) return Topic("smoker-status");
+        if (t.Contains("blood") || t.Contains("pressure") || t.Contains("hypertens") || t.Contains("cvs") || t.Contains("reinstat")) return Topic("blood-pressure");
+        if (t.Contains("div") || t.Contains("scuba") || t.Contains("pursuit")) return Topic("diving");
+        return null;
+    }
 
-    public static DeskDocument Document(string idOrName) =>
-        Documents.FirstOrDefault(d =>
-            d.Id.Equals(idOrName, StringComparison.OrdinalIgnoreCase) ||
-            d.FileName.Equals(idOrName, StringComparison.OrdinalIgnoreCase) ||
-            d.ShortName.Equals(idOrName, StringComparison.OrdinalIgnoreCase))
-        ?? throw new ArgumentException($"No document '{idOrName}' on {CaseNumber}.");
+    public static IReadOnlyList<PastDecision> Decisions(string topic) => PastDecisions.Where(d => d.Topic == topic).ToList();
 
-    public static readonly DisclosureSet OriginalDisclosure = new(
-        "Original application", new DateOnly(2012, 3, 14), "Duty of disclosure", 42, "held as data", []);
-
-    public static readonly DisclosureSet AlterationDisclosure = new(
-        "Alteration request", Received, "Reasonable care not to make a misrepresentation", 4, "variation after Oct 2021",
-        [
-            new("In the last 5 years, have you seen anyone for back or neck pain?", "No"),
-            new("What is your current height and weight?", "167 cm · 77 kg"),
-            new("Are you working full duties in your usual occupation?", "Yes"),
-            new("Since your policy started, have you had any condition you haven't told us about?", "No"),
-        ]);
-
-    /// <summary>Lumbar exclusion reviews across both books, 2021–26: what the similar-decisions search finds.</summary>
     public static readonly IReadOnlyList<PastDecision> PastDecisions =
     [
+        // Lumbar exclusion reviews across both books, 2021–26.
         new("UW-2021-0418", 2021, Books.Northvale, "lumbar-exclusion", "Removed", "Mechanical low back strain 2013, nothing since, full duties"),
         new("UW-2021-1132", 2021, Books.Caldova, "lumbar-exclusion", "Removed", "Lumbar strain 2015, physiotherapy only, symptom-free 6 years"),
         new("UW-2022-0257", 2022, Books.Northvale, "lumbar-exclusion", "Removed", "Two episodes 2014–15, none since, office work"),
@@ -173,11 +116,8 @@ public static class DeskSeed
         new("UW-2025-2240", 2025, Books.Northvale, "lumbar-exclusion", "Removed", "Mechanical back pain 2018–19, none since"),
         new("UW-2026-0415", 2026, Books.Northvale, "lumbar-exclusion", "Removed", "Back strain 2019 with a 5-week claim, GP confirms no recurrence"),
         new("UW-2026-0872", 2026, Books.Caldova, "lumbar-exclusion", "Removed", "Mechanical low back pain 2020, full duties"),
-    ];
 
-    /// <summary>Build loading reviews after weight loss, both books, 2022–26.</summary>
-    public static readonly IReadOnlyList<PastDecision> PastBuildDecisions =
-    [
+        // Build loading reviews after weight loss, 2022–26.
         new("UW-2022-0644", 2022, Books.Northvale, "build-loading", "Removed", "BMI 34 → 26, stable for 18 months (GP-measured)"),
         new("UW-2022-1903", 2022, Books.Caldova, "build-loading", "Reduced with review", "BMI 36 → 29 over 6 months: +25%, review in 12 months"),
         new("UW-2023-0519", 2023, Books.Northvale, "build-loading", "Removed", "BMI 33 → 27, stable for 2 years"),
@@ -192,12 +132,63 @@ public static class DeskSeed
         new("UW-2026-0233", 2026, Books.Caldova, "build-loading", "Removed", "BMI 34 → 27, stable for 13 months"),
         new("UW-2026-0658", 2026, Books.Northvale, "build-loading", "Reduced with review", "BMI 36 → 28 over 9 months: +25%, review in 12 months"),
         new("UW-2026-0907", 2026, Books.Northvale, "build-loading", "Removed", "BMI 34 → 26, stable for 20 months"),
+
+        // Changes to non-smoker rates, 2022–26.
+        new("UW-2022-0318", 2022, Books.Northvale, "smoker-status", "Changed", "Quit 2020, cotinine negative, no nicotine since"),
+        new("UW-2022-1177", 2022, Books.Caldova, "smoker-status", "Changed", "Quit with nicotine patches; last patch 14 months before"),
+        new("UW-2023-0204", 2023, Books.Northvale, "smoker-status", "Changed", "Quit 18 months, GP letter and negative cotinine"),
+        new("UW-2023-0866", 2023, Books.Caldova, "smoker-status", "Changed", "Stopped vaping 13 months before, cotinine negative"),
+        new("UW-2023-1492", 2023, Books.Northvale, "smoker-status", "Changed", "Quit 2 years, declaration and cotinine"),
+        new("UW-2024-0137", 2024, Books.Caldova, "smoker-status", "Changed", "Quit with varenicline, 12 months nicotine-free"),
+        new("UW-2024-0981", 2024, Books.Northvale, "smoker-status", "Kept", "Cotinine positive: smoker rates kept"),
+        new("UW-2024-1340", 2024, Books.Northvale, "smoker-status", "Changed", "Quit 15 months, negative cotinine"),
+        new("UW-2024-1922", 2024, Books.Caldova, "smoker-status", "Changed", "Occasional cigars stopped 2 years before"),
+        new("UW-2025-0251", 2025, Books.Northvale, "smoker-status", "Changed", "Quit 13 months, GP confirms"),
+        new("UW-2025-0739", 2025, Books.Caldova, "smoker-status", "Changed", "Quit 20 months, cotinine negative"),
+        new("UW-2025-1420", 2025, Books.Northvale, "smoker-status", "Deferred", "Vaping within the last 12 months: changed when 12 months vape-free"),
+        new("UW-2025-1688", 2025, Books.Northvale, "smoker-status", "Changed", "Quit 16 months with counselling"),
+        new("UW-2026-0119", 2026, Books.Caldova, "smoker-status", "Deferred", "Nicotine gum 4 months before: waited until 12 months free"),
+        new("UW-2026-0384", 2026, Books.Northvale, "smoker-status", "Changed", "Quit 14 months, cotinine negative"),
+        new("UW-2026-0592", 2026, Books.Caldova, "smoker-status", "Changed", "Quit 2 years"),
+        new("UW-2026-0763", 2026, Books.Northvale, "smoker-status", "Changed", "Quit 12 months, declaration and cotinine"),
+        new("UW-2026-0918", 2026, Books.Caldova, "smoker-status", "Changed", "Quit 3 years, cotinine negative"),
+
+        // Treated high blood pressure, new business and reinstatements, 2022–26.
+        new("UW-2022-0471", 2022, Books.Northvale, "blood-pressure", "+25% loading", "Treated, average 132/84 on one medication, normal ECG"),
+        new("UW-2022-1265", 2022, Books.Caldova, "blood-pressure", "+25% loading", "Treated, average 136/86, normal kidney function"),
+        new("UW-2023-0389", 2023, Books.Northvale, "blood-pressure", "+50% loading", "Average 148/94 on two medications"),
+        new("UW-2023-1014", 2023, Books.Caldova, "blood-pressure", "+25% loading", "Treated 4 years, average 130/82"),
+        new("UW-2023-1733", 2023, Books.Northvale, "blood-pressure", "Standard", "Readings under 135/85 for 2 years on one medication: loading removed on review"),
+        new("UW-2024-0522", 2024, Books.Caldova, "blood-pressure", "+25% loading", "Reinstatement: treated since the lapse, average 134/80"),
+        new("UW-2024-1215", 2024, Books.Northvale, "blood-pressure", "+50% loading", "Average 146/92 on one medication"),
+        new("UW-2024-1866", 2024, Books.Caldova, "blood-pressure", "+25% loading", "Treated, average 128/84, no organ damage"),
+        new("UW-2025-0634", 2025, Books.Northvale, "blood-pressure", "Postponed", "Average 164/102, not yet controlled"),
+        new("UW-2025-1192", 2025, Books.Caldova, "blood-pressure", "+50% loading", "Average 152/96 on two medications"),
+        new("UW-2025-1871", 2025, Books.Northvale, "blood-pressure", "+25% loading", "Reinstatement: diagnosed after the lapse, average 136/84"),
+        new("UW-2026-0228", 2026, Books.Northvale, "blood-pressure", "+25% loading", "Treated 2 years, average 134/86"),
+        new("UW-2026-0711", 2026, Books.Caldova, "blood-pressure", "+25% loading", "R. Mehta's income protection: diagnosed Jul 2026, average 134/84 on one medication"),
+        new("UW-2026-0845", 2026, Books.Caldova, "blood-pressure", "+25% loading", "Treated, average 138/88, normal ECG"),
+
+        // Scuba diving exclusion reviews, 2021–26.
+        new("UW-2021-0675", 2021, Books.Northvale, "diving", "Removed", "Stopped deep diving in 2018; recreational to 25 m since"),
+        new("UW-2022-0412", 2022, Books.Caldova, "diving", "Removed", "Recreational to 30 m, certified, no incidents"),
+        new("UW-2022-1588", 2022, Books.Northvale, "diving", "Removed", "Technical diving ended 2019; dives to 20 m"),
+        new("UW-2023-0952", 2023, Books.Northvale, "diving", "Narrowed", "Occasional dives to 45 m: narrowed to dives below 40 m"),
+        new("UW-2023-1416", 2023, Books.Caldova, "diving", "Removed", "Recreational only, deepest 28 m"),
+        new("UW-2024-0308", 2024, Books.Northvale, "diving", "Removed", "Dive log shows 18 m maximum for 4 years"),
+        new("UW-2024-1077", 2024, Books.Caldova, "diving", "Removed", "Stopped wreck penetration in 2020"),
+        new("UW-2024-1955", 2024, Books.Northvale, "diving", "Removed", "Recreational to 30 m with a club log"),
+        new("UW-2025-0569", 2025, Books.Caldova, "diving", "Narrowed", "Still cave diving occasionally: narrowed to cave diving"),
+        new("UW-2025-1830", 2025, Books.Northvale, "diving", "Kept", "Technical diving to 60 m continues"),
+        new("UW-2026-0302", 2026, Books.Northvale, "diving", "Removed", "Recreational to 24 m since 2021"),
+        new("UW-2026-0690", 2026, Books.Caldova, "diving", "Removed", "Deepest 22 m in 3 years, no incidents"),
     ];
 
-    /// <summary>Open Northvale cases with their total life cover, re-run by the impact simulation.</summary>
-    public static readonly IReadOnlyList<OpenCase> OpenCases =
+    // ── Rules studio data ───────────────────────────────────────────────────
+
+    /// <summary>Open Northvale cases other than the desk's scenarios, with their total life cover.</summary>
+    private static readonly IReadOnlyList<OpenCase> OtherOpenCases =
     [
-        new(CaseNumber, "A. Khan", 39, 135_000m, 2_460_000m),
         new("UW-2026-10102", "S. Wright", 41, 140_000m, 1_200_000m),
         new("UW-2026-10115", "D. Clarke", 35, 60_000m, 2_000_000m),
         new("UW-2026-10128", "P. Rossi", 54, 100_000m, 1_000_000m),
@@ -222,6 +213,14 @@ public static class DeskSeed
         new("UW-2026-10230", "V. Kelly", 64, 85_000m, 600_000m),
         new("UW-2026-10236", "U. Davies", 40, 100_000m, 1_150_000m),
     ];
+
+    private static readonly Lazy<IReadOnlyList<OpenCase>> OpenCasesLazy = new(() =>
+        DeskScenarios.All.Select(sc => new OpenCase(sc.CaseNumber, $"{sc.Person.Name[0]}. {sc.Person.Name.Split(' ')[^1]}", sc.Age, sc.Person.Income,
+                DeskRules.TotalCover(sc, WhatIf.For(sc)).Total))
+            .Concat(OtherOpenCases).ToList());
+
+    /// <summary>Open Northvale cases (the desk's scenarios and the rest of the queue), re-run by the impact simulation.</summary>
+    public static IReadOnlyList<OpenCase> OpenCases => OpenCasesLazy.Value;
 
     /// <summary>Northvale financial underwriting decisions in the last 12 months (synthetic, generated deterministically).</summary>
     public static readonly IReadOnlyList<PastFinancialDecision> PastFinancialDecisions = GeneratePastFinancialDecisions();

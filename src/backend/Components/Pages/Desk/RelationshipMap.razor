@@ -3,230 +3,256 @@
 @rendermode InteractiveServer
 @inherits DeskComponent
 
-<PageTitle>Relationship map — Aisha Khan · Caldova Group</PageTitle>
+<PageTitle>Relationship map — @(Found is null ? PersonId : Sc.Person.Name) · Caldova Group</PageTitle>
 
-<div class="d-crumbs">
-    <a href="@($"desk/customers/{DeskSeed.Aisha.Id}")">Customers</a> /
-    <a href="@($"desk/customers/{DeskSeed.Aisha.Id}")">@DeskSeed.Aisha.Name</a> /
-    <strong>Relationship map</strong>
-</div>
-
-<div class="d-map-grid">
-    <aside class="d-card d-filters">
-        <h3>Show</h3>
-        @foreach (var (type, label, dot) in Types)
-        {
-            <label class="d-check">
-                <input type="checkbox" checked="@ShowTypes.Contains(type)" @onchange="() => Toggle(ShowTypes, type)" />
-                <span class="dot" style="background:@dot"></span>
-                <span>@label</span>
-                <span class="count">@Nodes.Count(n => n.Type == type)</span>
-            </label>
-        }
-
-        <h3>Books</h3>
-        @foreach (var book in new[] { Books.Northvale, Books.Caldova })
-        {
-            <label class="d-check">
-                <input type="checkbox" checked="@ShowBooks.Contains(book)" @onchange="() => Toggle(ShowBooks, book)" />
-                <span>@book</span>
-            </label>
-        }
-
-        <h3>Period</h3>
-        <div class="d-period">
-            <div class="d-dual">
-                <span class="rail"></span>
-                <span class="fill" style="left:@Pct(From)%; right:@(100 - Pct(To))%"></span>
-                <input type="range" min="@MinYear" max="@MaxYear" value="@From" aria-label="From year" @oninput="e => SetFrom(e.Value)" />
-                <input type="range" min="@MinYear" max="@MaxYear" value="@To" aria-label="To year" @oninput="e => SetTo(e.Value)" />
-            </div>
-            <div class="ends"><span>@From</span><span>@To</span></div>
+@if (Found is null)
+{
+    <div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>Relationship map</strong></div>
+    <section class="d-card"><p class="d-empty">No customer "@PersonId". <a href="desk">Pick a scenario.</a></p></section>
+}
+else
+{
+    var g = G;
+    var link = S.Rec("link")?.As<LinkPayload>();
+    <CascadingValue Value="S">
+        <div class="d-crumbs">
+            <a href="@PersonHref">Customers</a> /
+            <a href="@PersonHref">@Sc.Person.Name</a> /
+            <strong>Relationship map</strong>
         </div>
 
-        <h3>Layout</h3>
-        <div class="d-seg">
-            @foreach (var lay in new[] { "By book", "Radial", "Timeline" })
-            {
-                <button type="button" class="@(Layout == lay ? "on" : null)" @onclick="() => Layout = lay">@lay</button>
-            }
-        </div>
-        <p class="d-small d-muted" style="margin-top:16px">Built from Dataverse relationships. Security roles decide what you can open: the map, search and the agents follow the same rules.</p>
-    </aside>
+        <div class="d-map-grid">
+            <aside class="d-card d-filters">
+                <h3>Show</h3>
+                @foreach (var (type, label, dot) in Types)
+                {
+                    <label class="d-check">
+                        <input type="checkbox" checked="@ShowTypes.Contains(type)" @onchange="() => Toggle(ShowTypes, type)" />
+                        <span class="dot" style="background:@dot"></span>
+                        <span>@label</span>
+                        <span class="count">@Nodes.Count(n => n.Type == type)</span>
+                    </label>
+                }
 
-    <section class="d-card d-canvas-card">
-        <div class="d-canvas">
-            @if (Layout == "By book")
-            {
-                <div class="d-lane nv" style="left:1.2%; width:36.5%"><span class="d-lane-label" style="left:18px">Northvale Life</span></div>
-                <div class="d-lane cl" style="left:62.3%; width:36.5%"><span class="d-lane-label" style="left:18px">Caldova Life</span></div>
-            }
-            else if (Layout == "Timeline")
-            {
-                @foreach (var y in new[] { 2012, 2015, 2017, 2019, 2021, 2023, 2026 })
+                <h3>Books</h3>
+                @foreach (var book in new[] { Books.Northvale, Books.Caldova })
                 {
-                    <span class="d-year" style="left:@TimeX(y)%">@y</span>
+                    <label class="d-check">
+                        <input type="checkbox" checked="@ShowBooks.Contains(book)" @onchange="() => Toggle(ShowBooks, book)" />
+                        <span>@book</span>
+                    </label>
                 }
-            }
 
-            <svg class="edges" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true">
-                @foreach (var e in VisibleEdges)
-                {
-                    var a = Pos(e.From);
-                    var b = Pos(e.To);
-                    var css = EdgeCss(e);
-                    @if (e.Curve && Layout == "By book")
-                    {
-                        <path d="@($"M {F(a.X + 6)} {F(a.Y + 50)} Q {F(98)} {F((a.Y + b.Y) / 2)} {F(b.X + 4)} {F(b.Y - 45)}")" class="@css" fill="none" vector-effect="non-scaling-stroke" />
-                    }
-                    else
-                    {
-                        <line x1="@F(a.X)" y1="@F(a.Y)" x2="@F(b.X)" y2="@F(b.Y)" class="@css" vector-effect="non-scaling-stroke" />
-                    }
-                }
-            </svg>
-
-            @foreach (var e in VisibleEdges)
-            {
-                var (lx, ly) = LabelPos(e);
-                <span class="d-edge-label @(e.Hot || (e.Id == "note" && S.ExposureShared) ? "hot" : null) @(e.Vertical && Layout == "By book" ? "vert" : null)" style="left:@F(lx)%; top:@F(ly)px">@EdgeLabel(e)</span>
-            }
-
-            @foreach (var n in Nodes)
-            {
-                var p = Pos(n.Id);
-                <button type="button" class="d-node @n.Css @(Selected == n.Id ? "sel" : null) @(Visible(n) ? null : "dim")"
-                        style="left:@F(p.X)%; top:@F(p.Y)px; --dot:@n.Dot; @(Visible(n) ? null : "pointer-events:none")"
-                        @onclick="() => Selected = n.Id" aria-label="@($"{n.Kind}: {n.Title}")">
-                    <span class="d-node-kind">@NodeKind(n)</span>
-                    <span class="d-node-title" style="display:block">@NodeTitle(n)</span>
-                    <span class="d-node-sub" style="display:block">@NodeSub(n)</span>
-                </button>
-            }
-        </div>
-    </section>
-
-    <div class="d-gap">
-        <section class="d-card">
-            <div class="d-card-head">
-                <h2>Life cover on Aisha</h2>
-                <a class="d-link" href="@($"desk/cases/{DeskSeed.CaseNumber}/items/1")" title="Total cover comes from the rules engine (EXP-01), not the AI">rules engine</a>
-            </div>
-            <div class="d-cover-total">
-                <span class="v">@DeskFmt.Compact(G.Exposure.Total)</span>
-                @if (G.Over > 0)
-                {
-                    <span class="d-pill amber">Above guideline</span>
-                }
-                else
-                {
-                    <span class="d-pill green">Within guideline</span>
-                }
-            </div>
-            <div class="d-coverbar" title="@($"Guideline {DeskFmt.Money(G.Limit)}")">
-                @foreach (var s in G.Exposure.Sources.Where(s => s.Counted))
-                {
-                    <span style="width:@F((double)(s.Amount / Scale * 100))%; background:@SourceColour(s.Key)" title="@($"{s.Label}: {DeskFmt.Money(s.Amount)}")"></span>
-                }
-                <span class="marker" style="left:@F((double)(G.Limit / Scale * 100))%"></span>
-            </div>
-            <p class="d-sub d-small" style="margin:8px 0 10px">Dashed line: financial guideline, @G.Multiple × income = @DeskFmt.Compact(G.Limit)</p>
-            <ul class="d-legend">
-                @foreach (var s in G.Exposure.Sources)
-                {
-                    <li class="@(s.Counted ? null : "off")">
-                        <span class="sw" style="background:@SourceColour(s.Key)"></span>
-                        <span>@s.Label</span>
-                        <span class="amt">@DeskFmt.Compact(s.Amount)</span>
-                    </li>
-                }
-            </ul>
-        </section>
-
-        <section class="d-card ai">
-            <div class="d-card-head"><span class="d-ai-pill">Link found</span></div>
-            @if (Link is { } l)
-            {
-                <p>@Inline(l.LinkFound) <span class="d-chip">@DeskSeed.ApplicationNumber</span></p>
-                <p style="margin-top:10px"><strong>Suggested:</strong> @Inline(l.Suggested)</p>
-                @if (ShowWhy)
-                {
-                    <div class="d-sep"></div>
-                    <p class="d-small" style="font-weight:600">Why it matters</p>
-                    <ul class="d-need d-small">
-                        @foreach (var w in l.WhyItMatters)
-                        {
-                            <li>@Inline(w)</li>
-                        }
-                    </ul>
-                    <p class="d-small" style="font-weight:600; margin-top:6px">Why it doesn't change the increase</p>
-                    <ul class="d-need d-small">
-                        @foreach (var w in l.WhyNot)
-                        {
-                            <li>@Inline(w)</li>
-                        }
-                    </ul>
-                }
-                @if (EditNote && !S.ExposureShared)
-                {
-                    <div class="d-sep"></div>
-                    <label class="d-label" for="note-text">Exposure note for @DeskSeed.ApplicationNumber</label>
-                    <textarea id="note-text" class="d-textarea" @bind="NoteText"></textarea>
-                    <div class="d-row" style="margin-top:8px">
-                        <button type="button" class="d-btn sm" @onclick="SaveNote">Save draft</button>
-                        <button type="button" class="d-btn sm ghost" @onclick="() => EditNote = false">Cancel</button>
+                <h3>Period</h3>
+                <div class="d-period">
+                    <div class="d-dual">
+                        <span class="rail"></span>
+                        <span class="fill" style="left:@Pct(From)%; right:@(100 - Pct(To))%"></span>
+                        <input type="range" min="@MinYear" max="@MaxYear" value="@From" aria-label="From year" @oninput="e => SetFrom(e.Value)" />
+                        <input type="range" min="@MinYear" max="@MaxYear" value="@To" aria-label="To year" @oninput="e => SetTo(e.Value)" />
                     </div>
-                }
-                <div class="d-row" style="margin-top:14px">
-                    @if (S.ExposureShared)
+                    <div class="ends"><span>@From</span><span>@To</span></div>
+                </div>
+
+                <h3>Layout</h3>
+                <div class="d-seg">
+                    @foreach (var lay in new[] { "By book", "Radial", "Timeline" })
                     {
-                        <span class="d-pill green">✓ Exposure note shared with @DeskSeed.ApplicationNumber</span>
+                        <button type="button" class="@(Layout == lay ? "on" : null)" @onclick="() => Layout = lay">@lay</button>
+                    }
+                </div>
+                <p class="d-small d-muted" style="margin-top:16px">Built from Dataverse relationships. Security roles decide what you can open: the map, search and the agents follow the same rules.</p>
+            </aside>
+
+            <section class="d-card d-canvas-card">
+                <div class="d-canvas">
+                    @if (Layout == "By book")
+                    {
+                        <div class="d-lane nv" style="left:1.2%; width:36.5%"><span class="d-lane-label" style="left:18px">Northvale Life</span></div>
+                        <div class="d-lane cl" style="left:62.3%; width:36.5%"><span class="d-lane-label" style="left:18px">Caldova Life</span></div>
+                    }
+                    else if (Layout == "Timeline")
+                    {
+                        @foreach (var y in TimelineYears)
+                        {
+                            <span class="d-year" style="left:@F(TimeX(y))%">@y</span>
+                        }
+                    }
+
+                    <svg class="edges" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true">
+                        @foreach (var e in VisibleEdges)
+                        {
+                            var a = Pos(e.From);
+                            var b = Pos(e.To);
+                            var css = EdgeCss(e);
+                            @if (e.Curve && Layout == "By book")
+                            {
+                                <path d="@($"M {F(a.X + 6)} {F(a.Y + 50)} Q {F(98)} {F((a.Y + b.Y) / 2)} {F(b.X + 4)} {F(b.Y - 45)}")" class="@css" fill="none" vector-effect="non-scaling-stroke" />
+                            }
+                            else
+                            {
+                                <line x1="@F(a.X)" y1="@F(a.Y)" x2="@F(b.X)" y2="@F(b.Y)" class="@css" vector-effect="non-scaling-stroke" />
+                            }
+                        }
+                    </svg>
+
+                    @foreach (var e in VisibleEdges)
+                    {
+                        var (lx, ly) = LabelPos(e);
+                        <span class="d-edge-label @(e.Hot || (e.Id == "note" && S.NoteShared) ? "hot" : null) @(e.Vertical && Layout == "By book" ? "vert" : null)" style="left:@F(lx)%; top:@F(ly)px">@EdgeLabel(e)</span>
+                    }
+
+                    @foreach (var n in Nodes)
+                    {
+                        var p = Pos(n.Id);
+                        <button type="button" class="d-node @n.Css @(Selected == n.Id ? "sel" : null) @(Visible(n) ? null : "dim")"
+                                style="left:@F(p.X)%; top:@F(p.Y)px; --dot:@n.Dot; @(Visible(n) ? null : "pointer-events:none")"
+                                @onclick="() => Selected = n.Id" aria-label="@($"{n.Kind}: {NodeTitle(n)}")">
+                            <span class="d-node-kind">@NodeKind(n)</span>
+                            <span class="d-node-title" style="display:block">@NodeTitle(n)</span>
+                            <span class="d-node-sub" style="display:block">@NodeSub(n)</span>
+                        </button>
+                    }
+                </div>
+            </section>
+
+            <div class="d-gap">
+                <section class="d-card">
+                    <div class="d-card-head">
+                        <h2>Life cover on @Sc.Person.First</h2>
+                        <a class="d-link" href="@($"{CaseHref}/items/{(Sc.Items.FirstOrDefault(i => i.Contractual) ?? Sc.Items[0]).N}")" title="Total cover comes from the rules engine (EXP-01), not the AI">rules engine</a>
+                    </div>
+                    <div class="d-cover-total">
+                        <span class="v">@DeskFmt.Compact(g.Exposure.Total)</span>
+                        @if (g.Over > 0)
+                        {
+                            <span class="d-pill amber">Above guideline</span>
+                        }
+                        else
+                        {
+                            <span class="d-pill green">Within guideline</span>
+                        }
+                        @if (!g.TreatyInside)
+                        {
+                            <span class="d-pill amber">Above treaty limit</span>
+                        }
+                    </div>
+                    <div class="d-coverbar" title="@($"Guideline {DeskFmt.Money(g.Limit)}")">
+                        @foreach (var s in g.Exposure.Sources.Where(s => s.Counted))
+                        {
+                            <span style="width:@F((double)(s.Amount / Scale * 100))%; background:@SourceColour(s.Kind)" title="@($"{s.Label}: {DeskFmt.Money(s.Amount)}")"></span>
+                        }
+                        <span class="marker" style="left:@F((double)(g.Limit / Scale * 100))%"></span>
+                    </div>
+                    <p class="d-sub d-small" style="margin:8px 0 10px">Dashed line: financial guideline, @g.Multiple × income = @DeskFmt.Compact(g.Limit)</p>
+                    <ul class="d-legend">
+                        @foreach (var s in g.Exposure.Sources)
+                        {
+                            <li class="@(s.Counted ? null : "off")">
+                                <span class="sw" style="background:@SourceColour(s.Kind)"></span>
+                                <span>@s.Label</span>
+                                <span class="amt">@DeskFmt.Compact(s.Amount)</span>
+                            </li>
+                        }
+                    </ul>
+                </section>
+
+                <section class="d-card ai">
+                    <div class="d-card-head"><span class="d-ai-pill">Link found</span></div>
+                    @if (link is { } l)
+                    {
+                        <p>@Inline(l.LinkFound)</p>
+                        <p style="margin-top:10px"><strong>Suggested:</strong> @Inline(l.Suggested)</p>
+                        @if (ShowWhy)
+                        {
+                            <div class="d-sep"></div>
+                            <p class="d-small" style="font-weight:600">Why it matters</p>
+                            <ul class="d-need d-small">
+                                @foreach (var w in l.WhyItMatters)
+                                {
+                                    <li>@Inline(w)</li>
+                                }
+                            </ul>
+                            <p class="d-small" style="font-weight:600; margin-top:6px">Why it doesn't change the decisions</p>
+                            <ul class="d-need d-small">
+                                @foreach (var w in l.WhyNot)
+                                {
+                                    <li>@Inline(w)</li>
+                                }
+                            </ul>
+                        }
+                        @if (Sc.NoteTo is { } to)
+                        {
+                            @if (EditNote && !S.NoteShared)
+                            {
+                                <div class="d-sep"></div>
+                                <label class="d-label" for="note-text">@to.Label for @to.Record</label>
+                                <textarea id="note-text" class="d-textarea" @bind="NoteText"></textarea>
+                                <div class="d-row" style="margin-top:8px">
+                                    <button type="button" class="d-btn sm" @onclick="SaveNote">Save draft</button>
+                                    <button type="button" class="d-btn sm ghost" @onclick="() => EditNote = false">Cancel</button>
+                                </div>
+                            }
+                            <div class="d-row" style="margin-top:14px">
+                                @if (S.NoteShared)
+                                {
+                                    <span class="d-pill green">✓ @to.Label shared with @to.Audience</span>
+                                }
+                                else if (S.LastReview("link") is { Choice: ReviewChoices.NotShared })
+                                {
+                                    <span class="d-pill">Not shared (@People.Sophie.First's decision)</span>
+                                }
+                                else
+                                {
+                                    <button type="button" class="d-btn orange" @onclick="Share">Share @to.Label.ToLowerInvariant()</button>
+                                    @if (!EditNote)
+                                    {
+                                        <button type="button" class="d-btn ghost" @onclick="StartEdit">Edit note</button>
+                                    }
+                                }
+                                <button type="button" class="d-btn ghost" @onclick="() => ShowWhy = !ShowWhy">@(ShowWhy ? "Hide why" : "Why?")</button>
+                            </div>
+                            @if (S.Notes().FirstOrDefault(n => n.To == to.Record) is { } shared)
+                            {
+                                <details class="d-small" style="margin-top:10px">
+                                    <summary>@shared.Id · shared by @shared.By · @DeskFmt.Stamp(shared.At)</summary>
+                                    <p class="d-sub" style="margin-top:6px">@shared.Text</p>
+                                </details>
+                            }
+                        }
+                        else
+                        {
+                            <div class="d-row" style="margin-top:14px">
+                                <button type="button" class="d-btn ghost" @onclick="() => ShowWhy = !ShowWhy">@(ShowWhy ? "Hide why" : "Why?")</button>
+                            </div>
+                        }
                     }
                     else
                     {
-                        <button type="button" class="d-btn orange" @onclick="Share">Share exposure note</button>
-                        @if (!EditNote)
-                        {
-                            <button type="button" class="d-btn ghost" @onclick="StartEdit">Edit note</button>
-                        }
+                        <p class="d-empty">@(S.RequestArrived ? "The link-finding agent is searching both books…" : "No open request yet.")</p>
                     }
-                    <button type="button" class="d-btn ghost" @onclick="() => ShowWhy = !ShowWhy">@(ShowWhy ? "Hide why" : "Why?")</button>
-                </div>
-                @if (S.Notes().FirstOrDefault(n => n.To == DeskSeed.ApplicationNumber) is { } shared)
-                {
-                    <details class="d-small" style="margin-top:10px">
-                        <summary>@shared.Id · shared by @shared.By · @DeskFmt.Stamp(shared.At)</summary>
-                        <p class="d-sub" style="margin-top:6px">@shared.Text</p>
-                    </details>
-                }
-            }
-            else
-            {
-                <p class="d-empty">@(S.RequestArrived ? "The link-finding agent is searching both books…" : "No open request yet.")</p>
-            }
-            <AiProv TaskKey="link" Blocked="S.ExposureShared" />
-        </section>
+                    <AiProv TaskKey="link" Blocked="S.NoteShared" />
+                </section>
 
-        <section class="d-card">
-            <div class="d-card-head"><h2>Selected · @NodeTitle(SelectedNode)</h2></div>
-            @SelectedDetail
-        </section>
-    </div>
-</div>
+                <section class="d-card">
+                    <div class="d-card-head"><h2>Selected · @NodeTitle(SelectedNode)</h2></div>
+                    @SelectedDetail(SelectedNode)
+                </section>
+            </div>
+        </div>
 
-<DeskToast Message="@Toast" OnClose="() => Toast = null" />
+        <DeskToast Message="@Toast" OnClose="() => Toast = null" />
+    </CascadingValue>
+}
 
 @code {
     [Parameter] public string PersonId { get; set; } = "";
 
     [SupplyParameterFromQuery(Name = "select")] public string? SelectParam { get; set; }
 
-    private record MapNode(string Id, string Type, string Book, string Kind, string Title, string Sub, int Year, string Dot, string Css = "");
+    private record MapNode(string Id, string Type, string Book, string Kind, string Title, string Sub, int Year, string Dot, string Css, string Column);
 
     private record MapEdge(string Id, string From, string To, string Label, bool Hot = false, bool Dashed = false, bool Curve = false, bool Vertical = false);
-
-    private const int MinYear = 2012;
-    private const int MaxYear = 2026;
 
     private static readonly (string Type, string Label, string Dot)[] Types =
     [
@@ -240,81 +266,148 @@
         ("employers", "Employers", "#85819f"),
     ];
 
-    private static readonly List<MapNode> Nodes =
-    [
-        new("moretti", "advisers", Books.Northvale, "Adviser", DeskSeed.Moretti.Name, $"{DeskSeed.Moretti.Practice} · {DeskSeed.Moretti.Relationship}", 2012, "#4a4f6d"),
-        new("case", "cases", Books.Northvale, "Underwriting case", DeskSeed.CaseNumber, "", 2026, "#3d2f9e", "case"),
-        new("policy", "policies", Books.Northvale, "Policy", DeskSeed.PolicyNumber, "", 2012, "#2d2672"),
-        new("treaty-nv", "treaties", Books.Northvale, "Treaty", DeskSeed.TreatyNorthvale.Name, $"{DeskSeed.TreatyNorthvale.Reinsurer} · retention {DeskFmt.Compact(DeskSeed.TreatyNorthvale.Retention)}", 2012, "#4a4f6d"),
-        new("evidence", "cases", "", "Evidence", "", "", 2026, "#85819f"),
-        new("omar", "people", "", "Person · restricted", DeskSeed.Omar.Name, "Spouse · details hidden", 0, "#85819f", "restricted"),
-        new("aisha", "people", "", "Life insured", DeskSeed.Aisha.Name, $"{DeskRules.AishaAge} · pharmacist · income {DeskFmt.Compact(DeskSeed.Aisha.Income)}", 0, "#1b1838", "life"),
-        new("employer", "employers", "", "Employer", DeskSeed.Employer.Name, $"Employer since {DeskSeed.Employer.Since}", 2017, "#4a4f6d"),
-        new("nair", "advisers", Books.Caldova, "Adviser", DeskSeed.Nair.Name, $"{DeskSeed.Nair.Practice} · {DeskSeed.Nair.Relationship}", 2026, "#4a4f6d"),
-        new("application", "applications", Books.Caldova, "Application · pending", DeskSeed.ApplicationNumber, $"Life {DeskFmt.Compact(DeskSeed.Application.Life)} · referred · {DeskFmt.Short(DeskSeed.ApplicationLodged)}", 2026, "#ff6a3d", "app"),
-        new("group", "policies", Books.Caldova, "Group cover", DeskSeed.Group.Fund, $"Death/TPD {DeskFmt.Compact(DeskSeed.Group.DeathTpd)} · salary cont.", 2017, "#3d2f9e"),
-        new("claim", "claims", Books.Caldova, "Claim · closed", $"Salary continuance {DeskSeed.Claim.Year}", $"{DeskSeed.Claim.Duration} · {DeskSeed.Claim.Cause} · {DeskSeed.Claim.Visibility}", 2019, "#10b981", "green"),
-        new("treaty-cl", "treaties", Books.Caldova, "Treaty", DeskSeed.TreatyCaldova.Name, DeskSeed.TreatyCaldova.Reinsurer, 2023, "#4a4f6d"),
-    ];
-
-    private static readonly List<MapEdge> Edges =
-    [
-        new("e1", "moretti", "case", "submitted by"),
-        new("e2", "evidence", "case", "evidence"),
-        new("note", "case", "application", "exposure note shared", Dashed: true),
-        new("e3", "case", "policy", "alteration request"),
-        new("e4", "omar", "policy", "beneficiary"),
-        new("e5", "omar", "aisha", "spouse"),
-        new("e6", "policy", "aisha", "insured · owner"),
-        new("e7", "policy", "treaty-nv", "reinsured by"),
-        new("e8", "aisha", "application", "life insured · pending", Hot: true),
-        new("e9", "aisha", "group", "member"),
-        new("e10", "aisha", "employer", "employee"),
-        new("e11", "employer", "group", "cover via super"),
-        new("e12", "nair", "application", "submitted by"),
-        new("e13", "group", "claim", "claim"),
-        new("e14", "application", "treaty-cl", "reinsured by", Curve: true, Vertical: true),
-    ];
-
-    // By book: as laid out in the screen design (x in %, y in px).
-    private static readonly Dictionary<string, (double X, double Y)> ByBook = new()
+    /// <summary>Aisha Khan's map, as laid out in the screen design (x in %, y in px); other scenarios lay out by column.</summary>
+    private static readonly Dictionary<string, (double X, double Y)> AishaLayout = new()
     {
-        ["moretti"] = (19.2, 100), ["case"] = (19.2, 280), ["policy"] = (19.2, 530), ["treaty-nv"] = (19.2, 752),
-        ["evidence"] = (50, 100), ["omar"] = (50, 378), ["aisha"] = (50, 556), ["employer"] = (50, 862),
-        ["nair"] = (80.8, 100), ["application"] = (80.8, 280), ["group"] = (80.8, 572), ["claim"] = (80.8, 772), ["treaty-cl"] = (80.8, 940),
+        ["adviser:ADV-NV-2207"] = (19.2, 100), ["case"] = (19.2, 280), ["policy"] = (19.2, 530), ["treaty-nv"] = (19.2, 752),
+        ["evidence"] = (50, 100), ["related:omar-khan"] = (50, 378), ["person"] = (50, 556), ["employer"] = (50, 862),
+        ["adviser:ADV-CL-5531"] = (80.8, 100), ["app:CL-NB-88120"] = (80.8, 280), ["group:GRP-KS-30718"] = (80.8, 572), ["claim:SC-2019-00417"] = (80.8, 772), ["treaty-cl"] = (80.8, 940),
     };
 
-    private static readonly Dictionary<string, (double X, double Y)> LabelAt = new()
+    private static readonly Dictionary<string, (double X, double Y)> AishaLabels = new()
     {
-        ["e1"] = (19.2, 190), ["e2"] = (35, 184), ["note"] = (50, 280), ["e3"] = (19.2, 404), ["e4"] = (35, 456), ["e5"] = (50, 468),
-        ["e6"] = (34.6, 531), ["e7"] = (19.2, 640), ["e8"] = (69.7, 378), ["e9"] = (65.5, 553), ["e10"] = (50, 709), ["e11"] = (61.6, 776),
-        ["e12"] = (80.8, 188), ["e13"] = (80.8, 671), ["e14"] = (95.6, 640),
+        ["submitted:ADV-NV-2207"] = (19.2, 190), ["evidence"] = (35, 184), ["note"] = (50, 280), ["request"] = (19.2, 404), ["beneficiary:omar-khan"] = (35, 456),
+        ["rel:omar-khan"] = (50, 468), ["insured"] = (34.6, 531), ["reinsured-nv"] = (19.2, 640), ["app:CL-NB-88120"] = (69.7, 378), ["member:GRP-KS-30718"] = (65.5, 553),
+        ["employee"] = (50, 709), ["via:GRP-KS-30718"] = (61.6, 776), ["submitted-app:CL-NB-88120"] = (80.8, 188), ["claim:SC-2019-00417"] = (80.8, 671), ["reinsured-cl:CL-NB-88120"] = (95.6, 640),
     };
 
-    private static readonly string[] RadialOrder = ["treaty-cl", "group", "claim", "employer", "omar", "treaty-nv", "policy", "case", "moretti", "evidence", "nair", "application"];
+    private const int MaxYear = 2026;
+    private int MinYear => Math.Min(2012, Nodes.Where(n => n.Year > 0).Select(n => n.Year).DefaultIfEmpty(2012).Min());
+
+    private string? _builtFor;
+    private List<MapNode> Nodes { get; set; } = [];
+    private List<MapEdge> Edges { get; set; } = [];
 
     private string Layout { get; set; } = "By book";
     private HashSet<string> ShowTypes { get; } = Types.Select(t => t.Type).ToHashSet();
     private HashSet<string> ShowBooks { get; } = [Books.Northvale, Books.Caldova];
-    private int From { get; set; } = MinYear;
+    private int From { get; set; } = 2012;
     private int To { get; set; } = MaxYear;
-    private string Selected { get; set; } = "omar";
+    private string Selected { get; set; } = "person";
     private bool ShowWhy { get; set; }
     private bool EditNote { get; set; }
     private string NoteText { get; set; } = "";
 
-    private GuidelineResult G => DeskRules.EvaluateGuidelines(new WhatIf(), S);
+    private GuidelineResult G => DeskRules.EvaluateGuidelines(Sc, WhatIf.For(Sc), S);
     private decimal Scale => Math.Max(G.Exposure.Total, G.Limit) * 1.1m;
-    private LinkPayload? Link => S.Rec("link")?.As<LinkPayload>();
-    private MapNode SelectedNode => Nodes.First(n => n.Id == Selected);
+    private MapNode SelectedNode => Nodes.FirstOrDefault(n => n.Id == Selected) ?? Nodes.First(n => n.Id == "person");
+    private bool IsAisha => Sc.Key == "aisha-khan";
 
     protected override void OnParametersSet()
     {
+        FindScenario(PersonId);
+        if (Found is null) return;
+        if (_builtFor != Sc.Key)
+        {
+            _builtFor = Sc.Key;
+            Build();
+            From = MinYear;
+            To = MaxYear;
+            Selected = DefaultSelection();
+        }
         if (SelectParam is { } s && Nodes.Any(n => n.Id == s)) Selected = s;
     }
 
+    private string DefaultSelection()
+    {
+        if (Sc.Related.Count > 0) return $"related:{Sc.Related[0].Id}";
+        if (Sc.Claims.FirstOrDefault(c => c.Open) is { } open) return $"claim:{open.Id}";
+        if (Sc.OtherPolicies.Count > 0) return $"other:{Sc.OtherPolicies[0].Number}";
+        if (Sc.PossibleMatches.Count > 0) return $"match:{Sc.PossibleMatches[0].Id}";
+        if (Sc.Applications.Count > 0) return $"app:{Sc.Applications[0].Number}";
+        return "person";
+    }
+
+    private void Build()
+    {
+        var sc = Sc;
+        var nodes = new List<MapNode>();
+        var edges = new List<MapEdge>();
+        var a = sc.Person;
+
+        nodes.Add(new($"adviser:{sc.Adviser.Id}", "advisers", Books.Northvale, "Adviser", sc.Adviser.Name, $"{sc.Adviser.Practice} · {sc.Adviser.Relationship}", sc.Policy.Issued.Year, "#4a4f6d", "", "nv"));
+        nodes.Add(new("case", "cases", Books.Northvale, "Underwriting case", sc.CaseNumber, "", sc.Received.Year, "#3d2f9e", "case", "nv"));
+        nodes.Add(new("policy", "policies", Books.Northvale, "Policy", sc.Policy.Number, "", sc.Policy.Issued.Year, "#2d2672", "", "nv"));
+        nodes.Add(new("treaty-nv", "treaties", Books.Northvale, "Treaty", DeskSeed.TreatyNorthvale.Name, $"{DeskSeed.TreatyNorthvale.Reinsurer} · retention {DeskFmt.Compact(DeskSeed.TreatyNorthvale.Retention)}", sc.Policy.Issued.Year, "#4a4f6d", "", "nv"));
+
+        nodes.Add(new("evidence", "cases", "", "Evidence", "", "", sc.Received.Year, "#85819f", "", "c"));
+        foreach (var r in sc.Related)
+            nodes.Add(new($"related:{r.Id}", "people", "", "Person · restricted", r.Name, $"{DeskText.Cap(r.Relationship ?? "Related")} · details hidden", 0, "#85819f", "restricted", "c"));
+        nodes.Add(new("person", "people", "", "Life insured", a.Name, $"{sc.Age} · {a.Occupation.Split(" (")[0].ToLowerInvariant()} · income {DeskFmt.Compact(a.Income)}", 0, "#1b1838", "life", "c"));
+        if (sc.Employer is { } emp)
+            nodes.Add(new("employer", "employers", "", emp.Kind == "Employer" ? "Employer" : emp.Kind, emp.Name, $"{(emp.Kind == "Employer" ? "Employer" : "Business")} since {emp.Since}", emp.Since, "#4a4f6d", "", "c"));
+
+        foreach (var adv in sc.OtherAdvisers)
+            nodes.Add(new($"adviser:{adv.Id}", "advisers", adv.Book, "Adviser", adv.Name, $"{adv.Practice} · {adv.Relationship}", sc.Received.Year, "#4a4f6d", "", "cl"));
+        foreach (var app in sc.Applications)
+            nodes.Add(new($"app:{app.Number}", "applications", app.Book, $"Application · {app.Status.ToLowerInvariant()}", app.Number, $"Life {DeskFmt.Compact(app.Life)} · referred · {DeskFmt.Short(app.Lodged)}", app.Lodged.Year, "#ff6a3d", "app", "cl"));
+        foreach (var o in sc.OtherPolicies)
+            nodes.Add(new($"other:{o.Number}", "policies", o.Book, o.Product, o.Number, $"{o.Cover.Split(" · ")[0]} · {o.Terms}", o.Issued.Year, "#3d2f9e", "app", "cl"));
+        foreach (var gc in sc.GroupCovers)
+            nodes.Add(new($"group:{gc.Id}", "policies", gc.Book, "Group cover", gc.Fund, $"Death/TPD {DeskFmt.Compact(gc.DeathTpd)} · {gc.Extra.Replace("continuance", "cont.")}", gc.MemberSince, "#3d2f9e", "", "cl"));
+        foreach (var c in sc.Claims)
+            nodes.Add(new($"claim:{c.Id}", "claims", c.Book, $"Claim · {c.Status.ToLowerInvariant()}", $"{c.Type.Replace(" claim", "")} {c.Year}", $"{c.Duration} · {c.Cause} · {c.Visibility}", c.Year, c.Open ? "#d99a1c" : "#10b981", c.Open ? "amber" : "green", "cl"));
+        foreach (var m in sc.PossibleMatches)
+            nodes.Add(new($"match:{m.Id}", "people", m.Book, "Possible match · not linked", m.Name, $"Born {m.Born} · {m.Place}", 0, "#85819f", "restricted", "cl"));
+        nodes.Add(new("treaty-cl", "treaties", Books.Caldova, "Treaty", DeskSeed.TreatyCaldova.Name, DeskSeed.TreatyCaldova.Reinsurer, 2023, "#4a4f6d", "", "cl"));
+
+        edges.Add(new($"submitted:{sc.Adviser.Id}", $"adviser:{sc.Adviser.Id}", "case", "submitted by"));
+        edges.Add(new("evidence", "evidence", "case", "evidence"));
+        if (sc.NoteTo is { } to && NodeFor(to.Record) is { } noteNode)
+            edges.Add(new("note", "case", noteNode, to.Label.ToLowerInvariant(), Dashed: true));
+        edges.Add(new("request", "case", "policy", sc.RequestType));
+        foreach (var r in sc.Related)
+        {
+            if (sc.Policy.BeneficiaryIds.Contains(r.Id)) edges.Add(new($"beneficiary:{r.Id}", $"related:{r.Id}", "policy", "beneficiary"));
+            edges.Add(new($"rel:{r.Id}", $"related:{r.Id}", "person", r.Relationship?.ToLowerInvariant() ?? "related"));
+        }
+        edges.Add(new("insured", "policy", "person", "insured · owner"));
+        edges.Add(new("reinsured-nv", "policy", "treaty-nv", "reinsured by"));
+        foreach (var app in sc.Applications)
+        {
+            edges.Add(new($"app:{app.Number}", "person", $"app:{app.Number}", $"life insured · {app.Status.ToLowerInvariant()}", Hot: true));
+            if (sc.OtherAdvisers.Any(x => x.Id == app.AdviserId)) edges.Add(new($"submitted-app:{app.Number}", $"adviser:{app.AdviserId}", $"app:{app.Number}", "submitted by"));
+            edges.Add(new($"reinsured-cl:{app.Number}", $"app:{app.Number}", "treaty-cl", "reinsured by", Curve: true, Vertical: true));
+        }
+        foreach (var o in sc.OtherPolicies)
+        {
+            edges.Add(new($"other:{o.Number}", "person", $"other:{o.Number}", "insured · owner", Hot: o.DecisionCase is not null));
+            edges.Add(new($"reinsured-cl:{o.Number}", $"other:{o.Number}", "treaty-cl", "reinsured by", Curve: true, Vertical: true));
+        }
+        foreach (var gc in sc.GroupCovers)
+        {
+            edges.Add(new($"member:{gc.Id}", "person", $"group:{gc.Id}", "member"));
+            if (sc.Employer?.Id == gc.EmployerId) edges.Add(new($"via:{gc.Id}", "employer", $"group:{gc.Id}", "cover via super"));
+        }
+        if (sc.Employer is { } e2) edges.Add(new("employee", "person", "employer", e2.Kind == "Employer" ? "employee" : "owner"));
+        foreach (var c in sc.Claims)
+            edges.Add(new($"claim:{c.Id}", sc.GroupCovers.Count > 0 ? $"group:{sc.GroupCovers[0].Id}" : "person", $"claim:{c.Id}", c.Open ? "claim · open" : "claim", Hot: c.Open));
+        foreach (var m in sc.PossibleMatches)
+            edges.Add(new($"match:{m.Id}", "person", $"match:{m.Id}", "same name · not linked", Dashed: true));
+
+        Nodes = nodes;
+        Edges = edges;
+    }
+
+    private string? NodeFor(string record) =>
+        Sc.Applications.Any(x => x.Number == record) ? $"app:{record}"
+        : Sc.Claims.Any(x => x.Id == record) ? $"claim:{record}"
+        : Sc.PossibleMatches.Any(x => x.Id == record) ? $"match:{record}"
+        : Sc.OtherPolicies.Any(x => x.Number == record) ? $"other:{record}"
+        : null;
+
     private IEnumerable<MapEdge> VisibleEdges =>
-        Edges.Where(e => Visible(Nodes.First(n => n.Id == e.From)) && Visible(Nodes.First(n => n.Id == e.To)));
+        Edges.Where(e => Nodes.FirstOrDefault(n => n.Id == e.From) is { } a && Nodes.FirstOrDefault(n => n.Id == e.To) is { } b && Visible(a) && Visible(b));
 
     private bool Visible(MapNode n) =>
         ShowTypes.Contains(n.Type) && (n.Book.Length == 0 || ShowBooks.Contains(n.Book)) && (n.Year == 0 || (n.Year >= From && n.Year <= To));
@@ -324,83 +417,116 @@
         switch (Layout)
         {
             case "Radial":
-                if (id == "aisha") return (50, 500);
-                var i = Array.IndexOf(RadialOrder, id);
-                var a = Math.PI * 2 * i / RadialOrder.Length;
+            {
+                if (id == "person") return (50, 500);
+                var others = Nodes.Where(n => n.Id != "person").Select(n => n.Id).ToList();
+                var i = others.IndexOf(id);
+                var a = Math.PI * 2 * i / Math.Max(1, others.Count);
                 return (50 + 37 * Math.Cos(a), 500 + 410 * Math.Sin(a));
+            }
             case "Timeline":
+            {
                 var node = Nodes.First(n => n.Id == id);
-                if (id == "omar") return (50, 935);
-                var year = id == "aisha" ? DeskSeed.Aisha.CustomerSince : node.Year;
-                var sameYear = Nodes.Where(n => (n.Id == "aisha" ? DeskSeed.Aisha.CustomerSince : n.Year) == year && n.Id != "omar").Select(n => n.Id).ToList();
-                var start = year >= 2026 ? 395 : year >= 2019 && year < 2023 ? 400 : 150;
-                return (TimeX(year), start + 128 * sameYear.IndexOf(id));
+                if (node.Year == 0 && id != "person")
+                {
+                    var undated = Nodes.Where(n => n.Year == 0 && n.Id != "person").Select(n => n.Id).ToList();
+                    return (30 + 40.0 * (undated.IndexOf(id) + 1) / (undated.Count + 1), 935);
+                }
+                var year = id == "person" ? Sc.Person.CustomerSince : node.Year;
+                var sameYear = Nodes.Where(n => (n.Id == "person" ? Sc.Person.CustomerSince : n.Year) == year && (n.Year != 0 || n.Id == "person")).Select(n => n.Id).ToList();
+                return (TimeX(year), 150 + 128 * sameYear.IndexOf(id));
+            }
             default:
-                return ByBook[id];
+            {
+                if (IsAisha && AishaLayout.TryGetValue(id, out var at)) return at;
+                var node = Nodes.First(n => n.Id == id);
+                var column = Nodes.Where(n => n.Column == node.Column).Select(n => n.Id).ToList();
+                var x = node.Column switch { "nv" => 19.2, "cl" => 80.8, _ => 50.0 };
+                var k = column.IndexOf(id);
+                var y = column.Count == 1 ? 500 : 150 + k * (760.0 / (column.Count - 1));
+                return (x, y);
+            }
         }
     }
 
-    private static double TimeX(int year) => 12 + (year - MinYear) * (74.0 / (MaxYear - MinYear));
+    private IEnumerable<int> TimelineYears => Nodes.Where(n => n.Year > 0).Select(n => n.Year).Append(Sc.Person.CustomerSince).Distinct().OrderBy(y => y);
+
+    private double TimeX(int year) => 12 + (year - MinYear) * (74.0 / Math.Max(1, MaxYear - MinYear));
 
     private (double X, double Y) LabelPos(MapEdge e)
     {
-        if (Layout == "By book" && LabelAt.TryGetValue(e.Id, out var at)) return at;
+        if (Layout == "By book" && IsAisha && AishaLabels.TryGetValue(e.Id, out var at)) return at;
         var a = Pos(e.From);
         var b = Pos(e.To);
+        if (e.Curve && Layout == "By book") return (95.6, (a.Y + b.Y) / 2);
         return ((a.X + b.X) / 2, (a.Y + b.Y) / 2);
     }
 
     private string EdgeCss(MapEdge e) => e.Id == "note"
-        ? (S.ExposureShared ? "edge hot dashed" : "edge dashed")
-        : e.Hot ? "edge hot" : "edge";
+        ? (S.NoteShared ? "edge hot dashed" : "edge dashed")
+        : e.Dashed ? "edge dashed" : e.Hot ? "edge hot" : "edge";
 
-    private string EdgeLabel(MapEdge e) => e.Id == "note" && !S.ExposureShared ? "same life · note not shared yet" : e.Label;
+    private string EdgeLabel(MapEdge e) => e.Id == "note"
+        ? (S.NoteShared ? $"{e.Label} shared" : $"{e.Label} not shared yet")
+        : e.Label;
 
     private string NodeKind(MapNode n) => n.Id switch
     {
         "case" when !S.RequestArrived => "Underwriting case · not yet open",
+        "policy" => $"Policy · {S.CurrentPolicy.Status.ToLowerInvariant()}",
         _ => n.Kind,
     };
 
     private string NodeSub(MapNode n) => n.Id switch
     {
-        "case" => S.RequestArrived ? $"{DeskSeed.RequestLines.Count} items · {(S.Variation is not null ? "closed" : $"{S.DecidedCount()} decided")}" : "request not yet received",
-        "policy" => $"Life {DeskFmt.Compact(S.CurrentPolicy.Benefits[0].SumInsured)} · TPD · Trauma",
-        "evidence" => S.Redactions().Count > 0 ? $"{S.Redactions().Sum(r => r.Passages)} passage withheld" : "screening pending",
+        "case" => S.RequestArrived ? $"{DeskFmt.Plural(Sc.Items.Count, "item")} · {(S.Variation is not null ? "closed" : $"{S.DecidedCount()} decided")}" : "request not yet received",
+        "policy" => string.Join(" · ", S.CurrentPolicy.Benefits.Select(b => b.Name == "Life" ? $"Life {DeskFmt.Compact(b.SumInsured)}" : b.Name.Split(' ')[0])),
+        "evidence" => S.Redactions().Count > 0 ? $"{DeskFmt.Plural(S.Redactions().Sum(r => r.Passages), "passage")} withheld" : S.AllScreened() ? "screened · nothing withheld" : "screening pending",
         _ => n.Sub,
     };
 
-    private string NodeTitle(MapNode n) => n.Id == "evidence" ? $"{DeskSeed.Documents.Count} documents" : n.Title;
+    private string NodeTitle(MapNode n) => n.Id == "evidence" ? DeskFmt.Plural(Sc.Documents.Count, "document") : n.Title;
 
-    private RenderFragment SelectedDetail => Selected switch
+    private RenderFragment SelectedDetail(MapNode n)
     {
-        "omar" => @<p class="d-sub">You can see that a related record exists, but not its details. Your security role doesn't include this record. Dataverse applies this to the map, search and AI alike.</p>,
-        "aisha" => @<div><p class="d-sub">@DeskRules.AishaAge · @DeskSeed.Aisha.Suburb @DeskSeed.Aisha.State · @DeskSeed.Aisha.Occupation · income @DeskFmt.Money(DeskSeed.Aisha.Income). Life insured on one Northvale Life policy, one pending Caldova Life application and @DeskSeed.Group.Fund group cover.</p><a class="d-btn sm" style="margin-top:10px" href="@($"desk/customers/{DeskSeed.Aisha.Id}")">Open customer 360</a></div>,
-        "application" => @<div><table class="d-kv"><tr><td>Application</td><td>@DeskSeed.Application.Number · @DeskSeed.Application.Book</td></tr><tr><td>Life cover</td><td>@DeskFmt.Money(DeskSeed.Application.Life)</td></tr><tr><td>Status</td><td>@DeskSeed.Application.Status · @DeskSeed.Application.Route</td></tr><tr><td>Lodged</td><td>@DeskFmt.Date(DeskSeed.Application.Lodged) by @DeskSeed.Nair.Name (@DeskSeed.Nair.Practice)</td></tr><tr><td>Exposure note</td><td>@(S.ExposureShared ? "Shared by " + DeskSeed.Underwriter : "Not shared yet")</td></tr></table><p class="d-small d-muted" style="margin-top:8px">A Caldova Life underwriter assesses this application. You can see the summary through the group-wide linked view.</p></div>,
-        "policy" => @<table class="d-kv"><tr><td>Policy</td><td>@S.CurrentPolicy.Number · @S.CurrentPolicy.Product</td></tr><tr><td>Status</td><td>@S.CurrentPolicy.Status since @DeskFmt.ShortYear(S.CurrentPolicy.Issued)</td></tr>@foreach (var b in S.CurrentPolicy.Benefits)
+        var id = n.Id.Contains(':') ? n.Id[(n.Id.IndexOf(':') + 1)..] : n.Id;
+        var kind = n.Id.Split(':')[0];
+        return kind switch
         {
-            <tr><td>@b.Name</td><td>@DeskFmt.Money(b.SumInsured)@(b.Terms.Count > 0 ? " · " + string.Join(" · ", b.Terms.Select(t => t.Text)) : "")</td></tr>
-        }<tr><td>Treaty</td><td>@DeskSeed.TreatyNorthvale.Id (@DeskSeed.TreatyNorthvale.Reinsurer)</td></tr></table>,
-        "group" => @<table class="d-kv"><tr><td>Group cover</td><td>@DeskSeed.Group.Id · @DeskSeed.Group.Fund (@DeskSeed.Group.Book group policy)</td></tr><tr><td>Default cover</td><td>Death and TPD @DeskFmt.Money(DeskSeed.Group.DeathTpd) · @DeskSeed.Group.Extra</td></tr><tr><td>Member since</td><td>@DeskSeed.Group.MemberSince through @DeskSeed.Employer.Name</td></tr></table>,
-        "claim" => @<div><table class="d-kv"><tr><td>Claim</td><td>@DeskSeed.Claim.Id · @DeskSeed.Claim.Type</td></tr><tr><td>Status</td><td>@DeskSeed.Claim.Status · @DeskSeed.Claim.Duration · @DeskSeed.Claim.Cause</td></tr></table><p class="d-small d-muted" style="margin-top:8px">Summary only: the medical file is restricted to the claims team.</p></div>,
-        "case" => @<div><p class="d-sub">@(S.RequestArrived ? $"Alteration request received {DeskFmt.Date(DeskSeed.Received)} from {DeskSeed.Moretti.Name}: {DeskSeed.RequestLines.Count} decision items, {S.DecidedCount()} decided." : "No request yet.")</p><a class="d-btn sm" style="margin-top:10px" href="@($"desk/cases/{DeskSeed.CaseNumber}")">Open the case</a></div>,
-        "evidence" => @<div><ul class="d-need d-small">@foreach (var d in DeskSeed.Documents)
-        {
-            <li>@d.ShortName · @d.FileName@(S.Redactions().Any(r => r.DocumentId == d.Id) ? " · 1 passage withheld (genetic)" : S.IsScreened(d.Id) ? " · screened" : " · not screened yet")</li>
-        }</ul></div>,
-        "treaty-nv" or "treaty-cl" => TreatyDetail(Selected == "treaty-nv" ? DeskSeed.TreatyNorthvale : DeskSeed.TreatyCaldova),
-        "moretti" or "nair" => AdviserDetail(Selected == "moretti" ? DeskSeed.Moretti : DeskSeed.Nair),
-        "employer" => @<p class="d-sub">@DeskSeed.Employer.Name (@DeskSeed.Employer.Id) · employer since @DeskSeed.Employer.Since. Provides @DeskSeed.Group.Fund cover through super.</p>,
-        _ => @<p class="d-empty">Select a record on the map.</p>,
-    };
+            "related" => @<p class="d-sub">You can see that a related record exists, but not its details. Your security role doesn't include this record. Dataverse applies this to the map, search and AI alike.</p>,
+            "match" when Sc.PossibleMatches.FirstOrDefault(m => m.Id == id) is { } m => @<div><table class="d-kv"><tr><td>Record</td><td>@m.Id · @m.Record</td></tr><tr><td>Born</td><td>@m.Born</td></tr><tr><td>Place</td><td>@m.Place</td></tr><tr><td>Verdict</td><td><strong>@m.Verdict</strong></td></tr></table><p class="d-small d-muted" style="margin-top:8px">Same name, different person: not linked, not counted in total cover.</p></div>,
+            "person" => @<div><p class="d-sub">@Sc.Age · @Sc.Person.Suburb @Sc.Person.State · @Sc.Person.Occupation · income @DeskFmt.Money(Sc.Person.Income). Customer since @Sc.Person.CustomerSince.</p><a class="d-btn sm" style="margin-top:10px" href="@PersonHref">Open customer 360</a></div>,
+            "app" when Sc.Applications.FirstOrDefault(x => x.Number == id) is { } app => @<div><table class="d-kv"><tr><td>Application</td><td>@app.Number · @app.Book</td></tr><tr><td>Life cover</td><td>@DeskFmt.Money(app.Life)</td></tr><tr><td>Status</td><td>@app.Status · @app.Route</td></tr><tr><td>Lodged</td><td>@DeskFmt.Date(app.Lodged)@(Sc.AdviserById(app.AdviserId) is { } adv ? $" by {adv.Name} ({adv.Practice})" : "")</td></tr><tr><td>Note</td><td>@(Sc.NoteTo?.Record == app.Number ? (S.NoteShared ? $"Shared by {People.Sophie.Name}" : "Not shared yet") : "—")</td></tr></table><p class="d-small d-muted" style="margin-top:8px">A @app.Book underwriter assesses this application. You can see the summary through the group-wide linked view.</p></div>,
+            "other" when Sc.OtherPolicies.FirstOrDefault(x => x.Number == id) is { } o => @<div><table class="d-kv"><tr><td>Policy</td><td>@o.Number · @o.Product (@o.Book)</td></tr><tr><td>Cover</td><td>@o.Cover</td></tr><tr><td>Status</td><td>@o.Status since @DeskFmt.ShortYear(o.Issued)</td></tr><tr><td>Terms</td><td>@o.Terms</td></tr>@if (o.DecisionCase is { } dc)
+            {
+                <tr><td>Decision</td><td>@dc</td></tr>
+            }</table><p class="d-small d-muted" style="margin-top:8px">@o.Summary Decision summary only: the medical evidence stays with the other book's underwriter.</p></div>,
+            "policy" => @<table class="d-kv"><tr><td>Policy</td><td>@S.CurrentPolicy.Number · @S.CurrentPolicy.Product</td></tr><tr><td>Status</td><td>@S.CurrentPolicy.Status@(S.CurrentPolicy.StatusNote is { } sn ? $" · {sn}" : $" since {DeskFmt.ShortYear(S.CurrentPolicy.Issued)}")</td></tr>@foreach (var b in S.CurrentPolicy.Benefits)
+            {
+                <tr><td>@b.Name</td><td>@DeskFmt.Money(b.SumInsured)@(b.Terms.Count > 0 ? " · " + string.Join(" · ", b.Terms.Select(t => t.Text)) : "")</td></tr>
+            }<tr><td>Treaty</td><td>@DeskSeed.TreatyNorthvale.Id (@DeskSeed.TreatyNorthvale.Reinsurer)</td></tr></table>,
+            "group" when Sc.GroupCovers.FirstOrDefault(x => x.Id == id) is { } gc => @<table class="d-kv"><tr><td>Group cover</td><td>@gc.Id · @gc.Fund (@gc.Book group policy)</td></tr><tr><td>Default cover</td><td>Death and TPD @DeskFmt.Money(gc.DeathTpd) · @gc.Extra</td></tr><tr><td>Member since</td><td>@gc.MemberSince@(Sc.Employer is { } emp ? $" through {emp.Name}" : "")</td></tr></table>,
+            "claim" when Sc.Claims.FirstOrDefault(x => x.Id == id) is { } c => @<div><table class="d-kv"><tr><td>Claim</td><td>@c.Id · @c.Type</td></tr><tr><td>Status</td><td>@c.Status · @c.Duration · @c.Cause</td></tr></table><p class="d-small d-muted" style="margin-top:8px">@c.Summary</p></div>,
+            "case" => @<div><p class="d-sub">@(S.RequestArrived ? $"{DeskText.Cap(Sc.RequestType)} received {DeskFmt.Date(Sc.Received)} from {Sc.Adviser.Name}: {DeskFmt.Plural(Sc.Items.Count, "decision item")}, {S.DecidedCount()} decided." : "No request yet.")</p><a class="d-btn sm" style="margin-top:10px" href="@CaseHref">Open the case</a></div>,
+            "evidence" => @<div><ul class="d-need d-small">@foreach (var d in Sc.Documents)
+            {
+                <li>@d.ShortName · @d.FileName@(S.Redactions().Any(r => r.DocumentId == d.Id) ? " · 1 passage withheld (genetic)" : S.IsScreened(d.Id) ? " · screened" : " · not screened yet")</li>
+            }</ul></div>,
+            "treaty-nv" => TreatyDetail(DeskSeed.TreatyNorthvale),
+            "treaty-cl" => TreatyDetail(DeskSeed.TreatyCaldova),
+            "adviser" when new[] { Sc.Adviser }.Concat(Sc.OtherAdvisers).FirstOrDefault(x => x.Id == id) is { } adv => AdviserDetail(adv),
+            "employer" when Sc.Employer is { } emp => @<p class="d-sub">@emp.Name (@emp.Id) · @(emp.Kind == "Employer" ? "employer" : emp.Kind.ToLowerInvariant()) since @emp.Since.@(Sc.GroupCovers.FirstOrDefault(gc => gc.EmployerId == emp.Id) is { } via ? $" Provides {via.Fund} cover through super." : "")</p>,
+            _ => @<p class="d-empty">Select a record on the map.</p>,
+        };
+    }
 
     private static RenderFragment TreatyDetail(DeskTreaty t) =>
         @<table class="d-kv"><tr><td>Treaty</td><td>@t.Id · @t.Name (@t.Version)</td></tr><tr><td>Reinsurer</td><td>@t.Reinsurer</td></tr><tr><td>Retention</td><td>@DeskFmt.Money(t.Retention)</td></tr><tr><td>Automatic limit</td><td>@DeskFmt.Money(t.AutoLimit)</td></tr></table>;
 
     private static RenderFragment AdviserDetail(DeskAdviser a) =>
-        @<table class="d-kv"><tr><td>Adviser</td><td>@a.Name · @a.Id</td></tr><tr><td>Practice</td><td>@a.Practice</td></tr><tr><td>Relationship</td><td>@a.Relationship</td></tr></table>;
+        @<table class="d-kv"><tr><td>Adviser</td><td>@a.Name · @a.Id</td></tr><tr><td>Practice</td><td>@a.Practice (@a.Book)</td></tr><tr><td>Relationship</td><td>@a.Relationship</td></tr></table>;
 
-    private static string SourceColour(string key) => key switch
+    private static string SourceColour(string kind) => kind switch
     {
         "policy" => "#424b6e",
         "increase" => "#4a32b8",
@@ -408,7 +534,7 @@
         _ => "#ff6a3d",
     };
 
-    private static double Pct(int year) => (year - MinYear) * 100.0 / (MaxYear - MinYear);
+    private double Pct(int year) => (year - MinYear) * 100.0 / Math.Max(1, MaxYear - MinYear);
 
     private static string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 
@@ -429,20 +555,19 @@
 
     private void StartEdit()
     {
-        NoteText = S.NoteDraft ?? Link?.ExposureNote ?? "";
+        NoteText = S.NoteDraft ?? S.Rec("link")?.As<LinkPayload>()?.Note ?? "";
         EditNote = true;
     }
 
     private void SaveNote()
     {
-        if (!string.IsNullOrWhiteSpace(NoteText)) Act.SaveNoteDraft(NoteText.Trim());
+        if (!string.IsNullOrWhiteSpace(NoteText)) Act.SaveNoteDraft(S, NoteText.Trim());
         EditNote = false;
     }
 
     private void Share()
     {
-        if (EditNote && !string.IsNullOrWhiteSpace(NoteText)) Act.SaveNoteDraft(NoteText.Trim());
-        Act.ShareExposureNote();
+        Report(Act.ShareNote(S, EditNote && !string.IsNullOrWhiteSpace(NoteText) ? NoteText.Trim() : null));
         EditNote = false;
     }
 }

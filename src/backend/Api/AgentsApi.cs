@@ -22,12 +22,13 @@ public static class AgentsApi
     public static void MapAgentEndpoints(this WebApplication app)
     {
         app.MapPost("/agents/{key}/process", async (HttpContext ctx, string key, AgentProcessRequest request,
-            UnderwritingAgentFactory factory, CaldovaSystems systems, Desk.DeskAgentRunner desk, Desk.DeskState deskState, ILoggerFactory loggerFactory) =>
+            UnderwritingAgentFactory factory, CaldovaSystems systems, Desk.DeskAgentRunner desk, Desk.DeskHub hub, ILoggerFactory loggerFactory) =>
         {
             var logger = loggerFactory.CreateLogger("AgentsApi");
             var profile = AgentProfiles.Find(key);
             if (profile is null) { ctx.Response.StatusCode = 404; await ctx.Response.WriteAsJsonAsync(new { error = $"Unknown agent '{key}'." }); return; }
-            if (string.Equals(request.CaseNumber, Desk.DeskSeed.CaseNumber, StringComparison.OrdinalIgnoreCase) || (AgentProfiles.IsDesk(profile) && string.IsNullOrWhiteSpace(request.CaseNumber)))
+            var deskState = hub.Find(request.CaseNumber) ?? (AgentProfiles.IsDesk(profile) && string.IsNullOrWhiteSpace(request.CaseNumber) ? hub.Active : null);
+            if (deskState is not null)
             {
                 await RunOnDeskAsync(ctx, profile, desk, deskState);
                 return;
@@ -106,7 +107,8 @@ public static class AgentsApi
     private static async Task RunOnDeskAsync(HttpContext ctx, AgentProfile profile, Desk.DeskAgentRunner desk, Desk.DeskState state)
     {
         var ct = ctx.RequestAborted;
-        var task = Desk.DeskRender.TaskFor(profile.Key);
+        var task = Desk.DeskRender.TaskFor(state.Sc, profile.Key);
+        if (task is "changenote") state = state.Hub.RulesState;
         ctx.Response.StatusCode = 200;
         ctx.Response.Headers.ContentType = "text/event-stream";
         ctx.Response.Headers.CacheControl = "no-cache";
@@ -114,10 +116,10 @@ public static class AgentsApi
 
         string? refusal = task switch
         {
-            null => $"{profile.Name} doesn't work on the underwriting desk.",
-            "changenote" when state.Draft is null => "Grace hasn't drafted a rule change yet. Open the rules studio (/desk/rules) and draft an alignment first.",
-            "changenote" when state.RuleStatus != "Draft" => "The rule change is past drafting: it's with compliance or approved.",
-            _ when !state.RequestArrived => "The adviser's request hasn't arrived on the desk yet. Replay it from /desk first.",
+            null => $"{profile.Name} doesn't work on {state.Sc.CaseNumber}.",
+            "changenote" when state.Studio.Draft is null => "Grace hasn't drafted a rule change yet. Open the rules studio (/desk/rules) and draft an alignment first.",
+            "changenote" when state.Studio.RuleStatus != "Draft" => "The rule change is past drafting: it's with compliance or approved.",
+            _ when !state.RequestArrived => $"The adviser's request on {state.Sc.CaseNumber} hasn't arrived on the desk yet. Step through it from /desk/run/{state.Key} first.",
             _ => null,
         };
         if (refusal is not null)
@@ -126,7 +128,7 @@ public static class AgentsApi
             return;
         }
 
-        var rec = await desk.RunAsync(task!, live: true);
+        var rec = await desk.RunAsync(state, task!, live: true);
         if (rec is null)
         {
             // Already running on the desk: wait for that run to finish.
@@ -144,7 +146,7 @@ public static class AgentsApi
         var envelope = new
         {
             mode = rec.Mode,
-            agentNotes = Desk.DeskRender.Markdown(rec),
+            agentNotes = Desk.DeskRender.Markdown(state.Sc, rec),
             agentInput = rec.Prompt,
             agentRawOutput = new
             {

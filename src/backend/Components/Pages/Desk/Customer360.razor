@@ -3,227 +3,307 @@
 @rendermode InteractiveServer
 @inherits DeskComponent
 
-@if (!IsAisha)
+@if (Found is null && RelatedOwner is { } owner)
 {
+    var r = owner.Sc.Related.First(x => x.Id.Equals(PersonId, StringComparison.OrdinalIgnoreCase));
     <PageTitle>Restricted record — Caldova Group</PageTitle>
-    <div class="d-crumbs"><a href="@($"desk/customers/{DeskSeed.Aisha.Id}")">Customers</a> / <strong>Restricted record</strong></div>
+    <div class="d-crumbs"><a href="@($"desk/customers/{owner.Sc.Person.Id}")">Customers</a> / <strong>Restricted record</strong></div>
     <section class="d-card" style="max-width:720px">
         <div class="d-row" style="margin-bottom:10px"><span class="d-pill">Person · restricted</span></div>
-        <h1 class="d-title" style="margin-bottom:8px">@(PersonId == DeskSeed.Omar.Id ? $"{DeskSeed.Omar.Name} · {DeskSeed.Omar.Relationship?.ToLowerInvariant()}" : "Record")</h1>
+        <h1 class="d-title" style="margin-bottom:8px">@r.Name · @(r.Relationship?.ToLowerInvariant() ?? "related")</h1>
         <p class="d-sub">You can see that a related record exists, but not its details. Your security role doesn't include this record. Dataverse applies this to the map, search and AI alike.</p>
-        <p class="d-small d-muted" style="margin-top:12px">Signed in as @DeskSeed.Underwriter · @DeskTools.SophieRole</p>
+        <p class="d-small d-muted" style="margin-top:12px">Signed in as @People.Sophie.Name · @DeskTools.SophieRole</p>
     </section>
+}
+else if (Found is null && MatchOwner is { } mo)
+{
+    var m = mo.Sc.PossibleMatches.First(x => x.Id.Equals(PersonId, StringComparison.OrdinalIgnoreCase));
+    <PageTitle>Possible match — @m.Name · Caldova Group</PageTitle>
+    <div class="d-crumbs"><a href="@($"desk/customers/{mo.Sc.Person.Id}")">Customers</a> / <strong>@m.Name</strong></div>
+    <section class="d-card" style="max-width:760px">
+        <div class="d-row" style="margin-bottom:10px"><span class="d-pill amber">Possible match · not linked</span><span class="d-pill cl">@m.Book</span></div>
+        <h1 class="d-title" style="margin-bottom:8px">@m.Name</h1>
+        <table class="d-kv">
+            <tr><td>Record</td><td>@m.Id · @m.Record</td></tr>
+            <tr><td>Born</td><td>@m.Born</td></tr>
+            <tr><td>Place</td><td>@m.Place</td></tr>
+            <tr><td>Verdict</td><td><strong>@m.Verdict</strong></td></tr>
+        </table>
+        <p class="d-sub" style="margin-top:10px">This record agrees with @mo.Sc.Person.Name (born @mo.Sc.Person.DateOfBirth.Year, @mo.Sc.Person.Suburb @mo.Sc.Person.State) on name only. It isn't linked, its records aren't counted in total cover, and nothing from it is used on @mo.Sc.CaseNumber.</p>
+        @if (mo.Notes().FirstOrDefault(n => n.To == m.Id) is { } dq)
+        {
+            <p class="d-small" style="margin-top:10px"><strong>@dq.Id</strong> shared with the customer master team · @DeskFmt.Stamp(dq.At)</p>
+            <div class="d-quote d-small">@dq.Text</div>
+        }
+    </section>
+}
+else if (Found is null)
+{
+    <PageTitle>Customer — Caldova Group</PageTitle>
+    <div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>Customers</strong></div>
+    <section class="d-card"><p class="d-empty">No customer "@PersonId". <a href="desk">Pick a scenario.</a></p></section>
 }
 else
 {
-    <PageTitle>Aisha Khan — Customer 360 · Caldova Group</PageTitle>
+    var a = Sc.Person;
+    var p = S.CurrentPolicy;
+    var link = S.Rec("link")?.As<LinkPayload>();
+    var linked = Sc.Applications.Count + Sc.GroupCovers.Count + Sc.Claims.Count + Sc.OtherPolicies.Count + Sc.Related.Count;
+    <PageTitle>@a.Name — Customer 360 · Caldova Group</PageTitle>
+    <CascadingValue Value="S">
+        <div class="d-crumbs"><a href="@PersonHref">Customers</a> / <strong>@a.Name</strong></div>
 
-    <div class="d-crumbs"><a href="@($"desk/customers/{A.Id}")">Customers</a> / <strong>@A.Name</strong></div>
-
-    <section class="d-card d-person">
-        <div class="d-avatar-lg">@A.Initials</div>
-        <div>
-            <h1>@A.Name</h1>
-            <div class="d-sub">@DeskRules.AishaAge · @A.Suburb @A.State · @A.Occupation · Customer since @A.CustomerSince</div>
-        </div>
-        <div class="d-pills">
-            <span class="d-pill nv">@Books.Northvale</span>
-            <span class="d-pill cl">@Books.Caldova</span>
-            <span class="d-pill orange">New linked record · @DeskFmt.Short(DeskSeed.ApplicationLodged)</span>
-        </div>
-        <div class="d-actions">
-            <a class="d-btn" href="@MapHref">Open relationship map</a>
-            <a class="d-btn primary" href="@CaseHref">Open underwriting case</a>
-        </div>
-    </section>
-
-    <div class="d-c360">
-      <div class="d-c360-main">
-        <section class="d-card d-policy a-policy">
-            <div class="d-card-head">
-                <div class="d-row">
-                    <h2>Policy @P.Number</h2>
-                    <span class="d-pill green">@P.Status</span>
-                    <span class="d-pill nv">@P.Book</span>
-                </div>
-                <span class="d-policy-meta">Issued @DeskFmt.ShortYear(P.Issued) · Adviser: @DeskSeed.Moretti.Name</span>
+        <section class="d-card d-person">
+            <div class="d-avatar-lg">@a.Initials</div>
+            <div>
+                <h1>@a.Name</h1>
+                <div class="d-sub">@Sc.Age · @a.Suburb @a.State · @a.Occupation · Customer since @a.CustomerSince</div>
             </div>
-            <table class="d-table">
-                <thead><tr><th>Benefit</th><th>Sum insured</th><th>Terms</th></tr></thead>
-                <tbody>
-                    @foreach (var b in P.Benefits)
-                    {
-                        <tr>
-                            <td>@b.Name</td>
-                            <td class="num">@DeskFmt.Money(b.SumInsured)</td>
-                            <td>
-                                @if (b.Terms.Count == 0)
-                                {
-                                    <span class="d-muted">Standard terms</span>
-                                }
-                                @foreach (var t in b.Terms)
-                                {
-                                    <span class="d-term @t.Kind">@t.Text</span>
-                                }
-                            </td>
-                        </tr>
-                    }
-                    <tr class="gio">
-                        <td>Guaranteed insurability option</td>
-                        <td>@P.GioLimit</td>
-                        <td>@P.GioTerms</td>
-                    </tr>
-                </tbody>
-            </table>
-            @if (S.Variation is { } v)
-            {
-                <p class="d-small d-muted" style="margin-top:8px">Varied @DeskFmt.Stamp(v.At) · @v.Id · @v.Summary</p>
-            }
-        </section>
-
-        <div class="d-c360-pair">
-        <section class="d-card a-request">
-            <div class="d-card-head">
-                <h2>Open request</h2>
-                @if (S.RequestArrived)
+            <div class="d-pills">
+                <span class="d-pill nv">@Books.Northvale</span>
+                @if (linked > 0)
                 {
-                    <a class="d-link" href="@CaseHref">@DeskSeed.CaseNumber</a>
+                    <span class="d-pill cl">@Books.Caldova</span>
                 }
+                <span class="d-pill orange">@Sc.LinkFlag</span>
             </div>
-            @if (!S.RequestArrived)
-            {
-                <p class="d-empty">No open request.</p>
-            }
-            else
-            {
-                <p class="d-sub" style="margin-bottom:6px">Received @DeskFmt.Short(DeskSeed.Received) from @DeskSeed.Moretti.Name · @DeskSeed.Documents.Count documents</p>
-                <ul class="d-req-list">
-                    @foreach (var line in DeskSeed.RequestLines)
-                    {
-                        var item = S.Item(line.N);
-                        <li>
-                            <span class="d-num">@line.N</span>
-                            <span>@line.Short</span>
-                            @if (item?.Decision is { } d)
-                            {
-                                <span class="d-pill green">@d.Outcome</span>
-                            }
-                        </li>
-                    }
-                </ul>
-                @if (S.Items().Count == 0)
-                {
-                    <p class="d-small d-muted" style="margin-top:6px">Intake is splitting the request into decision items…</p>
-                }
-            }
-        </section>
-
-        <section class="d-card hot a-group">
-            <div class="d-card-head">
-                <h2>Across the Caldova Group</h2>
-                <a class="d-link" href="@MapHref">4 linked records</a>
+            <div class="d-actions">
+                <a class="d-btn" href="@MapHref">Open relationship map</a>
+                <a class="d-btn" href="@RunHref()">Walkthrough</a>
+                <a class="d-btn primary" href="@CaseHref">Open underwriting case</a>
             </div>
-            <ul class="d-linked">
-                <li>
-                    <span class="d-pill cl sq">@Books.Caldova</span>
-                    <div>
-                        <strong>Application @App.Number</strong>
-                        <div class="d-sub">@DeskFmt.Money(App.Life) life · referred by automated underwriting · lodged @DeskFmt.Short(App.Lodged) by @DeskSeed.Nair.Name</div>
-                    </div>
-                </li>
-                <li>
-                    <span class="d-pill cl sq">@Books.Caldova</span>
-                    <div>
-                        <strong>Group cover · @G.Fund</strong>
-                        <div class="d-sub">Default death and TPD @DeskFmt.Money(G.DeathTpd) · @G.Extra</div>
-                    </div>
-                </li>
-                <li>
-                    <span class="d-pill cl sq">@Books.Caldova</span>
-                    <div>
-                        <strong>Salary continuance claim @C.Year</strong>
-                        <div class="d-sub">@C.Status · @C.Duration · @C.Visibility</div>
-                    </div>
-                </li>
-                <li>
-                    <span class="d-pill sq">Related</span>
-                    <div>
-                        <strong>@DeskSeed.Omar.Name</strong> · @DeskSeed.Omar.Relationship?.ToLowerInvariant()
-                        <div class="d-sub">Beneficiary on Aisha's policy · his own records restricted</div>
-                    </div>
-                </li>
-            </ul>
         </section>
 
-        </div>
-      </div>
-      <div class="d-c360-side">
-        <section class="d-card ai a-ai">
-            <div class="d-card-head"><span class="d-ai-pill">What you need to know</span></div>
-            @if (Link is { } l)
-            {
-                <ul class="d-need">
-                    @foreach (var line in l.NeedToKnow)
-                    {
-                        <li>@Inline(line.Text)@if (line.Tag is { } tag)
-                            {
-                                <span class="d-chip">@tag</span>
-                            }</li>
-                    }
-                </ul>
-                <div class="d-row" style="margin-top:12px">
-                    <a class="d-btn orange" href="@($"{MapHref}?select=application")">Show on relationship map</a>
-                    @if (S.ExposureShared)
-                    {
-                        <span class="d-pill green">Exposure note shared</span>
-                    }
-                </div>
-            }
-            else
-            {
-                <p class="d-empty">@(S.RequestArrived ? "The link-finding agent is searching both books…" : "No open request. The link-finding agent runs when a request arrives.")</p>
-            }
-            <AiProv TaskKey="link" Empty="Not run yet." />
-        </section>
-
-        <section class="d-card a-disc">
-            <div class="d-card-head"><h2>Disclosure history</h2></div>
-            <div class="d-tl">
-                <div class="d-tl-item">
-                    <span class="d-tl-dot"></span>
-                    <div>
-                        <strong>@DeskSeed.OriginalDisclosure.Title · @DeskSeed.OriginalDisclosure.Questions questions</strong>
-                        <div class="d-sub">@DeskFmt.ShortYear(DeskSeed.OriginalDisclosure.Date) · @DeskSeed.OriginalDisclosure.Duty.ToLowerInvariant() · @DeskSeed.OriginalDisclosure.Note</div>
-                    </div>
-                </div>
-                @if (S.RequestArrived)
-                {
-                    <div class="d-tl-item">
-                        <span class="d-tl-dot orange"></span>
-                        <div>
-                            <strong>@DeskSeed.AlterationDisclosure.Title</strong>
-                            <div class="d-sub">@DeskFmt.ShortYear(DeskSeed.AlterationDisclosure.Date) · reasonable care duty@(S.DisclosureStored ? $" · {DeskSeed.AlterationDisclosure.Answers.Count} answers held as data" : "")</div>
+        <div class="d-c360">
+            <div class="d-c360-main">
+                <section class="d-card d-policy a-policy">
+                    <div class="d-card-head">
+                        <div class="d-row">
+                            <h2>Policy @p.Number</h2>
+                            <span class="d-pill @(p.InForce ? "green" : "amber")">@p.Status</span>
+                            <span class="d-pill nv">@p.Book</span>
                         </div>
+                        <span class="d-policy-meta">Issued @DeskFmt.ShortYear(p.Issued) · Adviser: @((Sc.AdviserById(p.AdviserId) ?? Sc.Adviser).Name)</span>
                     </div>
-                }
-            </div>
-        </section>
-      </div>
-    </div>
+                    @if (p.StatusNote is { } note)
+                    {
+                        <p class="d-sub" style="margin:-4px 0 8px">@note</p>
+                    }
+                    <table class="d-table">
+                        <thead><tr><th>Benefit</th><th>Sum insured</th><th>Terms</th></tr></thead>
+                        <tbody>
+                            @foreach (var b in p.Benefits)
+                            {
+                                <tr>
+                                    <td>@b.Name</td>
+                                    <td class="num">@DeskFmt.Money(b.SumInsured)</td>
+                                    <td>
+                                        @if (b.Terms.Count == 0)
+                                        {
+                                            <span class="d-muted">Standard terms</span>
+                                        }
+                                        @foreach (var t in b.Terms)
+                                        {
+                                            <span class="d-term @t.Kind">@t.Text</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            <tr class="gio">
+                                <td>Guaranteed insurability option</td>
+                                <td>@p.GioLimit</td>
+                                <td>@p.GioTerms</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    @if (S.Variation is { } v)
+                    {
+                        <p class="d-small d-muted" style="margin-top:8px">Varied @DeskFmt.Stamp(v.At) · @v.Id · @v.Summary</p>
+                    }
+                </section>
 
-    <DeskToast Message="@Toast" OnClose="() => Toast = null" />
+                <div class="d-c360-pair">
+                    <section class="d-card a-request">
+                        <div class="d-card-head">
+                            <h2>Open request</h2>
+                            @if (S.RequestArrived)
+                            {
+                                <a class="d-link" href="@CaseHref">@Sc.CaseNumber</a>
+                            }
+                        </div>
+                        @if (!S.RequestArrived)
+                        {
+                            <p class="d-empty">No open request.</p>
+                        }
+                        else
+                        {
+                            <p class="d-sub" style="margin-bottom:6px">@DeskText.Cap(Sc.RequestType) received @DeskFmt.Short(Sc.Received) from @Sc.Adviser.Name · @DeskFmt.Plural(Sc.Documents.Count, "document")</p>
+                            <ul class="d-req-list">
+                                @foreach (var line in Sc.Items)
+                                {
+                                    var item = S.Item(line.N);
+                                    <li>
+                                        <span class="d-num">@line.N</span>
+                                        <span>@line.Short</span>
+                                        @if (item?.Decision is { AwaitingCoSign: false } d)
+                                        {
+                                            <span class="d-pill green">@d.Outcome</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                            @if (S.Items().Count == 0)
+                            {
+                                <p class="d-small d-muted" style="margin-top:6px">Intake is splitting the request into decision items…</p>
+                            }
+                        }
+                    </section>
+
+                    <section class="d-card @(linked > 0 ? "hot" : null) a-group">
+                        <div class="d-card-head">
+                            <h2>Across the Caldova Group</h2>
+                            <a class="d-link" href="@MapHref">@DeskFmt.Plural(linked, "linked record")</a>
+                        </div>
+                        <ul class="d-linked">
+                            @foreach (var app in Sc.Applications)
+                            {
+                                <li>
+                                    <span class="d-pill cl sq">@app.Book</span>
+                                    <div>
+                                        <strong>Application @app.Number</strong>
+                                        <div class="d-sub">@DeskFmt.Money(app.Life) life · @app.Status.ToLowerInvariant() · lodged @DeskFmt.Short(app.Lodged)@(Sc.AdviserById(app.AdviserId) is { } adv ? $" by {adv.Name}" : "")</div>
+                                    </div>
+                                </li>
+                            }
+                            @foreach (var g in Sc.GroupCovers)
+                            {
+                                <li>
+                                    <span class="d-pill cl sq">@g.Book</span>
+                                    <div>
+                                        <strong>Group cover · @g.Fund</strong>
+                                        <div class="d-sub">Default death and TPD @DeskFmt.Money(g.DeathTpd) · @g.Extra</div>
+                                    </div>
+                                </li>
+                            }
+                            @foreach (var c in Sc.Claims)
+                            {
+                                <li>
+                                    <span class="d-pill cl sq">@c.Book</span>
+                                    <div>
+                                        <strong>@c.Type @c.Year</strong> @if (c.Open)
+                                        {
+                                            <span class="d-pill amber sm">open</span>
+                                        }
+                                        <div class="d-sub">@c.Status · @c.Duration · @c.Visibility</div>
+                                    </div>
+                                </li>
+                            }
+                            @foreach (var o in Sc.OtherPolicies)
+                            {
+                                <li>
+                                    <span class="d-pill cl sq">@o.Book</span>
+                                    <div>
+                                        <strong>@o.Product @o.Number</strong>
+                                        <div class="d-sub">@o.Cover · @o.Status since @DeskFmt.ShortYear(o.Issued) · @o.Terms</div>
+                                    </div>
+                                </li>
+                            }
+                            @foreach (var r in Sc.Related)
+                            {
+                                <li>
+                                    <span class="d-pill sq">Related</span>
+                                    <div>
+                                        <strong>@r.Name</strong> · @r.Relationship?.ToLowerInvariant()
+                                        <div class="d-sub">@(Sc.Policy.BeneficiaryIds.Contains(r.Id) ? $"Beneficiary on {a.First}'s policy · " : "")@(r.He == "he" ? "his" : r.He == "she" ? "her" : "their") own records restricted</div>
+                                    </div>
+                                </li>
+                            }
+                            @foreach (var m in Sc.PossibleMatches)
+                            {
+                                <li>
+                                    <span class="d-pill sq">Not linked</span>
+                                    <div>
+                                        <a href="@($"desk/customers/{m.Id}")"><strong>@m.Name</strong></a> · possible match (@m.Book)
+                                        <div class="d-sub">Born @m.Born · @m.Place · @m.Verdict</div>
+                                    </div>
+                                </li>
+                            }
+                            @if (linked == 0 && Sc.PossibleMatches.Count == 0)
+                            {
+                                <li><p class="d-empty">Nothing linked in the other book.</p></li>
+                            }
+                        </ul>
+                    </section>
+                </div>
+            </div>
+            <div class="d-c360-side">
+                <section class="d-card ai a-ai">
+                    <div class="d-card-head"><span class="d-ai-pill">What you need to know</span></div>
+                    @if (link is { } l)
+                    {
+                        <ul class="d-need">
+                            @foreach (var x in l.NeedToKnow)
+                            {
+                                <li>@Inline(x.Text)@if (x.Tag is { } tag)
+                                    {
+                                        <span class="d-chip">@tag</span>
+                                    }</li>
+                            }
+                        </ul>
+                        <div class="d-row" style="margin-top:12px">
+                            <a class="d-btn orange" href="@MapHref">Show on relationship map</a>
+                            @if (Sc.NoteTo is { } to && S.NoteShared)
+                            {
+                                <span class="d-pill green">@to.Label shared</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="d-empty">@(S.RequestArrived ? "The link-finding agent is searching both books…" : "No open request. The link-finding agent runs when a request arrives.")</p>
+                    }
+                    <AiProv TaskKey="link" Empty="Not run yet." />
+                </section>
+
+                <section class="d-card a-disc">
+                    <div class="d-card-head"><h2>Disclosure history</h2></div>
+                    <div class="d-tl">
+                        <div class="d-tl-item">
+                            <span class="d-tl-dot"></span>
+                            <div>
+                                <strong>@Sc.OriginalDisclosure.Title · @Sc.OriginalDisclosure.Questions questions</strong>
+                                <div class="d-sub">@DeskFmt.ShortYear(Sc.OriginalDisclosure.Date) · @Sc.OriginalDisclosure.Duty.ToLowerInvariant() · @Sc.OriginalDisclosure.Note</div>
+                            </div>
+                        </div>
+                        @if (S.RequestArrived)
+                        {
+                            <div class="d-tl-item">
+                                <span class="d-tl-dot orange"></span>
+                                <div>
+                                    <strong>@Sc.AlterationDisclosure.Title</strong>
+                                    <div class="d-sub">@DeskFmt.ShortYear(Sc.AlterationDisclosure.Date) · reasonable care duty@(S.DisclosureStored ? $" · {Sc.AlterationDisclosure.Answers.Count} answers held as data" : "")</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <DeskToast Message="@Toast" OnClose="() => Toast = null" />
+    </CascadingValue>
 }
 
 @code {
     [Parameter] public string PersonId { get; set; } = "";
 
-    private bool IsAisha => string.Equals(PersonId, DeskSeed.Aisha.Id, StringComparison.OrdinalIgnoreCase);
-    private static DeskPerson A => DeskSeed.Aisha;
-    private DeskPolicy P => S.CurrentPolicy;
-    private static DeskApplication App => DeskSeed.Application;
-    private static DeskGroupCover G => DeskSeed.Group;
-    private static DeskClaim C => DeskSeed.Claim;
-    private LinkPayload? Link => S.Rec("link")?.As<LinkPayload>();
-    private static string MapHref => $"desk/customers/{DeskSeed.Aisha.Id}/map";
-    private static string CaseHref => $"desk/cases/{DeskSeed.CaseNumber}";
+    private DeskState? RelatedOwner { get; set; }
+    private DeskState? MatchOwner { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        FindScenario(PersonId);
+        RelatedOwner = Found is null ? Hub.States.FirstOrDefault(s => s.Sc.Related.Any(r => r.Id.Equals(PersonId, StringComparison.OrdinalIgnoreCase))) : null;
+        MatchOwner = Found is null ? Hub.States.FirstOrDefault(s => s.Sc.PossibleMatches.Any(m => m.Id.Equals(PersonId, StringComparison.OrdinalIgnoreCase))) : null;
+    }
 }

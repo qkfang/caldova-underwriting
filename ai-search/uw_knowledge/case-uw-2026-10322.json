@@ -1,0 +1,23 @@
+{
+  "id": "case-uw-2026-10322",
+  "title": "Case file — UW-2026-10322 (Ella Brooks)",
+  "category": "Case file",
+  "caseNumber": "UW-2026-10322",
+  "owner": "Underwriting desk",
+  "content": "Case UW-2026-10322: an alteration request on Northvale Protect (2018) policy NV-LT-2018-301556, received Thu 26 Nov 2026 from Nathan Webb (Merewether Wealth, ADV-NV-5120, adviser since 2018). Worked on the underwriting desk by Sophie Turner, Senior Underwriter.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\nLife insured and owner: Dr Ella Brooks, born 30 Jan 1990 (36), Newcastle NSW, emergency physician with Hunter Coast Health, declared income $265,000, customer since 2018.\nPolicy (issued 6 Jun 2018): Life $2,200,000; TPD own occupation $1,500,000 with an exclusion for scuba diving below 40 m; Trauma $250,000. Guaranteed insurability option: up to $500,000 per event, life events including marriage, within 90 days, before age 55. Treaty TRT-NV-2012 (Reinsurer A).\nRequest (two decision items):\n1. Increase life cover by $500,000 under the insurability option — marriage on Sat 17 Oct 2026 (marriage certificate extract uploaded). Contractual: NV-GIO-2012.\n2. Remove the scuba diving exclusion — technical diving to 55 m in 2016–2017 (the reason for the exclusion); recreational dives only since 2022, deepest 24 m, 61 logged dives, no incidents. Judgement: PUR rules.\nDocuments: alteration form, marriage certificate extract, pursuits questionnaire (24 Nov 2026), dive log summary (Newcastle Dive Club, 20 Nov 2026). Every document is screened for genetic test content before review; one passage on the pursuits questionnaire, p.2, is withheld (audit AUD-7748).\nLinked records (Caldova Life): Tidewater Super group cover GRP-TS-60219 (default death and TPD $400,000, salary continuance) through her employer since 2016. A same-name customer record, CON-77120 (Ella M. Brooks, born 1961, Launceston TAS, a lapsed Caldova Life term policy), is a different person: the date of birth and address don't match, so it isn't linked and isn't counted.\nRules engine results: all five option conditions pass (event, 41 days, $500k of $500k, age 36, no claim open). Total life cover on her life $3,100,000, within the Northvale guideline of $3,975,000 (15 × income). Northvale cover after the increase is $2,700,000 — $200,000 above Reinsurer A's automatic acceptance limit of $2,500,000, so that part needs facultative reinsurance, and the Chief Underwriter co-signs every facultative case. Recreational diving to 40 m or less: NV-2012 · PUR-04 gives standard terms (remove the exclusion); CL-2023 · PUR-02 gives the same result.\nDecisions in the scenario: Sophie approves the increase and Helen Zhao, Chief Underwriter, co-signs it; the desk refers $200,000 to Reinsurer A for facultative acceptance. The diving exclusion is removed. A data-quality note tells the customer master team that CON-77120 is a different person.\nDisclosure: the alteration's three questions are answered under the duty to take reasonable care not to make a misrepresentation.",
+  "tags": [
+    "case-file",
+    "uw-2026-10322",
+    "ella-brooks",
+    "alteration",
+    "northvale-life",
+    "insurability-option",
+    "marriage",
+    "treaty-limit",
+    "facultative",
+    "chief-underwriter",
+    "diving-exclusion",
+    "possible-match"
+  ],
+  "lastUpdated": "2026-11-27T00:00:00Z"
+}

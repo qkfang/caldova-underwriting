@@ -1,0 +1,18 @@
+{
+  "id": "desk-nv-rein",
+  "title": "Northvale Life — Reinstatement of a lapsed policy (NV-REIN)",
+  "category": "Policy terms",
+  "caseNumber": "",
+  "owner": "Underwriting desk",
+  "content": "Purpose: how a lapsed Northvale Protect policy is reinstated, held as rule set NV-REIN v2.0 (effective 1 Jul 2023, policy terms cl. 14). Used by the Evidence Reasoning Agent, the rules engine and Sophie Turner, Senior Underwriter.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\nReinstatement is a right the policy gives, decided by its conditions; the terms it's reinstated on are underwritten on the personal statement.\n• REIN-01 (cl. 14.2) Within 12 months of the lapse: a lapsed policy can be reinstated within 12 months of the lapse date; after that a new application is needed.\n• REIN-02 (cl. 14.3) Unpaid premiums paid: all unpaid premiums are paid before the policy is reinstated.\n• REIN-03 (cl. 14.4) Personal statement: the life insured completes a personal statement about their health since the lapse, under the duty to take reasonable care not to make a misrepresentation. Northvale may reinstate on standard terms or modified terms (a loading or an exclusion for a condition that started since the lapse), or decline.\n• REIN-04 (cl. 14.5) No claim event since the lapse: nothing that would be a claim has happened since the lapse.\n\nAuthority: the underwriter decides reinstatement on standard or modified terms within her authority; every decline needs the Chief Underwriter (see \"Caldova Life — Underwriting authority matrix\"). A decline refunds the premiums paid.\nConsistency: when the same condition has already been rated in the Caldova Life book, the terms on reinstatement should be consistent unless the evidence differs (\"Caldova Group — Underwriting desk for two books\").\nLetters: explain the reinstatement date, the terms and why, the duty that applied to the personal statement, how to ask for the information relied on and how to complain. Don't state premiums.\nExample (UW-2026-10315): lapsed 12 Aug 2026 after an expired card; unpaid premiums paid 25 Nov 2026; 106 days since the lapse; reinstated with a +25% loading for treated high blood pressure, consistent with the Caldova Life income protection decision.",
+  "tags": [
+    "reinstatement",
+    "nv-rein",
+    "lapsed-policy",
+    "personal-statement",
+    "contractual-right",
+    "northvale-life",
+    "chief-underwriter"
+  ],
+  "lastUpdated": "2026-11-27T00:00:00Z"
+}

@@ -5,115 +5,114 @@
 
 <PageTitle>Underwriting desk — Caldova Group</PageTitle>
 
-<div class="d-hero">
-    <section class="d-card">
+<section class="d-card d-intro">
+    <div>
         <div class="d-crumbs" style="margin-bottom:6px">Caldova Group · underwriting desk</div>
         <h1>One desk for two books</h1>
         <p>
-            Caldova Group bought Northvale Life's retail book, which is now closed to new business. @DeskSeed.Underwriter, a senior underwriter,
-            works alterations on it and sees everything linked to the same person in Caldova Life's book. Agents on Microsoft Foundry find linked records,
-            screen out genetic test content, reason from the evidence to the manual and find similar past decisions. They show their working; the rules
-            engine produces every figure; @DeskSeed.Underwriter.Split(' ')[0] decides.
+            Caldova Group bought Northvale Life's retail book, which is now closed to new business. @People.Sophie.Name, a senior underwriter,
+            works alterations and reinstatements on it and sees everything linked to the same person in Caldova Life's book. Agents on Microsoft Foundry
+            screen out genetic test content, split each request into decision items, find linked records, reason from the evidence to the manual and find
+            similar past decisions. They show their working; the rules engine produces every figure; people decide.
         </p>
-        <p>
-            <strong>The case:</strong> @DeskSeed.Aisha.Name, @DeskRules.AishaAge, a pharmacist in @DeskSeed.Aisha.Suburb, holds a 2012 Northvale Life policy.
-            Her adviser asks to increase her life cover under the policy's guaranteed insurability option (she bought a home), remove a lumbar spine exclusion
-            and review a build loading. Four days earlier, a different adviser lodged a new Caldova Life application for her.
+        <p class="d-sub">
+            Pick a scenario. <strong>Step through</strong> it one agent session at a time — each session shows the agent's timeline, tool calls, live output,
+            prompt and result, then the person who reviews it — or <strong>run it end to end</strong>, pausing for each review or following the scenario's script.
         </p>
-        <div class="d-row" style="margin:14px 0 10px">
-            <span class="d-pill @(Runner.Replaying ? "live" : S.RequestArrived ? "indigo" : null)">
-                @if (Runner.Replaying)
-                {
-                    <span class="d-spin"></span>
-                    <span>The request is arriving · agents working</span>
-                }
-                else if (!S.RequestArrived)
-                {
-                    <span>Before the request arrives</span>
-                }
-                else
-                {
-                    <span>Request arrived @DeskFmt.Stamp(S.ArrivedAt!.Value) · @S.Recs().Count(r => r.Mode == "live") live and @S.Recs().Count(r => r.Mode == "offline") offline AI results</span>
-                }
-            </span>
-        </div>
-        <div class="d-row">
-            <a class="d-btn primary" href="@($"desk/customers/{DeskSeed.Aisha.Id}")">Start the walkthrough</a>
-            <button type="button" class="d-btn orange" disabled="@Busy" @onclick="() => Replay(true)" title="Resets the case, then the adviser's request arrives and the agents work it @(Live ? "live on Foundry" : "(offline: Foundry isn't configured here)")">
-                Replay the request arriving@(Live ? " (live agents)" : "")
-            </button>
-            <button type="button" class="d-btn" disabled="@Busy" @onclick="Reset" title="Back to the morning the request arrived, with the agents' offline results">Reset to the morning</button>
-        </div>
-        <p class="d-small d-muted" style="margin-top:10px">
+    </div>
+    <div class="d-intro-side">
+        <span class="d-pill @(Live ? "live" : null)">@(Live ? $"Agents live on Foundry · {Runner.Model}" : "Agents offline (Foundry isn't configured here)")</span>
+        <p class="d-small d-muted" style="margin-top:8px">
             @if (Live)
             {
-                @($"Live: each agent is a Foundry agent ({Runner.Model}); ")
-                @(Runner.McpConnected ? "they call the desk's tools through the MCP server and every call is logged." : "this environment has no public MCP URL, so the desk runs the agent's tool calls and puts the results in the prompt.")
+                @(Runner.McpConnected ? "Each agent calls the desk's tools through the MCP server; every call is logged against its run." : "This environment has no public MCP URL, so the desk runs each agent's tool calls and puts the results in its prompt.")
             }
             else
             {
-                @("Offline: Foundry isn't configured here, so each agent's result is replayed from the same records and rules engine the live agents use.")
+                @("Each agent's result is replayed from the same records and rules engine the live agents use.")
             }
         </p>
-    </section>
+        <button type="button" class="d-btn sm ghost" style="margin-top:8px" disabled="@AnyBusy" @onclick="ResetAll">Reset every scenario to its morning</button>
+    </div>
+</section>
 
-    <section class="d-card">
-        <div class="d-card-head"><h2>Agent runs</h2><a class="d-link" href="desk/agents">Agents and their working →</a></div>
-        @if (S.Runs().Count == 0)
-        {
-            <p class="d-empty">No runs yet.</p>
-        }
-        else
-        {
-            <ul class="d-runs">
-                @foreach (var r in S.Runs().AsEnumerable().Reverse().Take(12))
+<div class="d-scn-grid">
+    @foreach (var s in Hub.States)
+    {
+        var sc = s.Sc;
+        var (done, total) = Walk.Progress(s);
+        var untouched = DeskWalkthrough.Untouched(s);
+        var busy = s.Auto is not null || s.AnyActiveRuns();
+        <section class="d-card d-scn" style="--accent:@sc.Accent">
+            <div class="d-scn-top">
+                <span class="d-scn-icon">@sc.Icon</span>
+                <div>
+                    <h2>@sc.Person.Name</h2>
+                    <div class="d-sub d-small">@sc.Age · @sc.Person.Occupation · @sc.Person.Suburb @sc.Person.State</div>
+                </div>
+                <span class="d-pill indigo" style="margin-left:auto">@sc.CaseNumber</span>
+            </div>
+            <h3>@sc.Title</h3>
+            <p class="d-sub">@sc.Tagline</p>
+            <div class="d-scn-shows">
+                @foreach (var x in sc.Shows)
                 {
-                    var p = AgentProfiles.Find(r.AgentKey);
+                    <span class="d-chip">@x</span>
+                }
+            </div>
+            <ul class="d-scn-items">
+                @foreach (var i in sc.Items)
+                {
+                    var d = s.Item(i.N)?.Decision;
                     <li>
-                        <span class="ic">@p?.Icon</span>
-                        <span>
-                            <strong>@p?.Name</strong> · @r.Title
-                            <span class="d-muted d-small" style="display:block">@r.Id · @DeskFmt.Stamp(r.StartedAt)@(r.EndedAt is { } end ? $" · {(end - r.StartedAt).TotalSeconds:0.0} s" : "")@(r.RecId is { } rec ? $" · {rec}" : "")@(r.Note is { } n ? $" · {n}" : "")</span>
-                        </span>
-                        @if (r.Active)
+                        <span class="d-num">@i.N</span>
+                        <span>@i.Short</span>
+                        <span class="d-pill @(i.Contractual ? "indigo" : "orange") sm">@(i.Contractual ? "contractual" : "judgement")</span>
+                        @if (d is { AwaitingCoSign: false })
                         {
-                            <span class="d-pill live"><span class="d-spin"></span> @r.Mode</span>
+                            <span class="d-pill green sm">@d.Outcome</span>
                         }
-                        else
+                        else if (d is not null)
                         {
-                            <span class="d-pill @(r.Mode == "live" ? "live" : null)">@r.Mode</span>
+                            <span class="d-pill amber sm">co-sign</span>
                         }
                     </li>
                 }
             </ul>
-        }
-    </section>
+            <div class="d-scn-progress">
+                <div class="d-row" style="justify-content:space-between">
+                    <span class="d-small"><strong>@done of @total</strong> steps · @Walk.Phase(s)</span>
+                    @if (s.Auto is { } a)
+                    {
+                        <span class="d-pill @(a.Waiting is null ? "live" : "amber") sm">@if (a.Waiting is null)
+                            {
+                                <span class="d-spin"></span>
+                            } end to end</span>
+                    }
+                </div>
+                <div class="d-progress"><span style="width:@(done * 100 / total)%; background:@sc.Accent"></span></div>
+            </div>
+            <details class="d-scn-outcome">
+                <summary>How it ends</summary>
+                <p class="d-sub d-small">@sc.Outcome</p>
+            </details>
+            <div class="d-row d-scn-actions">
+                <button type="button" class="d-btn primary" disabled="@busy" @onclick="() => StepThrough(s)" title="@(untouched ? "Starts from the request arriving, so you run each agent and each review yourself" : "Carries on from where the scenario is")">
+                    @(untouched ? "Step through" : done == total ? "Review the steps" : "Continue")
+                </button>
+                <button type="button" class="d-btn orange" disabled="@(busy || done == total)" @onclick="() => EndToEnd(s)" title="Runs every step in order: agents @(Live ? "live" : "offline"), and each person's review as the scenario scripts it">Run end to end</button>
+                <a class="d-btn ghost" href="@($"desk/cases/{sc.CaseNumber}")">Open the case</a>
+            </div>
+        </section>
+    }
 </div>
 
-<section class="d-card" style="margin-bottom:18px">
-    <div class="d-card-head"><h2>Walkthrough</h2><span class="d-muted d-small">what @DeskSeed.Underwriter.Split(' ')[0] sees, and what's happening underneath</span></div>
-    <table class="d-table d-steps">
-        <thead><tr><th>Step</th><th>What @DeskSeed.Underwriter.Split(' ')[0] sees</th><th>What's happening underneath</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var step in Steps)
-            {
-                <tr>
-                    <td><span class="d-step-n @(step.Done ? "done" : null)">@(step.Done ? "✓" : step.N.ToString())</span>@step.Name</td>
-                    <td>@step.Sees</td>
-                    <td class="d-src">@step.Underneath</td>
-                    <td><a class="d-btn sm" href="@step.Href">Open</a></td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</section>
-
-<section style="margin-bottom:18px">
+<section style="margin:6px 0 18px">
     <div class="d-card-head" style="margin:0 2px 12px"><h2>The agents on the desk</h2><span class="d-muted d-small">Foundry agents · tools through the MCP server <code>caldova-uw-mcp</code></span></div>
     <div class="d-agents-grid">
         @foreach (var p in DeskAgents)
         {
-            var last = S.Runs().LastOrDefault(r => r.AgentKey == p.Key);
+            var runs = Hub.States.SelectMany(x => x.Runs()).Where(r => r.AgentKey == p.Key).ToList();
             <a class="d-card d-agent-card" style="--accent:@p.Accent; color:inherit" href="@($"agents/{p.Key}")">
                 <div class="top">
                     <span class="ic">@p.Icon</span>
@@ -129,7 +128,7 @@
                         <span class="d-chip" style="margin:0 4px 4px 0">@t</span>
                     }
                 </div>
-                <div class="d-muted d-small" style="margin-top:6px">@(last is null ? "No runs yet" : $"Last run {last.Id} · {last.Mode} · {last.Status}")</div>
+                <div class="d-muted d-small" style="margin-top:6px">@(runs.Count == 0 ? "No runs yet" : $"{DeskFmt.Plural(runs.Count, "run")} across the scenarios · {runs.Count(r => r.Mode == "live")} live")</div>
             </a>
         }
     </div>
@@ -139,10 +138,11 @@
     <div class="d-card-head"><h2>Guardrails</h2></div>
     <ul class="d-need">
         <li>The rules engine does every check and calculation. AI never decides eligibility or produces a figure: the desk checks every amount an agent writes against the engine and the records.</li>
-        <li>Every AI suggestion is stored with the model, prompt version, agent version and sources used, and who accepted or changed it (<a href="desk/audit">audit</a>).</li>
-        <li>What can be seen across the two insurer entities is set by security roles. The map, search and agents follow the same rules: Omar Khan's records stay restricted, and the 2019 claim is a summary only.</li>
+        <li>Every AI suggestion is stored with the model, prompt version, agent version and sources used, and who accepted, changed or returned it (<a href="desk/audit">audit</a>).</li>
+        <li>What can be seen across the two insurer entities is set by security roles. The map, search and agents follow the same rules: restricted relatives stay restricted, claims are summaries only, and a same-name record isn't treated as the same person.</li>
         <li>Genetic test content is removed before review, by design: no tool returns the original, and documents can't be read until they're screened.</li>
-        <li>People decide. Agents can only create AI recommendations and decision items; notes, decisions, variations and rule approvals need a person.</li>
+        <li>People decide. Agents can only create AI recommendations and decision items; notes, decisions, tasks, variations and rule approvals need a person — and outcomes above the underwriter's authority need the Chief Underwriter's co-signature.</li>
+        <li>Anyone reviewing an agent's work can return it with feedback; the agent runs again with the feedback in its prompt, and both results stay in the audit.</li>
         <li>Rule changes need passing tests, a simulation and compliance approval before they take effect.</li>
     </ul>
 </section>
@@ -150,7 +150,7 @@
 <DeskToast Message="@Toast" OnClose="() => Toast = null" />
 
 @code {
-    private record Step(int N, string Name, string Sees, string Underneath, string Href, bool Done);
+    protected override bool WatchAll => true;
 
     private static readonly string[] DeskKeys = ["screen", "intake", "link", "reasoning", "similar", "issue", "rules"];
 
@@ -161,38 +161,26 @@
         tool.StartsWith("manual_", StringComparison.Ordinal) || tool.StartsWith("admin_", StringComparison.Ordinal) ||
         tool is "rules_evaluate" or "rules_getRuleSet" or "rules_runTests" or "rules_simulate";
 
-    private bool Busy => Runner.Replaying || S.AnyActiveRuns();
+    private bool AnyBusy => Hub.States.Any(s => s.Auto is not null || s.AnyActiveRuns());
 
-    private IEnumerable<Step> Steps
+    private async Task StepThrough(DeskState s)
     {
-        get
-        {
-            var c = $"desk/cases/{DeskSeed.CaseNumber}";
-            var g = DeskRules.EvaluateGuidelines(new WhatIf(), S);
-            yield return new(1, "Request arrives", $"Aisha's customer 360 shows the new request and a flag: a linked record appeared on {DeskFmt.Short(DeskSeed.ApplicationLodged)}.",
-                "Nadia's intake agent creates the case with three decision items. The link-finding agent searches both books through the Dataverse tools.", $"desk/customers/{DeskSeed.Aisha.Id}", S.Items().Count == DeskSeed.RequestLines.Count);
-            yield return new(2, "Relationship map", $"The pending Caldova Life application, group cover, 2019 claim and her husband (details restricted). Life cover on Aisha: {DeskFmt.Compact(g.Exposure.Total)} against a {DeskFmt.Compact(g.Limit)} guideline.",
-                "The map is built from the records' relationships, and security roles decide what Sophie can open. The cover total comes from the rules engine, not the AI.", $"desk/customers/{DeskSeed.Aisha.Id}/map", S.Rec("link") is not null);
-            yield return new(3, "Genetic screen", "Banner: one passage withheld from the specialist letter.",
-                "The genetic screen agent redacts the working copy and logs it. The original stays in the secured store.", c, S.Redactions().Count > 0);
-            yield return new(4, "Insurability increase", "Five contractual checks pass; one guideline check is amber. Switching off the pending application clears it. The AI recommends approving (it's a contractual right) and sharing the exposure note with the Caldova Life underwriter.",
-                $"The rules engine evaluates {DeskRules.GioSet} {DeskRules.GioVersion} and the financial guideline. On approval the desk writes a linked note on the application.", $"{c}/items/1", S.Item(1)?.Decided == true);
-            yield return new(5, "Exclusion review", $"An evidence chain from four sources to manual rule MSK-07, suggesting removal. {DeskSeed.PastDecisions.Count(d => d.Outcome == "Removed")} of {DeskSeed.PastDecisions.Count} similar decisions removed the exclusion.",
-                "The reasoning agent reads the screened evidence and a claim summary (medical file restricted). Similar decisions come from a search over past decisions in both books.", $"{c}/items/2", S.Item(2)?.Decided == true);
-            yield return new(6, "Loading review", "The AI suggests removing the loading. Sophie reduces it to +25% instead and records why.",
-                "Her override is stored against the AI recommendation, with her reason.", $"{c}/decisions#loading", S.Item(3)?.Decided == true);
-            yield return new(7, "Close", "Variation sent to the admin system, adviser letter drafted, new disclosure answers stored with their wording and the duty that applied.",
-                "Isla's agent sends the variation through the admin system's MCP tool and drafts the letter. Disclosure Q&A rows are written.", $"{c}/decisions", S.Variation is not null);
-            yield return new(8, "Rules owner", $"Aisha's case exposes a gap: at her age the Northvale guideline allows {DeskRules.Multiple(DeskRules.FinNorthvaleLive, DeskRules.AishaAge)} × income and Caldova Life allows {DeskRules.Multiple(DeskRules.FinCaldova, DeskRules.AishaAge)} ×. Grace drafts an alignment; the simulation shows which open cases would change, including Aisha's. It goes to compliance.",
-                "A draft rule version, test cases and a simulation against live data. The rules assistant drafts the change note. Nothing changes until it's approved and effective.", "desk/rules", S.RuleStatus is "In review" or "Approved");
-        }
+        Hub.SetActive(s.Key);
+        if (DeskWalkthrough.Untouched(s) && s.StartedAs == DeskStart.Morning) await Walk.ResetAsync(s, DeskStart.Fresh);
+        Nav.NavigateTo($"desk/run/{s.Key}");
     }
 
-    private void Replay(bool live) => _ = Runner.ReplayArrivalAsync(live);
-
-    private void Reset()
+    private async Task EndToEnd(DeskState s)
     {
-        if (Busy) return;
-        Runner.ResetMorning();
+        Hub.SetActive(s.Key);
+        if (DeskWalkthrough.Untouched(s) && s.StartedAs == DeskStart.Morning) await Walk.ResetAsync(s, DeskStart.Fresh);
+        Walk.StartAuto(s, Live, pauseAtReviews: false);
+        Nav.NavigateTo($"desk/run/{s.Key}");
+    }
+
+    private void ResetAll()
+    {
+        if (AnyBusy) return;
+        Runner.ResetAllMorning();
     }
 }

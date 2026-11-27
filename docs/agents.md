@@ -25,17 +25,17 @@
 
 ## The underwriting desk
 
-Five more agents work on the underwriting desk (`/desk`, see [desk.md](desk.md)), where Caldova Group underwrites alterations on the acquired Northvale Life book with the Caldova Life book in view. They append the **desk guardrails** (`UnderwritingAgentBase.DeskGuardrails`): security roles across two entities, the rules engine does every figure, screened copies only, a person decides, cite every finding, pass the run id, short JSON for screen panels.
+Five more agents work on the underwriting desk (`/desk`, see [desk.md](desk.md)), where Caldova Group underwrites alterations and reinstatements on the acquired Northvale Life book with the Caldova Life book in view, across four scenarios. They append the **desk guardrails** (`UnderwritingAgentBase.DeskGuardrails`): security roles across two entities, possible matches aren't the same person, the rules engine does every figure, screened copies only, people decide (the Chief Underwriter co-signs above the senior underwriter's authority), cite every finding, address reviewer feedback, pass the run id and case number, short JSON for screen panels.
 
 | # | Agent | Foundry name | Supports | MCP tools | Output (JSON) |
 |---|---|---|---|---|---|
-| 10 | Link-finding | `uw-link-agent` | Sophie, Senior Underwriter | `dataverse_search`, `dataverse_query`, `rules_evaluate`, `documents_list` | What you need to know, link found, suggested step, why / why not, exposure note |
+| 10 | Link-finding | `uw-link-agent` | Sophie, Senior Underwriter | `dataverse_search`, `dataverse_query`, `rules_evaluate`, `documents_list` | What you need to know, link found, suggested step, why / why not, the note for the team that needs it |
 | 11 | Genetic Screen | `uw-genetic-screen-agent` | Quinn, Quality & Compliance Lead | `documents_list`, `screen_genetic` | Banner and documents screened |
-| 12 | Evidence Reasoning | `uw-reasoning-agent` | Sophie, Senior Underwriter | `screen_genetic`, `documents_read`, `dataverse_query`, `manual_lookup`, `rules_evaluate`, `dataverse_searchDecisions`, `dataverse_create` | Action (contractual item), evidence chain (exclusion) or loading suggestion — cited, with confidence and what would change it |
+| 12 | Evidence Reasoning | `uw-reasoning-agent` | Sophie, Senior Underwriter | `screen_genetic`, `documents_read`, `dataverse_query`, `manual_lookup`, `rules_evaluate`, `dataverse_searchDecisions`, `dataverse_create` | Action (contractual item) or evidence chain (judgement item), with an outcome from the item's options — cited, with confidence and what would change it |
 | 13 | Similar Decisions | `uw-similar-decisions-agent` | Sophie, Senior Underwriter | `dataverse_searchDecisions`, `manual_lookup` | How comparable cases went and why the outliers differed |
 | 14 | Rules Assistant | `uw-rules-agent` | Grace, Rules Owner | `rules_getRuleSet`, `rules_runTests`, `rules_simulate`, `manual_lookup` | Change note, version for advisers, edge cases, impact |
 
-Nadia's and Isla's agents also work on the desk: their instructions have a desk section, and their allow-lists add `dataverse_query`, `documents_list`, `dataverse_create` (intake) and `admin_getPolicy`, `admin_sendVariation`, `dataverse_query` (issue). `DeskAgentRunner` runs each desk task (live through MCP, live with the tool results in the prompt, or offline), parses the JSON, applies `DeskGuard` and stores the result as an AI recommendation; people accept or override it on the screens.
+Nadia's and Isla's agents also work on the desk: their instructions have a desk section, and their allow-lists add `dataverse_query`, `documents_list`, `dataverse_create` (intake) and `admin_getPolicy`, `admin_sendVariation`, `dataverse_query` (issue). `DeskAgentRunner` runs each desk task (live through MCP, live with the tool results in the prompt, or offline), streams its output, parses the JSON, applies `DeskGuard` and stores the result as an AI recommendation. `DeskWalkthrough` runs a scenario's steps in order — one agent session, then the person who reviews it — and people accept, override (with a reason), co-sign, send back or return the work to the agent with feedback, which reruns it with the feedback in its prompt.
 
 ## How the workbench orchestrates them
 

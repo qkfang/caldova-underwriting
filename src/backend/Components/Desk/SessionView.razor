@@ -1,0 +1,218 @@
+@* One agent session in the walkthrough: what the agent did (its timeline of
+   events and MCP tool calls, its live output and the Foundry response
+   items), its result, the prompt it got, its raw output and its
+   instructions. *@
+@inherits DeskComponent
+
+@{
+    var run = ShownRun;
+    var rec = ShownRec;
+    var profile = AgentProfiles.Find(Status.Step.AgentKey);
+}
+
+<div class="d-itabs" role="tablist">
+    @foreach (var (key, label) in Tabs)
+    {
+        <button type="button" role="tab" class="@(Tab == key ? "on" : null)" aria-selected="@(Tab == key)" @onclick="() => Tab = key">@label</button>
+    }
+    @if (Runs.Count > 1)
+    {
+        <select class="d-select sm" style="margin-left:auto" aria-label="Run" value="@run?.Id" @onchange="e => RunId = e.Value?.ToString()">
+            @foreach (var r in Runs.AsEnumerable().Reverse())
+            {
+                <option value="@r.Id">@r.Id · @r.Mode · @(r.Active ? "running" : r.RecId ?? r.Status)@(r.Feedback is not null ? " · after feedback" : "")</option>
+            }
+        </select>
+    }
+</div>
+
+<div class="d-ipanel">
+    @switch (Tab)
+    {
+        case "session":
+            @if (run is null)
+            {
+                <p class="d-empty">The agent hasn't run on this step yet. @(Status.State == StepState.Ready && Status.Available ? "Run it to watch its session here." : "")</p>
+            }
+            else
+            {
+                <div class="d-meta">
+                    <div><span>Agent</span><strong>@profile?.Icon @profile?.Name</strong><em>supports @profile?.Persona · <code>@profile?.AgentId</code></em></div>
+                    <div><span>Mode</span><strong>@(run.Mode == "live" ? "Live on Foundry" : "Offline replay")</strong><em>@(run.Mode == "live" ? $"{Runner.Model}{(rec?.AgentVersion is { } v ? $" · agent v{v}" : "")}" : "same records and rules engine")</em></div>
+                    <div><span>Run</span><strong>@run.Id</strong><em>@DeskFmt.Stamp(run.StartedAt)@(run.EndedAt is { } end ? $" · {DeskFmt.Seconds(end - run.StartedAt)}" : " · running")@(run.Attempts > 1 ? $" · attempt {run.Attempts}" : "")</em></div>
+                    <div><span>Result</span><strong>@(rec?.Id ?? "—")</strong><em>@(rec is null ? run.Active ? "working…" : "no result" : $"{rec.Status} · {rec.PromptVersion}")</em></div>
+                </div>
+                @if (run.Feedback is { } fb)
+                {
+                    <div class="d-alert info"><strong>Reviewer feedback in this run's prompt:</strong> @fb</div>
+                }
+                @if (run.Note is { } note)
+                {
+                    <p class="d-sub d-small" style="margin:6px 0">@note</p>
+                }
+                <div class="d-session">
+                    <div>
+                        <p class="d-label">Timeline</p>
+                        <ol class="d-timeline">
+                            @foreach (var e in Timeline(run))
+                            {
+                                <li class="@e.Css">
+                                    <span class="t">@DeskFmt.Time(e.At)</span>
+                                    <span class="ic">@e.Icon</span>
+                                    <span class="x">@if (e.Call is { } call)
+                                        {
+                                            var (name, args) = DeskText.SplitCall(call.Display);
+                                            <span class="d-calls-inline"><b>@name</b>@args <span class="r">→ @call.Result</span></span>
+                                            @if (call.Mode is "approval" or "prefetch" or "workflow")
+                                            {
+                                                <span class="d-muted d-small"> · @call.Mode</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            @e.Text
+                                        }</span>
+                                </li>
+                            }
+                            @if (run.Active)
+                            {
+                                <li class="live"><span class="t">now</span><span class="ic"><span class="d-spin"></span></span><span class="x">Working…</span></li>
+                            }
+                        </ol>
+                    </div>
+                    <div>
+                        <p class="d-label">@(run.Active ? "Live output" : "Output")</p>
+                        <pre class="d-stream @(run.Active ? "live" : null)">@(S.Stream(run.Id) ?? (rec?.RunId == run.Id ? rec.RawText : ""))@if (run.Active)
+                            {
+                                <span class="cursor">▍</span>
+                            }</pre>
+                        @if (rec?.Items is { Count: > 0 } items && rec.RunId == run.Id)
+                        {
+                            <p class="d-label" style="margin-top:8px">@(rec.Mode == "live" ? "Foundry response items" : "Replay")</p>
+                            <div>
+                                @foreach (var it in items)
+                                {
+                                    <span class="d-chip @it.Type" style="margin:0 4px 4px 0">@it.Label</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+            break;
+
+        case "result":
+            @if (rec is null)
+            {
+                <p class="d-empty">No result yet.</p>
+            }
+            else
+            {
+                <PayloadView Rec="rec" />
+                <div class="d-sep"></div>
+                <div class="d-row">
+                    <span class="d-pill @(rec.Status switch { "Accepted" or "Applied" or "Considered" => "green", "Overridden" or "Returned" => "orange", "Superseded" => null, _ => "indigo" })">@rec.Status</span>
+                    @if (rec.DecidedBy is { } by)
+                    {
+                        <span class="d-sub d-small">@by@(rec.DecidedAt is { } at ? $" · {DeskFmt.Stamp(at)}" : "")@(rec.DecisionNote is { } dn ? $" · {dn}" : "")</span>
+                    }
+                    <a class="d-link" style="margin-left:auto" href="@DeskRender.ScreenFor(Sc, rec.Task).TrimStart('/')">See it on the desk →</a>
+                </div>
+                <p class="d-sub d-small" style="margin-top:6px">Sources: @string.Join(" · ", rec.Sources)</p>
+            }
+            break;
+
+        case "prompt":
+            @if (((rec?.RunId == run?.Id ? rec?.Prompt : null) ?? run?.Prompt) is { } prompt)
+            {
+                <p class="d-sub d-small" style="margin-bottom:6px">@(run?.Mode == "live" ? "Sent to the Foundry agent." : "Offline runs replay the tool plan; this is the prompt a live run sends.")</p>
+                <pre class="d-pre">@prompt</pre>
+            }
+            else if (Status.Step.Task is { } task && DeskTasks.IsTask(Sc, task))
+            {
+                <p class="d-sub d-small" style="margin-bottom:6px">The task this step gives the agent:</p>
+                <pre class="d-pre">@DeskPrompts.TaskText(S, task)</pre>
+            }
+            break;
+
+        case "raw":
+            <pre class="d-pre">@(rec?.RawText ?? "No output yet.")</pre>
+            break;
+
+        case "instructions":
+            @if (profile is not null)
+            {
+                <p class="d-sub d-small" style="margin-bottom:6px">@profile.Name · <code>@profile.AgentId</code> on Foundry · @DeskAgentRunner.PromptVersion(profile.Key) · supports @profile.Persona (@profile.Role)</p>
+                <p class="d-label">MCP tools it may call (server <code>caldova-uw-mcp</code>)</p>
+                <div style="margin-bottom:10px">
+                    @foreach (var t in profile.McpTools)
+                    {
+                        <span class="d-chip" style="margin:0 4px 4px 0">@t</span>
+                    }
+                </div>
+                <pre class="d-pre">@UnderwritingAgents.InstructionsFor(profile.Key)</pre>
+            }
+            break;
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public StepStatus Status { get; set; } = default!;
+
+    private record Entry(DateTimeOffset At, long Order, string Icon, string Text, string Css, ToolCall? Call = null);
+
+    private static readonly (string Key, string Label)[] Tabs =
+        [("session", "Session"), ("result", "Result"), ("prompt", "Prompt"), ("raw", "Raw output"), ("instructions", "Instructions")];
+
+    private string Tab { get; set; } = "session";
+    private string? RunId { get; set; }
+    private string? _stepFor;
+
+    protected override void OnParametersSet()
+    {
+        if (_stepFor == $"{Sc.Key}/{Status.Step.Id}") return;
+        _stepFor = $"{Sc.Key}/{Status.Step.Id}";
+        RunId = null;
+        Tab = Status.Rec is not null && Status.State != StepState.Running ? "result" : "session";
+    }
+
+    private IReadOnlyList<DeskRun> Runs
+    {
+        get
+        {
+            var tasks = Status.Step.Kind == "close" ? new[] { "close", "letter" } : new[] { Status.Step.Task ?? "" };
+            return S.Runs().Where(r => tasks.Contains(r.Task)).ToList();
+        }
+    }
+
+    private DeskRun? ShownRun =>
+        (RunId is not null ? Runs.FirstOrDefault(r => r.Id == RunId) : null)
+        ?? Runs.LastOrDefault(r => r.Active)
+        ?? (Status.Rec?.RunId is { } id ? Runs.FirstOrDefault(r => r.Id == id) : null)
+        ?? Runs.LastOrDefault();
+
+    private AiRec? ShownRec => ShownRun?.RecId is { } id && S.RecById(id) is { } r ? r : Status.Rec;
+
+    private IEnumerable<Entry> Timeline(DeskRun run)
+    {
+        var events = S.RunEvents(run.Id).Select((e, i) => new Entry(e.At, i, e.Kind switch
+        {
+            "start" => "▶",
+            "plan" => "🗺",
+            "prompt" => "✉",
+            "sent" => "↗",
+            "queued" => "⏳",
+            "retry" => "↻",
+            "stream" => "✎",
+            "response" => "↙",
+            "guard" => "🛡",
+            "stored" => "💾",
+            "fallback" => "⚠",
+            "feedback" => "💬",
+            _ => "•",
+        }, e.Text, e.Kind is "fallback" or "retry" ? "warn" : e.Kind == "stored" ? "ok" : ""));
+        var calls = S.ToolCalls().Where(t => t.RunId == run.Id || (t.RunId?.StartsWith(run.Id + "·", StringComparison.Ordinal) ?? false))
+            .Select(t => new Entry(t.At, t.Seq, "🔧", t.Display, t.Ok ? "call" : "call bad", t));
+        return events.Concat(calls).OrderBy(e => e.At).ThenBy(e => e.Call is null ? 0 : 1).ThenBy(e => e.Order);
+    }
+}

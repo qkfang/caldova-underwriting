@@ -4,7 +4,7 @@
   "category": "Reinsurance",
   "caseNumber": "",
   "owner": "Underwriting desk",
-  "content": "Purpose: the individual risk treaties of both books and what counts towards each. Used by the Link-finding Agent, the Evidence Reasoning Agent and the Rules Assistant Agent.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\n• TRT-NV-2012 v6 — Northvale individual risk 2012, with Reinsurer A: Northvale Life retains $500,000 on a life; automatic acceptance limit $2,500,000 life cover (Northvale cover on the life only). Clause 4.2: changes to underwriting limits for ages 50 and over need the reinsurer's agreement.\n• TRT-CL-2023 v2 — Caldova individual risk 2023, with Southern Cross Re: Caldova Life retains $1,500,000 life; automatic acceptance limit $4,000,000 life (Caldova Life cover only). See \"Southern Cross Re — Treaty summary\".\n• Cover in one book doesn't count towards the other book's treaty limit. Exposure across the group is a guideline matter (EXP-01), not a treaty one.\n• Example (UW-2026-10277): Northvale cover after the increase is $1,400,000, within Reinsurer A's automatic limit of $2,500,000.",
+  "content": "Purpose: the individual risk treaties of both books and what counts towards each. Used by the Link-finding Agent, the Evidence Reasoning Agent and the Rules Assistant Agent.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\n• TRT-NV-2012 v6 — Northvale individual risk 2012, with Reinsurer A: Northvale Life retains $500,000 on a life; automatic acceptance limit $2,500,000 life cover (Northvale cover on the life only). Clause 4.2: changes to underwriting limits for ages 50 and over need the reinsurer's agreement.\n• TRT-CL-2023 v2 — Caldova individual risk 2023, with Southern Cross Re: Caldova Life retains $1,500,000 life; automatic acceptance limit $4,000,000 life (Caldova Life cover only). See \"Southern Cross Re — Treaty summary\".\n• Cover in one book doesn't count towards the other book's treaty limit. Exposure across the group is a guideline matter (EXP-01), not a treaty one.\n• Example (UW-2026-10277): Northvale cover after the increase is $1,400,000, within Reinsurer A's automatic limit of $2,500,000.\n• Above the automatic limit: cover above the limit needs facultative reinsurance — the reinsurer accepts that part case by case — and the Chief Underwriter co-signs every facultative case (\"Caldova Life — Underwriting authority matrix\"). A contractual increase is still granted; the referral doesn't change the client's cover.\n• Example (UW-2026-10322): Northvale cover after the increase is $2,700,000, $200,000 above Reinsurer A's automatic limit, so $200,000 is referred for facultative acceptance.",
   "tags": [
     "reinsurance",
     "treaty",
@@ -15,5 +15,5 @@
     "reinsurer-a",
     "southern-cross-re"
   ],
-  "lastUpdated": "2026-11-26T00:00:00Z"
+  "lastUpdated": "2026-11-27T00:00:00Z"
 }

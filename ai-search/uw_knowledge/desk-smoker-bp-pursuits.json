@@ -1,0 +1,22 @@
+{
+  "id": "desk-smoker-bp-pursuits",
+  "title": "Caldova Group — Smoker status, blood pressure and pursuits rules by book",
+  "category": "Underwriting manual",
+  "caseNumber": "",
+  "owner": "Underwriting desk",
+  "content": "Purpose: the smoker status, treated high blood pressure and scuba diving rules in both books' manuals, as the rules engine holds them (rule sets SMK v1.4, CVS v2.1 and PUR v1.6). Used by the Evidence Reasoning Agent, the Similar Decisions Agent and Sophie Turner, Senior Underwriter.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\nApply the manual of the book the policy belongs to; check the other book's rule for consistency. When the other book has already rated the same condition on the same life, keep the terms consistent unless the evidence differs.\n\n1. Smoker status (SMK)\n• NV-2012 · SMK-03 (Northvale manual 2012): non-smoker rates need no tobacco, e-cigarettes or nicotine replacement for 12 months or more, confirmed by a signed declaration and a negative cotinine test. The change applies from the next policy anniversary.\n• CL-2023 · SMK-01 (Caldova manual 2023): any tobacco or nicotine (including vaping) in the last 12 months means smoker rates — a rate basis, not a loading. Moving to non-smoker rates: after 12 months nicotine-free, with a signed declaration and a cotinine test.\n• A non-nicotine quit medication (such as varenicline) isn't nicotine use. A positive or borderline cotinine result, or vaping within 12 months, keeps smoker rates for now.\n\n2. High blood pressure, treated (CVS)\n• NV-2012 · CVS-03 (Northvale manual 2012): average under 140/90 on no more than two medications, no organ damage — life and TPD +25%; average 140–159/90–99 — +50%; 160/100 or more — postpone. Reviewable after 2 years with readings under 135/85.\n• CL-2023 · CVS-02 (Caldova manual 2023): average under 140/90, no complications — +25%; 140–159/90–99 — +50%; 160/100 or more — postpone until controlled. Reviewable after 2 years with three readings averaging under 135/85 on no more than one medication.\n• Evidence: a GP report with recent readings, the medications, and kidney function, urine and ECG results. Family history is underwritten under the medical manual; it isn't genetic test content.\n\n3. Pursuits: scuba diving (PUR)\n• NV-2012 · PUR-04 (Northvale manual 2012): recreational and certified diving to 40 m or less — standard terms (remove a diving exclusion on review). Deeper than 40 m, or technical, cave or wreck-penetration diving — keep the exclusion, or narrow it to those dives.\n• CL-2023 · PUR-02 (Caldova manual 2023): recreational diving to 40 m — standard (no question asked). Below 40 m — questionnaire, then refer: an exclusion or a per mille loading may be needed.\n• Evidence: a pursuits questionnaire and a dive log (deepest dive, dive types, incidents and decompression illness).\n\nPeople decide every item; similar decisions inform the decision but don't make it. A decline or postponement needs the authority in \"Caldova Life — Underwriting authority matrix\".",
+  "tags": [
+    "underwriting-manual",
+    "smoker-status",
+    "non-smoker-rates",
+    "cotinine",
+    "blood-pressure",
+    "hypertension",
+    "loading",
+    "scuba-diving",
+    "pursuits",
+    "exclusion",
+    "both-books"
+  ],
+  "lastUpdated": "2026-11-27T00:00:00Z"
+}

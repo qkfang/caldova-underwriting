@@ -1,0 +1,198 @@
+@* A judgement decision item (an exclusion, a loading, smoker status, terms,
+   a pursuit) as the AI's reasoning: the chain from the screened evidence to
+   findings to the manual rule to a suggested outcome, every step cited, what
+   would change it, similar decisions, the agent's tool calls and the
+   underwriter's decision. *@
+@inherits DeskComponent
+
+@{
+    var line = Sc.Item(N);
+    var rec = S.Rec($"item{N}");
+    var chain = rec?.As<ChainPayload>();
+    var decision = S.Item(N)?.Decision;
+}
+
+<div class="d-crumbs">
+    <a href="desk">Underwriting</a> / <a href="@CaseHref">@Sc.CaseNumber</a> / <a href="@CaseHref">Item @N</a> / <strong>AI reasoning</strong>
+</div>
+
+<div class="d-head">
+    <h1>@(S.Item(N)?.Title ?? line.Title)</h1>
+    @if (rec is not null)
+    {
+        <span class="d-ai-pill">Reasoning · @DeskFmt.Stamp(rec.CompletedAt)</span>
+        <span class="d-pill" title="@($"{rec.Model} · {rec.PromptVersion}{(rec.AgentVersion is { } v ? $" · agent version {v}" : "")} · stored with AI recommendation {rec.Id}")">Model and prompt logged · @rec.PromptVersion</span>
+    }
+    <div class="d-actions">
+        <a class="d-btn ghost" href="@RunHref($"item{N}")">Agent session</a>
+        @if (decision is { } d)
+        {
+            <span class="d-pill @(d.AwaitingCoSign ? "amber" : "green")" style="height:40px; padding:0 16px">@(d.AwaitingCoSign ? $"Waiting for {d.CoSignNeeded}" : $"✓ {d.Outcome} · {(d.AgreesWithAi ? "agrees with AI" : "overrides AI")} · {d.By}")</span>
+        }
+        else
+        {
+            <a class="d-btn" href="@($"{CaseHref}/items/{N}#decide")">Disagree</a>
+            <button type="button" class="d-btn primary" disabled="@(chain is null || S.Item(N) is null || line.Option(chain.Outcome)?.IsAvailable(S) != true)" @onclick="Accept">Accept and decide</button>
+        }
+    </div>
+</div>
+
+<section class="d-card ai d-chain-card">
+    <div class="d-card-head"><h2>How the suggestion was reached</h2><span class="d-link">every step cites its source</span></div>
+    @if (chain is { } m)
+    {
+        <div class="d-chain">
+            <div class="d-chain-col">
+                <h3>Evidence (screened)</h3>
+                @foreach (var ev in m.Evidence)
+                {
+                    <div class="d-box @(ev.Restricted ? "restricted" : null)">
+                        <strong>@DeskText.Cap(ev.Label.Split('·')[0].Trim())</strong>@if (ev.Label.Contains('·'))
+                        {
+                            <span> · @ev.Label.Split('·')[1].Trim()</span>
+                        }
+                        <div class="d-sub">@ev.Note</div>
+                    </div>
+                }
+            </div>
+            <span class="d-arrow">→</span>
+            <div class="d-chain-col">
+                <h3>Findings</h3>
+                @foreach (var f in m.Findings)
+                {
+                    <div class="d-box">@f.Text<Cites Items="f.Cites" /></div>
+                }
+            </div>
+            <span class="d-arrow">→</span>
+            <div class="d-chain-col">
+                <h3>Underwriting manual</h3>
+                <div class="d-box manual"><strong>@m.Manual.Rule</strong><div>@m.Manual.Text</div></div>
+                @if (m.AlsoChecked is { } also)
+                {
+                    <div class="d-box"><strong>Also checked</strong><div class="d-sub">@also.Rule @also.Text</div></div>
+                }
+            </div>
+            <span class="d-arrow">→</span>
+            <div class="d-chain-col">
+                <h3>Suggested outcome</h3>
+                <div class="d-outcome @(m.Confidence == "high" ? null : "warn")">
+                    <div class="h">@m.Outcome</div>
+                    <div class="s">Confidence: @m.Confidence</div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <p class="d-empty">@(Running($"item{N}") ? "The evidence reasoning agent is reading the screened evidence…" : "No reasoning yet.")</p>
+    }
+    <AiProv TaskKey="@($"item{N}")" RunTasks="@($"item{N},similar{N}")" Blocked="decision is not null" />
+</section>
+
+<div class="d-reason-bottom">
+    <section class="d-card">
+        <div class="d-card-head"><h2>What would change this</h2></div>
+        @if (chain is { } m2)
+        {
+            <ul class="d-change">
+                @foreach (var w in m2.WouldChange)
+                {
+                    <li><span class="d-bang">!</span><span>@w</span></li>
+                }
+            </ul>
+            <p class="d-sub" style="margin-top:12px">@m2.NoneFound</p>
+        }
+        @if (line.Timeline.Count > 0)
+        {
+            <div class="d-sep"></div>
+            <div class="d-tl">
+                @foreach (var t in line.Timeline)
+                {
+                    <div class="d-tl-item"><span class="d-tl-dot @t.Tone"></span><div><strong>@t.What</strong><div class="d-sub">@t.Source</div></div></div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="d-card">
+        @{
+            var topic = line.Topic.Length > 0 ? DeskSeed.Topic(line.Topic) : null;
+            IReadOnlyList<PastDecision> similar = topic is null ? [] : DeskSeed.Decisions(topic.Key);
+            var sp = S.Rec($"similar{N}")?.As<SimilarPayload>();
+        }
+        <div class="d-card-head">
+            <h2>Similar decisions</h2>
+            @if (similar.Count > 0)
+            {
+                <span class="d-link">@similar.Count across both books · @topic!.Years</span>
+            }
+        </div>
+        @if (topic is not null && sp is not null)
+        {
+            <div class="d-bars">
+                @foreach (var o in topic.Outcomes)
+                {
+                    var count = similar.Count(d => d.Outcome == o.Outcome);
+                    <div class="d-bar-row">
+                        <div class="lbl"><span>@o.Label</span><strong>@count</strong></div>
+                        <div class="d-bar"><span style="width:@(Math.Max(3, count * 100 / similar.Count))%; background:@o.Colour"></span></div>
+                    </div>
+                }
+            </div>
+            <p class="d-sub" style="margin-top:12px">
+                @foreach (var o in sp.Outliers)
+                {
+                    @o.Why<span class="d-chip">@o.Case</span>@(" ")
+                }
+            </p>
+            <AiProv TaskKey="@($"similar{N}")" ShowRun="false" />
+        }
+        else
+        {
+            <p class="d-empty">@(Running($"similar{N}") ? "Searching past decisions in both books…" : "No search yet.")</p>
+        }
+    </section>
+
+    <section class="d-card">
+        <div class="d-card-head"><h2>Agent activity</h2><span class="d-link">MCP tool calls</span></div>
+        <ToolCalls Calls="Activity" Empty="No tool calls yet." />
+        <p class="d-sub d-small" style="margin-top:10px">Runs under @People.Sophie.First's permissions. Restricted records stay hidden from the agent too.</p>
+    </section>
+</div>
+
+<section class="d-card" id="decide" style="margin-top:18px">
+    <div class="d-card-head"><h2>Decision</h2><span class="d-muted d-small">@People.Sophie.Name, @People.Sophie.Role · agree with the AI, or choose another outcome and say why</span></div>
+    @if (line.Facts.Count > 0)
+    {
+        <table class="d-table d-measure" style="max-width:560px; margin-bottom:10px">
+            <thead><tr><th>Measure</th><th>Then</th><th>Now</th></tr></thead>
+            <tbody>
+                @foreach (var f in line.Facts)
+                {
+                    <tr><td>@f.Label</td><td>@f.Then</td><td><strong>@f.Now</strong></td></tr>
+                }
+            </tbody>
+        </table>
+    }
+    <DecideCard N="N" />
+</section>
+
+<DeskToast Message="@Toast" OnClose="() => Toast = null" />
+
+@code {
+    [Parameter, EditorRequired] public int N { get; set; }
+
+    private IReadOnlyList<ToolCall> Activity
+    {
+        get
+        {
+            var runs = new[] { S.Rec($"item{N}")?.RunId, S.Rec($"similar{N}")?.RunId }.Where(r => r is not null).ToHashSet();
+            return S.ToolCalls().Where(t => t.RunId is not null && runs.Contains(t.RunId)).OrderBy(t => t.Seq).ToList();
+        }
+    }
+
+    private void Accept()
+    {
+        if (S.Rec($"item{N}")?.As<ChainPayload>() is { } c) Report(Act.Decide(S, N, c.Outcome, null, false));
+    }
+}

@@ -36,18 +36,30 @@
 
 ## The underwriting desk
 
-Ten minutes on `/desk` (details in [desk.md](desk.md)). It opens on the morning the request arrived, with the agents' results in place. To show the agents working live, click **Replay the request arriving (live agents)** first and watch **Agent runs** fill in (about two minutes on Azure); **Reset to the morning** puts it back.
+Ten to fifteen minutes on `/desk` (details in [desk.md](desk.md)). The desk home lists four scenarios; each opens on the morning its request arrived, with the agents' offline results in. Two ways to show it:
 
-1. **Customer 360** (*Start the walkthrough*). Aisha's policy and terms, the open request, and **Across the Caldova Group**: four linked records from the other book. Read **What you need to know**: two requests for more cover in one week, $2.46m against the guideline — and "no sign of a disclosure issue: a coordination question". Point at the provenance line: agent, model, prompt version, AI recommendation id.
-2. **Relationship map.** The showpiece: both books, the highlighted application, total cover from the **rules engine** against the dashed guideline. Click **Omar Khan**: a restricted record shows only that it exists. Try the filters, the period slider and the **Radial** and **Timeline** layouts. Click **Why?**, then **Share exposure note** — the dashed edge turns orange.
-3. **Case.** One request, three decision items. The **genetic screen banner**: one passage withheld before any person or AI read it (*View audit*).
-4. **Decision logic** (item 1). Contractual checks GIO-01–05 pass; FIN-NV-03 is amber. In **What if…** switch off the pending application: the guideline clears. Drag the amount to $600k: $500k under the option, $100k fully underwritten. The **Recommended action** lists the exact calls the desk will run; click **Approve increase**.
-5. **AI reasoning** (item 2). Evidence → findings → manual rule → outcome, every step cited; **similar decisions** 19 / 3 / 1 and the outliers; **agent activity** — the MCP tool calls, under Sophie's permissions. **Accept and decide**.
-6. **Decisions.** Choose **Reduce to +25%** for the loading: the reason is required (it's stored against the AI recommendation) and a review task is set. Record it. Point at the **disclosure record**: exact wording and the duty that applied.
-7. **Close.** **Send variation to admin system**: Isla's agent calls the admin tool and drafts the letter. Open **Preview adviser letter**.
+**A. Step through a scenario (the agents and people at work).** On **Liam O'Connor** (or any scenario) click **Step through**. The walkthrough (`/desk/run/liam-oconnor`) shows every step as a tab; tick **Live agents on Foundry**.
+
+1. **Request arrives** — click **Lodge the request**. **Genetic screen** — click **▶ Run Genetic Screen Agent live**: the session's timeline shows each MCP call (`documents.list`, `screen.genetic(…)`) as it happens and the output streams in. Point at the tabs: **Result**, **Prompt** (exactly what the agent was sent), **Raw output**, **Instructions**, and the **Guardrails** card.
+2. **Intake** — Nadia's agent splits the request into decision items; in the **human review** panel, Nadia confirms them. Try **Return to the agent with feedback** once: the agent runs again with the feedback in its prompt, and both runs stay in the audit.
+3. **Linked records** — the link-finding agent finds a salary continuance claim open in the **other book**: the option can't be used while it's open. Sophie shares the coordination note (or doesn't, with a reason).
+4. **Items** — on the increase, the AI suggests **Hold until the claim closes**; the outcomes the rules engine rules out are disabled. Use **Use the scenario's decision** or choose yourself — not following the AI needs a reason — and see the exact calls the desk runs (a follow-up task). On the smoker item, the similar-decisions step runs first.
+5. **Close** — Isla's agent sends the variation and drafts the adviser letter; Isla approves it (or returns it with feedback).
+
+**B. Run a scenario end to end.** On **Ella Brooks** click **Run end to end** (live agents, scripted reviews): the steps tick over by themselves. Or in the walkthrough choose **⏩ Run to the end** with **Pause for each person's review** — it stops at each review for you. On Ella's increase, Northvale cover would be $200k above the treaty's automatic limit, so Sophie's approval **waits for Helen Zhao**: open the item, **Send back** with a reason, then decide again and **Co-sign** — only then does the desk refer the $200k to Reinsurer A.
+
+Then show the screens for the scenario on screen (the rail and the scenario pill in the top bar):
+
+1. **Customer 360** (on Aisha). Policy and terms, the open request, and **Across the Caldova Group**: linked records from the other book. Read **What you need to know**: two requests for more cover in one week, $2.46m against the guideline — and "no sign of a disclosure issue: a coordination question". Point at the provenance line: agent, model, prompt version, AI recommendation id, and **Session →**.
+2. **Relationship map.** The showpiece: both books, the highlighted application, total cover from the **rules engine** against the dashed guideline. Click **Omar Khan**: a restricted record shows only that it exists. Try the filters, the period slider and the **Radial** and **Timeline** layouts. Click **Why?**, then **Share exposure note** — the dashed edge turns orange. (On Ella's map, a possible match shows as a name-only record that isn't her.)
+3. **Case.** One request, decision items with their own status. The **genetic screen banner**: one passage withheld before any person or AI read it (*View audit*).
+4. **Decision logic** (Aisha item 1). Contractual checks GIO-01–05 pass; FIN-NV-03 is amber. In **What if…** switch off the pending application: the guideline clears. Drag the amount to $600k: $500k under the option, $100k fully underwritten. The **Recommended action** lists the exact calls the desk will run.
+5. **AI reasoning** (Aisha item 2). Evidence → findings → manual rule → outcome, every step cited; **similar decisions** 19 / 3 / 1 and the outliers; **agent activity** — the MCP tool calls, under Sophie's permissions.
+6. **Decisions.** Aisha's loading: Sophie reduced it to +25% instead of removing it — the override reason is stored against the AI recommendation, with a review task. Point at the **disclosure record**: exact wording and the duty that applied.
+7. **Adviser letter.** Each decision in plain English, the duty that applied, review, IDR and AFCA.
 8. **Rules studio** (the gear). Aisha's case exposed a gap (15 × vs 25 × income at 39). **Draft an alignment**: 48 of 48 tests pass, the simulation shows 6 open cases change, including Aisha's, and the rules assistant drafts the change note. **Send for compliance review**, then **Approve as compliance**: nothing changes until it's effective.
 
-Finish on **Agents and their working** (`/desk/agents`) or **Audit** (`/desk/audit`): every AI recommendation with its model, prompt version and sources, every decision and override with who made it, and every tool call.
+Finish on **Audit** (`/desk/audit?case=…`): every AI recommendation with its model, prompt version and sources, every human review (accepted, overridden, returned, co-signed, scripted), every decision with who made it, and every tool call.
 
 ## Talking points
 

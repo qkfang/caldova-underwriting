@@ -4,7 +4,7 @@ A demo for **Caldova Life**, a fictional Australian life insurer, showing its un
 
 The heart of the demo is the **Underwriting Workbench** (`/workbench`): pick a case, run the team, and watch each agent work its step, the systems it touches, and the decision wait for a human approver before anything is issued.
 
-The **underwriting desk** (`/desk`) shows the same idea for an alteration across two insurer entities — **AI that shows its working**: a customer 360, a relationship map, decision logic drawn as a flow with what-if, the AI's evidence chain with every step cited, decisions with the disclosure record, and a rules studio. See [docs/desk.md](docs/desk.md).
+The **underwriting desk** (`/desk`) shows the same idea for alterations and reinstatements across two insurer entities — **AI that shows its working**: pick one of four scenarios and step through it agent session by agent session, with each person's review, or run it end to end; then see it on a customer 360, a relationship map, decision logic drawn as a flow with what-if, the AI's evidence chain with every step cited, decisions with the disclosure record, and a rules studio. See [docs/desk.md](docs/desk.md).
 
 ![Underwriting Workbench](docs/res/workbench.png)
 
@@ -32,21 +32,32 @@ See [docs/agents.md](docs/agents.md) for the design, tools and orchestration, an
 
 ## The underwriting desk — AI that shows its working
 
-Caldova Group bought Northvale Life's retail book. Sophie Turner underwrites an alteration on it for **Aisha Khan** (`UW-2026-10277`): increase her life cover under a guaranteed insurability option, remove a lumbar spine exclusion and review a build loading — while a new Caldova Life application for her, lodged by a different adviser, takes total life cover to $2.46m against a $2.03m guideline. Five more Foundry agents work beside Sophie and Grace, the rules owner:
+Caldova Group bought Northvale Life's retail book. Sophie Turner works alterations and reinstatements on it with the Caldova Life book in view. Pick a scenario:
+
+| Scenario | Case | What it shows |
+|---|---|---|
+| 🏠 **Aisha Khan** | `UW-2026-10277` | An increase, an exclusion and a loading — while a new Caldova Life application takes total life cover to $2.46m against a $2.03m guideline; Sophie overrides the AI on the loading; the case leads to a rule change, tested, simulated and approved by compliance |
+| 👶 **Liam O'Connor** | `UW-2026-10301` | A claim open in the other book puts the insurability increase on hold; non-smoker rates from the next anniversary |
+| 🔁 **Rohan Mehta** | `UW-2026-10315` | Reinstating a lapsed policy with terms consistent with the other book's rating of the same condition |
+| 💍 **Ella Brooks** | `UW-2026-10322` | A same-name record that isn't her; an increase above the treaty's automatic limit — facultative, co-signed by the Chief Underwriter |
+
+The **walkthrough** (`/desk/run/{scenario}`) runs a scenario step by step as tabs — request, genetic screen, intake, linked records, similar decisions, each item, close (and the rule change) — showing each agent session (timeline, MCP tool calls, streamed output, result, prompt, raw output, instructions, guardrails) beside the person who reviews it: accept, override with a reason, co-sign, send back, or return the work to the agent with feedback. **Run to the end** pauses for each person's review or follows the scenario's script.
+
+Five more Foundry agents work beside Sophie and Grace, the rules owner:
 
 | Agent | Foundry name | What it does on the desk |
 |---|---|---|
-| 🔗 Link-finding | `uw-link-agent` | Finds everything connected to the person across both books, says why it matters (and when it doesn't), drafts the exposure note |
+| 🔗 Link-finding | `uw-link-agent` | Finds everything connected to the person across both books (and rules out records that aren't them), says why it matters (and when it doesn't), drafts the note for the team that needs it |
 | 🛡️ Genetic Screen | `uw-genetic-screen-agent` | Removes predictive genetic test content before any person or AI reads the file, and logs it |
 | 🧩 Evidence Reasoning | `uw-reasoning-agent` | Evidence → findings → manual rule → suggested outcome, every step cited; what would change it; the recommended action and its tool calls |
 | 📚 Similar Decisions | `uw-similar-decisions-agent` | How comparable cases went across both books, and why the outliers differed |
 | 📐 Rules Assistant | `uw-rules-agent` | Change note, version for advisers and edge cases for a rule change that's tested and simulated as data |
 
-Nadia's agent splits the request into decision items and Isla's sends the variation and drafts the adviser letter. The rules engine produces every figure; every AI suggestion is stored with its model, prompt version and sources, and who accepted or changed it; people decide every item.
+Nadia's agent splits the request into decision items and Isla's sends the variation and drafts the adviser letter. The rules engine produces every figure; every AI suggestion is stored with its model, prompt version and sources, and who accepted, changed or returned it; people decide every item, and Helen Zhao co-signs anything above Sophie's authority.
 
-| Relationship map | AI reasoning | Rules studio |
+| Walkthrough | Relationship map | AI reasoning |
 |---|---|---|
-| ![Relationship map](docs/res/desk-relationship-map.png) | ![AI reasoning](docs/res/desk-ai-reasoning.png) | ![Rules studio](docs/res/desk-rules-studio.png) |
+| ![Walkthrough](docs/res/desk-walkthrough.png) | ![Relationship map](docs/res/desk-relationship-map.png) | ![AI reasoning](docs/res/desk-ai-reasoning.png) |
 
 ## Scenarios
 
@@ -125,7 +136,7 @@ dotnet run -- --medical "Rate Sarah Mitchell's hypertension and BMI on UW-202611
 |---|---|---|
 | ![Console](docs/res/console.png) | ![Agent page](docs/res/agent-page.png) | ![Architecture](docs/res/architecture.png) |
 
-A live run of a referred case takes about four minutes (each Foundry agent streams its step, searches `uw_knowledge` and calls its MCP tools); tick **Replay offline** on the workbench for a 15-second run. On the desk, **Replay the request arriving** runs all seven of its agents live in one to two minutes.
+A live run of a referred case takes about four minutes (each Foundry agent streams its step, searches `uw_knowledge` and calls its MCP tools); tick **Replay offline** on the workbench for a 15-second run. On the desk, **Run end to end** runs a scenario's agents live, with scripted reviews, in a few minutes.
 
 ## Principles
 

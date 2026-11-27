@@ -1,0 +1,32 @@
+@page "/desk/cases/{CaseNumber}/items/{N:int}"
+@layout DeskLayout
+@rendermode InteractiveServer
+@inherits DeskComponent
+
+<PageTitle>Item @N · @CaseNumber</PageTitle>
+
+@if (Found is null || Sc.ItemOrNull(N) is not { } line)
+{
+    <div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>@CaseNumber</strong></div>
+    <section class="d-card"><p class="d-empty">No item @N on @CaseNumber. <a href="desk">Pick a scenario.</a></p></section>
+}
+else
+{
+    <CascadingValue Value="S">
+        @if (line.Contractual)
+        {
+            <DecisionLogicView N="N" />
+        }
+        else
+        {
+            <ReasoningView N="N" />
+        }
+    </CascadingValue>
+}
+
+@code {
+    [Parameter] public string CaseNumber { get; set; } = "";
+    [Parameter] public int N { get; set; }
+
+    protected override void OnParametersSet() => FindScenario(CaseNumber);
+}

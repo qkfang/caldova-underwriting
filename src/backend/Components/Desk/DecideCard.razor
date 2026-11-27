@@ -1,0 +1,230 @@
+@* A person's decision on one decision item: the item's outcomes (the AI's
+   suggestion marked, outcomes the rules engine rules out disabled, outcomes
+   above the underwriter's authority flagged), the reason when not following
+   the AI, an optional review task, the calls the desk runs on approval — and,
+   when an outcome needs it, the Chief Underwriter's co-signature. *@
+@inherits DeskComponent
+
+@if (Line is not { } line)
+{
+    <p class="d-empty">No item @N on this case.</p>
+}
+else if (Item is null)
+{
+    <p class="d-empty">Intake hasn't created this item yet.</p>
+}
+else if (Item.Decision is { AwaitingCoSign: true } pending)
+{
+    <div class="d-review-who">
+        <span class="d-avatar sm">@People.Helen.Initials</span>
+        <div><strong>@People.Helen.Name</strong><div class="d-sub">@People.Helen.Role · co-signs decisions above the underwriter's authority</div></div>
+        <span class="d-pill amber">Co-signature needed</span>
+    </div>
+    <p>
+        @pending.By chose <strong>@pending.Outcome</strong>@(pending.AgreesWithAi ? " (agrees with the AI)" : $" (overrides the AI: {pending.Reason})").
+        <span class="d-sub">@pending.CoSignWhy</span>
+    </p>
+    @if (line.Option(pending.Outcome)?.Calls is { Count: > 0 } calls)
+    {
+        <p class="d-label">On co-signature the desk runs</p>
+        <ul class="d-calls">
+            @foreach (var c in calls)
+            {
+                var (name, args) = DeskText.SplitCall(c);
+                <li><b>@name</b>@args</li>
+            }
+        </ul>
+    }
+    @if (SendingBack)
+    {
+        <label class="d-label" for="@($"sb-{N}")">Why it goes back to @pending.By.Split(' ')[0] (required)</label>
+        <textarea id="@($"sb-{N}")" class="d-textarea" @bind="SendBackReason"></textarea>
+    }
+    <div class="d-row" style="margin-top:10px">
+        @if (!SendingBack)
+        {
+            <button type="button" class="d-btn primary" @onclick="CoSign">Co-sign as @People.Helen.Name</button>
+            <button type="button" class="d-btn ghost" @onclick="() => SendingBack = true">Send back</button>
+        }
+        else
+        {
+            <button type="button" class="d-btn primary" @onclick="SendBack">Send back to @pending.By.Split(' ')[0]</button>
+            <button type="button" class="d-btn ghost" @onclick="() => SendingBack = false">Cancel</button>
+        }
+    </div>
+}
+else if (Item.Decision is { } d)
+{
+    <div class="d-decided">
+        <div class="d-row">
+            <span class="d-pill green">✓ @d.Outcome</span>
+            <span class="d-pill @(d.AgreesWithAi ? "green" : "orange")">@(d.AgreesWithAi ? "agrees with AI" : "overrides AI")</span>
+            @if (d.Scripted)
+            {
+                <span class="d-pill" title="Recorded by an end-to-end run following the scenario's script">scripted</span>
+            }
+        </div>
+        @if (d.Reason is { } why)
+        {
+            <span class="d-label">Reason</span>
+            <div class="d-quote">@why</div>
+        }
+        <p class="d-sub d-small" style="margin-top:8px">
+            @d.By · @DeskFmt.Stamp(d.At)@(d.CoSignedBy is { } cs ? $" · co-signed by {cs} · {DeskFmt.Stamp(d.CoSignedAt!.Value)}" : "") ·
+            stored against AI recommendation @(d.AiRecommendationId ?? "—")
+        </p>
+        @if (d.ReviewTask && line.ReviewTaskLine is { } rt)
+        {
+            <div class="d-checkline"><input type="checkbox" checked disabled /> @rt</div>
+        }
+        @foreach (var t in S.Tasks().Where(t => t.Item == N))
+        {
+            <div class="d-checkline"><span class="d-chip">@t.Kind</span> @t.Text <span class="d-muted d-small">@t.Id</span></div>
+        }
+    </div>
+}
+else
+{
+    <div class="d-ai-line">
+        @if (Ai is { } ai)
+        {
+            <span class="d-ai-pill">AI suggests</span> <strong>@ai</strong> <span class="d-muted d-small">@Rec?.Id · @(Rec?.Mode == "live" ? "live" : "offline")</span>
+        }
+        else
+        {
+            <span class="d-muted">@(Running($"item{N}") ? "The agent is working on its recommendation…" : "No AI recommendation yet: you can still decide.")</span>
+        }
+    </div>
+    <div class="d-opts" role="radiogroup" aria-label="@($"Outcome for item {N}")">
+        @foreach (var o in line.Options)
+        {
+            var ok = o.IsAvailable(S);
+            <label class="d-opt @(Selected == o.Outcome ? "on" : null) @(ok ? null : "off")">
+                <input type="radio" name="@($"opt-{Sc.Key}-{N}")" checked="@(Selected == o.Outcome)" disabled="@(!ok)" @onchange="() => Choose(o.Outcome)" />
+                <span class="t">@o.Outcome</span>
+                @if (o.Outcome == Ai)
+                {
+                    <span class="d-ai-pill">AI</span>
+                }
+                @if (ShowScript && o.Outcome == line.Script.Choice)
+                {
+                    <span class="d-pill" title="What @People.Sophie.First decides in the scenario">scenario</span>
+                }
+                @if (People.Rank(o.Authority) > People.Rank(People.Sophie.Level))
+                {
+                    <span class="d-pill amber" title="@o.AuthorityWhy">@People.Helen.First co-signs</span>
+                }
+                @if (!ok)
+                {
+                    <span class="d-sub d-small">Not available: @DeskActions.UnavailableWhy(S, line)</span>
+                }
+            </label>
+        }
+    </div>
+    @if (Chosen is { } chosen)
+    {
+        @if (Ai is not null && chosen.Outcome != Ai)
+        {
+            <label class="d-label" for="@($"why-{N}")">Why you're not following the AI (required — stored against @(Rec?.Id ?? "the recommendation"))</label>
+            <textarea id="@($"why-{N}")" class="d-textarea" @bind="Reason" placeholder="Why the evidence supports a different outcome"></textarea>
+        }
+        @if (line.ReviewTask is { } rtask)
+        {
+            <label class="d-checkline"><input type="checkbox" @bind="ReviewTask" /> @rtask</label>
+        }
+        @if (People.Rank(chosen.Authority) > People.Rank(People.Sophie.Level))
+        {
+            <div class="d-alert">Above @People.Sophie.First's authority: @chosen.AuthorityWhy The decision waits for @People.Helen.Name's co-signature before the desk acts on it.</div>
+        }
+        @if (chosen.Calls is { Count: > 0 } calls)
+        {
+            <p class="d-label">On approval the desk runs</p>
+            <ul class="d-calls">
+                @foreach (var c in calls)
+                {
+                    var (name, args) = DeskText.SplitCall(c);
+                    <li><b>@name</b>@args</li>
+                }
+            </ul>
+        }
+        @if (chosen.FollowUp is { } fu)
+        {
+            <p class="d-sub d-small">Creates a follow-up task: @fu</p>
+        }
+    }
+    <div class="d-row" style="margin-top:12px">
+        <button type="button" class="d-btn primary" disabled="@(Chosen is null)" @onclick="Decide">Record decision</button>
+        @if (ShowScript && line.Option(line.Script.Choice) is { } scripted && scripted.IsAvailable(S) && Selected != scripted.Outcome)
+        {
+            <button type="button" class="d-btn ghost" @onclick="UseScript" title="Pre-fill what @People.Sophie.First decides in the scenario">Use the scenario's decision</button>
+        }
+    </div>
+}
+
+<DeskToast Message="@Toast" OnClose="() => Toast = null" />
+
+@code {
+    [Parameter, EditorRequired] public int N { get; set; }
+
+    /// <summary>Offers the scenario's own decision as a pre-fill.</summary>
+    [Parameter] public bool ShowScript { get; set; } = true;
+
+    private string? Selected { get; set; }
+    private string Reason { get; set; } = "";
+    private bool ReviewTask { get; set; }
+    private bool SendingBack { get; set; }
+    private string SendBackReason { get; set; } = "";
+    private string? _initFor;
+
+    private ScenarioItem? Line => Sc.ItemOrNull(N);
+    private DeskItem? Item => S.Item(N);
+    private AiRec? Rec => S.Rec($"item{N}");
+    private string? Ai => DeskOutcomes.AiSuggestion(S, N);
+    private ItemOption? Chosen => Line?.Option(Selected) is { } o && o.IsAvailable(S) ? o : null;
+
+    protected override void OnParametersSet()
+    {
+        var key = $"{Sc.Key}/{N}/{Rec?.Id}";
+        if (_initFor == key) return;
+        _initFor = key;
+        var line = Line;
+        if (line is null) return;
+        Selected = line.Option(Ai) is { } a && a.IsAvailable(S) ? a.Outcome : line.Options.FirstOrDefault(o => o.IsAvailable(S))?.Outcome;
+        Reason = "";
+        ReviewTask = Selected == line.Script.Choice && line.Script.ReviewTask;
+    }
+
+    private void Choose(string outcome)
+    {
+        Selected = outcome;
+        var line = Line!;
+        ReviewTask = outcome == line.Script.Choice && line.Script.ReviewTask;
+        if (outcome == line.Script.Choice && string.IsNullOrWhiteSpace(Reason) && line.Script.Reason is { } r && outcome != Ai) Reason = r;
+    }
+
+    private void UseScript()
+    {
+        var line = Line!;
+        Selected = line.Script.Choice;
+        Reason = line.Script.Reason ?? (Ai is not null && Ai != line.Script.Choice ? "" : Reason);
+        ReviewTask = line.Script.ReviewTask;
+    }
+
+    private void Decide()
+    {
+        if (Chosen is not { } o) return;
+        Report(Act.Decide(S, N, o.Outcome, Reason, ReviewTask));
+    }
+
+    private void CoSign() => Report(Act.CoSign(S, N));
+
+    private void SendBack()
+    {
+        Report(Act.SendBack(S, N, SendBackReason));
+        if (Toast is null)
+        {
+            SendingBack = false;
+            SendBackReason = "";
+        }
+    }
+}

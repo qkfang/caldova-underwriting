@@ -65,22 +65,25 @@ else
                     }
                     @if (OnDesk)
                     {
-                        <option value="@DeskSeed.CaseNumber">@DeskSeed.Aisha.Name — alteration across two books (@DeskSeed.CaseNumber) · underwriting desk</option>
+                        @foreach (var sc in DeskScenarios.All.Where(sc => DeskRender.TaskFor(sc, Profile.Key) is not null))
+                        {
+                            <option value="@sc.CaseNumber">@sc.Person.Name — @sc.Title.ToLowerInvariant() (@sc.CaseNumber) · underwriting desk</option>
+                        }
                     }
                 </select>
             </div>
             <div>
                 <label for="ap-question">Question (optional)</label>
-                <textarea id="ap-question" placeholder="@(IsDeskAgent ? $"On the desk the agent does its task: {DeskAgentRunner.Tasks[DeskRender.TaskFor(Profile.Key)!].Title.ToLowerInvariant()}." : AgentsApiDefault)" disabled="@IsDeskAgent"></textarea>
+                <textarea id="ap-question" placeholder="@(IsDeskAgent ? $"On the desk the agent does its task: {DeskTaskTitle.ToLowerInvariant()}." : AgentsApiDefault)" disabled="@IsDeskAgent"></textarea>
             </div>
             <button type="button" class="uw-btn uw-btn-solid" id="ap-run">Run @Profile.Persona's agent</button>
         </div>
         @if (OnDesk)
         {
             <p style="font-size:.82rem;color:var(--cw-muted);margin:.6rem 0 0">
-                On the underwriting desk case the agent does its desk task
-                (@DeskAgentRunner.Tasks[DeskRender.TaskFor(Profile.Key)!].Title.ToLowerInvariant()); the result is stored as an AI recommendation and shown on
-                <a href="@DeskRender.ScreenFor(DeskRender.TaskFor(Profile.Key)!)">the desk</a>.
+                On an underwriting desk case the agent does its desk task
+                (@DeskTaskTitle.ToLowerInvariant()); the result is stored as an AI recommendation and shown on
+                <a href="desk">the desk</a>, where you can also step through the whole scenario.
             </p>
         }
         <div class="ap-status" id="ap-status" hidden></div>
@@ -154,7 +157,11 @@ else
     private bool IsDeskAgent => Profile is not null && AgentProfiles.IsDesk(Profile);
 
     /// <summary>Desk agents, plus Nadia (intake) and Isla (letters) who also work on the desk.</summary>
-    private bool OnDesk => Profile is not null && DeskRender.TaskFor(Profile.Key) is not null;
+    private bool OnDesk => Profile is not null && DeskScenarios.All.Any(sc => DeskRender.TaskFor(sc, Profile.Key) is not null);
+
+    private string DeskTaskTitle => Profile is not null && DeskScenarios.All.Select(sc => (sc, task: DeskRender.TaskFor(sc, Profile.Key))).FirstOrDefault(x => x.task is not null) is { task: { } t } first
+        ? DeskTasks.Info(first.sc, t).Title
+        : "";
 
     private string AgentsApiDefault => Profile is null ? "" : $"Leave blank for the default request, e.g. \"{CaldovaUnderwriting.App.Api.AgentsApi.DefaultQuestion(Profile, ScenarioCases.All[1])}\"";
 }

@@ -1,0 +1,206 @@
+@* An agent's result, as the desk stores it: the screen's findings, the
+   intake split, linked records, a recommended action, an evidence chain,
+   similar decisions, a letter or a change note. *@
+@inherits DeskComponent
+
+@switch (Rec.Payload)
+{
+    case ScreenPayload p:
+        <p>@p.Banner</p>
+        <table class="d-table tight" style="margin-top:8px">
+            <thead><tr><th>Document</th><th>Screen</th></tr></thead>
+            <tbody>
+                @foreach (var d in p.Documents)
+                {
+                    <tr>
+                        <td>@d.Title</td>
+                        <td>@if (d.Redactions == 0)
+                            {
+                                <span class="d-pill green">clear</span>
+                            }
+                            else
+                            {
+                                <span class="d-pill amber">@DeskFmt.Plural(d.Redactions, "passage") withheld · p.@string.Join(", p.", d.Pages)</span>
+                                <span class="d-sub d-small"> @d.Category</span>
+                            }</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        break;
+
+    case IntakePayload p:
+        <ul class="d-req-list">
+            @foreach (var i in p.Items)
+            {
+                <li>
+                    <span class="d-num">@i.N</span>
+                    <span><strong>@i.Title</strong><span class="d-sub" style="display:block">@i.Basis · rule set @i.RuleSet</span></span>
+                    <span class="d-pill @(i.Kind == "contractual" ? "indigo" : "orange")">@i.Kind</span>
+                </li>
+            }
+        </ul>
+        <p class="d-sub" style="margin-top:8px">@p.Note</p>
+        break;
+
+    case LinkPayload p:
+        <p class="d-label">What you need to know</p>
+        <ul class="d-need">
+            @foreach (var l in p.NeedToKnow)
+            {
+                <li>@Inline(l.Text)@if (l.Tag is { } t)
+                    {
+                        <span class="d-chip">@t</span>
+                    }</li>
+            }
+        </ul>
+        <p style="margin-top:10px"><strong>Link found:</strong> @Inline(p.LinkFound)</p>
+        <p style="margin-top:6px"><strong>Suggested:</strong> @Inline(p.Suggested)</p>
+        <div class="d-two" style="margin-top:8px">
+            <div>
+                <p class="d-label">Why it matters</p>
+                <ul class="d-need d-small">
+                    @foreach (var w in p.WhyItMatters)
+                    {
+                        <li>@Inline(w)</li>
+                    }
+                </ul>
+            </div>
+            <div>
+                <p class="d-label">Why it doesn't change the decisions</p>
+                <ul class="d-need d-small">
+                    @foreach (var w in p.WhyNot)
+                    {
+                        <li>@Inline(w)</li>
+                    }
+                </ul>
+            </div>
+        </div>
+        @if (Sc.NoteTo is { } to && !string.IsNullOrWhiteSpace(p.Note))
+        {
+            <p class="d-label">@to.Label for @to.Audience (draft · shared only if @People.Sophie.First approves)</p>
+            <div class="d-quote d-small">@p.Note</div>
+        }
+        break;
+
+    case ActionPayload p:
+        <p><strong>@p.Recommendation</strong></p>
+        <div class="d-row" style="margin:6px 0 8px">
+            @if (p.Outcome is { } outcome)
+            {
+                <span class="d-ai-pill">Outcome: @outcome</span>
+            }
+            <span class="d-pill">Confidence: @p.Confidence</span>
+        </div>
+        <ul class="d-need">
+            @foreach (var r in p.Reasons)
+            {
+                <li>@Inline(r.Text)<Cites Items="r.Cites" /></li>
+            }
+        </ul>
+        <p class="d-label">If @People.Sophie.First approves, the desk runs</p>
+        <ul class="d-calls">
+            @foreach (var c in p.PlannedCalls)
+            {
+                var (name, args) = DeskText.SplitCall(c);
+                <li><b>@name</b>@args</li>
+            }
+        </ul>
+        break;
+
+    case ChainPayload p:
+        <div class="d-chain compact">
+            <div class="d-chain-col">
+                <h3>Evidence (screened)</h3>
+                @foreach (var e in p.Evidence)
+                {
+                    <div class="d-box @(e.Restricted ? "restricted" : null)"><strong>@DeskText.Cap(e.Label)</strong><div class="d-sub">@e.Note</div></div>
+                }
+            </div>
+            <span class="d-arrow">→</span>
+            <div class="d-chain-col">
+                <h3>Findings</h3>
+                @foreach (var f in p.Findings)
+                {
+                    <div class="d-box">@f.Text<Cites Items="f.Cites" /></div>
+                }
+            </div>
+            <span class="d-arrow">→</span>
+            <div class="d-chain-col">
+                <h3>Manual</h3>
+                <div class="d-box manual"><strong>@p.Manual.Rule</strong><div>@p.Manual.Text</div></div>
+                @if (p.AlsoChecked is { } also)
+                {
+                    <div class="d-box"><strong>Also checked</strong><div class="d-sub">@also.Rule @also.Text</div></div>
+                }
+            </div>
+            <span class="d-arrow">→</span>
+            <div class="d-chain-col">
+                <h3>Suggested</h3>
+                <div class="d-outcome @(p.Confidence == "high" ? null : "warn")"><div class="h">@p.Outcome</div><div class="s">Confidence: @p.Confidence</div></div>
+            </div>
+        </div>
+        <p class="d-label" style="margin-top:10px">What would change this</p>
+        <ul class="d-change">
+            @foreach (var w in p.WouldChange)
+            {
+                <li><span class="d-bang">!</span><span>@w</span></li>
+            }
+        </ul>
+        <p class="d-sub" style="margin-top:6px">@p.NoneFound</p>
+        break;
+
+    case SimilarPayload p:
+        <p><strong>@p.Summary</strong></p>
+        <p class="d-sub" style="margin:4px 0 10px">Comparable because: @p.ComparableBecause</p>
+        @if (Topic is { } topic)
+        {
+            var list = DeskSeed.Decisions(topic.Key);
+            <div class="d-bars">
+                @foreach (var oc in topic.Outcomes)
+                {
+                    var count = list.Count(d => d.Outcome == oc.Outcome);
+                    <div class="d-bar-row">
+                        <div class="lbl"><span>@oc.Label</span><strong>@count</strong></div>
+                        <div class="d-bar"><span style="width:@(Math.Max(3, count * 100 / Math.Max(1, list.Count)))%; background:@oc.Colour"></span></div>
+                    </div>
+                }
+            </div>
+        }
+        <ul class="d-need d-small" style="margin-top:10px">
+            @foreach (var ol in p.Outliers)
+            {
+                <li><span class="d-chip">@ol.Case</span> @ol.Why</li>
+            }
+        </ul>
+        break;
+
+    case LetterPayload p:
+        <div class="d-md d-letter">@DeskText.Markdown(p.Markdown)</div>
+        break;
+
+    case ChangeNotePayload p:
+        <p class="d-label">Change note for compliance</p>
+        <p class="d-quote-ai">@p.ChangeNote</p>
+        <p class="d-label" style="margin-top:10px">Version for advisers</p>
+        <div class="d-quote d-small">@p.AdviserVersion</div>
+        <p style="margin-top:10px"><strong>Impact:</strong> @p.ImpactSummary</p>
+        <p class="d-label" style="margin-top:10px">Edge cases to test</p>
+        <ul class="d-need d-small">
+            @foreach (var e in p.EdgeCases)
+            {
+                <li>@e</li>
+            }
+        </ul>
+        break;
+
+    default:
+        <pre class="d-pre">@Rec.RawText</pre>
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public AiRec Rec { get; set; } = default!;
+
+    private DecisionTopic? Topic => Rec.Item is { } n && Sc.ItemOrNull(n) is { Topic.Length: > 0 } item ? DeskSeed.Topic(item.Topic) : null;
+}

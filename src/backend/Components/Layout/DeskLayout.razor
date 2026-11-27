@@ -1,9 +1,10 @@
 @* The underwriting desk's shell, as in the screens: a navy rail on the left
    and a top bar with the wordmark, the app (Underwriting or Rules Studio),
-   search, the data source and the signed-in person. *@
+   search, the scenario on screen, the data source and the signed-in person. *@
 @inherits LayoutComponentBase
 @inject NavigationManager Nav
 @inject CaldovaUnderwriting.App.Desk.DeskAgentRunner Runner
+@inject CaldovaUnderwriting.App.Desk.DeskHub Hub
 
 <div class="desk">
     <aside class="d-rail" aria-label="Underwriting desk">
@@ -33,12 +34,16 @@
                 <input type="search" name="q" placeholder="Search customers, policies, claims..." aria-label="Search customers, policies and claims" />
             </form>
             <div class="d-top-right">
+                @if (!IsRules && Section != "home")
+                {
+                    <a class="d-scn-pill" href="desk" title="Scenario on screen — pick another on the desk home" style="--accent:@Current.Sc.Accent">@Current.Sc.Icon @Current.Sc.Person.Name · @Current.Sc.CaseNumber</a>
+                }
                 <span class="d-env" title="The desk's records are simulated Dataverse tables held in memory. @(Runner.McpConnected ? "Foundry agents reach them through the MCP server." : "")">
                     <span class="d-env-dot @(Runner.LiveAvailable ? null : "off")"></span>
                     Dataverse (simulated) · @(Runner.LiveAvailable ? "agents on Foundry" : "agents offline")
                 </span>
-                <a class="d-tag" href="desk" title="Scenario: the case, people and records are fictional">Scenario</a>
-                <span class="d-avatar" title="@(IsRules ? $"{DeskSeed.RulesOwner}, {DeskSeed.RulesOwnerRole}" : $"{DeskSeed.Underwriter}, {DeskSeed.UnderwriterRole}")">@(IsRules ? DeskSeed.RulesOwnerInitials : DeskSeed.UnderwriterInitials)</span>
+                <a class="d-tag" href="desk" title="Scenarios: the cases, people and records are fictional">Scenario</a>
+                <span class="d-avatar" title="@(IsRules ? $"{People.Grace.Name}, {People.Grace.Role}" : $"{People.Sophie.Name}, {People.Sophie.Role}")">@(IsRules ? People.Grace.Initials : People.Sophie.Initials)</span>
             </div>
         </header>
         <main class="d-body">
@@ -54,24 +59,43 @@
 </div>
 
 @code {
-    private static readonly (string Key, string Href, string Icon, string Label)[] Rail =
-    [
-        ("home", "desk", "home", "Desk home · the scenario"),
-        ("customers", $"desk/customers/{DeskSeed.Aisha.Id}", "users", "Customers"),
-        ("cases", $"desk/cases/{DeskSeed.CaseNumber}", "folder", "Underwriting cases"),
-        ("audit", "desk/audit", "shield", "Audit and screening"),
-        ("agents", "desk/agents", "chart", "Agents and their working"),
-        ("rules", "desk/rules", "sun", "Rules studio"),
-    ];
+    private string Relative => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/');
 
-    private string Path => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Trim('/').ToLowerInvariant();
+    private string[] Segments => Relative.ToLowerInvariant().Split('/');
 
-    private string Section => Path.Split('/') switch
+    /// <summary>The scenario on screen: from the URL (a case, customer or walkthrough), else the one last opened.</summary>
+    private CaldovaUnderwriting.App.Desk.DeskState Current
     {
+        get
+        {
+            var seg = Relative.Split('/');
+            if (seg.Length >= 3 && seg[1].ToLowerInvariant() is "cases" or "customers" or "run" && Hub.Find(Uri.UnescapeDataString(seg[2])) is { } s) return s;
+            var m = System.Text.RegularExpressions.Regex.Match(new Uri(Nav.Uri).Query, @"[?&]case=([^&]+)");
+            if (m.Success && Hub.Find(Uri.UnescapeDataString(m.Groups[1].Value)) is { } byCase) return byCase;
+            return Hub.Active;
+        }
+    }
+
+    private IEnumerable<(string Key, string Href, string Icon, string Label)> Rail
+    {
+        get
+        {
+            var sc = Current.Sc;
+            yield return ("home", "desk", "home", "Desk home · pick a scenario");
+            yield return ("run", $"desk/run/{sc.Key}", "chart", $"Walkthrough · {sc.Person.Name}");
+            yield return ("customers", $"desk/customers/{sc.Person.Id}", "users", "Customers");
+            yield return ("cases", $"desk/cases/{sc.CaseNumber}", "folder", "Underwriting cases");
+            yield return ("audit", $"desk/audit?case={sc.CaseNumber}", "shield", "Audit and screening");
+            yield return ("rules", "desk/rules", "sun", "Rules studio");
+        }
+    }
+
+    private string Section => Segments switch
+    {
+        [_, "run", ..] => "run",
         [_, "customers", ..] => "customers",
         [_, "cases", ..] => "cases",
         [_, "audit", ..] => "audit",
-        [_, "agents", ..] => "agents",
         [_, "rules", ..] => "rules",
         [_, "search", ..] => "",
         _ => "home",

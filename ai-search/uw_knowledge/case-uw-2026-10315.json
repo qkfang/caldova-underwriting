@@ -1,0 +1,20 @@
+{
+  "id": "case-uw-2026-10315",
+  "title": "Case file — UW-2026-10315 (Rohan Mehta)",
+  "category": "Case file",
+  "caseNumber": "UW-2026-10315",
+  "owner": "Underwriting desk",
+  "content": "Case UW-2026-10315: a reinstatement request on Northvale Protect (2014) policy NV-LT-2014-176302, received Thu 26 Nov 2026 from Chloe Martin (Leeuwin Financial Planning, ADV-NV-4402, adviser since 2014). Worked on the underwriting desk by Sophie Turner, Senior Underwriter.\nCaldova Group, Northvale Life, Caldova Life, Southern Cross Re, Reinsurer A and every person and case here are fictional; this guide is illustrative.\n\nLife insured and owner: Rohan Mehta, born 21 Aug 1980 (46), Fremantle WA, owner of Mulberry Lane Café (self-employed), declared income $118,000, customer since 2014. Height 175 cm, weight 88 kg (BMI 28.7), non-smoker.\nPolicy (issued 2 May 2014, standard terms): Life $750,000, TPD own occupation $750,000. It lapsed on Wed 12 Aug 2026 after three unpaid monthly premiums of $547.50 (the card on file had expired). The unpaid premiums, $1,642.50, were paid on Wed 25 Nov 2026, and his personal statement was signed on Tue 24 Nov 2026.\nRequest (two decision items):\n1. Reinstate the policy. Contractual: NV-REIN (policy terms cl. 14).\n2. Terms on reinstatement — his personal statement discloses high blood pressure diagnosed on Tue 7 Jul 2026, treated with one medication; readings average 134/84 since September; kidney function, urine tests and ECG normal (no organ damage). His father had a heart attack at 66 (family history, not genetic test content). Judgement: CVS rules.\nDocuments: reinstatement request and personal statement, GP report (Dr Sam Whitlock, 20 Nov 2026), premium receipt. Every document is screened for genetic test content before review: nothing withheld.\nLinked records (Caldova Life): income protection policy CL-IP-2026-55871 ($7,500 a month, 90-day wait, to age 65), issued Wed 22 Jul 2026 with a +25% loading for the same treated high blood pressure (decision UW-2026-0711). It isn't life cover, so it doesn't count towards total life cover.\nRules engine results: all four reinstatement conditions pass (106 days since the lapse, within 12 months — it can be reinstated until Thu 12 Aug 2027; unpaid premiums paid; personal statement completed; no claim event since the lapse). Total life cover on his life $750,000, within the Northvale guideline of $1,416,000 (12 × income). Treated blood pressure averaging under 140/90 on no more than two medications with no organ damage: NV-2012 · CVS-03 gives +25% on life and TPD, and CL-2023 · CVS-02 gives the same result — consistent with the Caldova Life decision.\nDecisions in the scenario: the policy is reinstated with a +25% loading on life and TPD, with a review task for Nov 2028 (reviewable after two years with readings under 135/85). A decline would need the Chief Underwriter, Helen Zhao.\nDisclosure: the personal statement's four questions are answered under the duty to take reasonable care not to make a misrepresentation.",
+  "tags": [
+    "case-file",
+    "uw-2026-10315",
+    "rohan-mehta",
+    "reinstatement",
+    "lapsed-policy",
+    "northvale-life",
+    "blood-pressure",
+    "loading",
+    "consistent-terms"
+  ],
+  "lastUpdated": "2026-11-27T00:00:00Z"
+}

@@ -36,16 +36,19 @@
                     </a>
                 </li>
             }
-            <li>
-                <a href="desk">
-                    <span class="uw-board-icon" style="--accent:#f97316">🔗</span>
-                    <span>
-                        <span class="uw-board-name">@DeskSeed.Aisha.Name</span><br />
-                        <span class="uw-board-meta">Alteration across two books · @DeskSeed.CaseNumber</span>
-                    </span>
-                    <span class="uw-pill info">Underwriting desk</span>
-                </a>
-            </li>
+            @foreach (var sc in DeskScenarios.All)
+            {
+                <li>
+                    <a href="@($"desk/run/{sc.Key}")">
+                        <span class="uw-board-icon" style="--accent:@sc.Accent">@sc.Icon</span>
+                        <span>
+                            <span class="uw-board-name">@sc.Person.Name</span><br />
+                            <span class="uw-board-meta">@sc.Title · @sc.CaseNumber</span>
+                        </span>
+                        <span class="uw-pill info">Underwriting desk</span>
+                    </a>
+                </li>
+            }
         </ul>
     </div>
 </section>
@@ -54,9 +57,10 @@
     <div class="uw-section-head">
         <h2>The underwriting desk: AI that shows its working</h2>
         <p>
-            One desk for two books. Caldova Group bought Northvale Life's retail book; @DeskSeed.Underwriter underwrites alterations on it
+            One desk for two books. Caldova Group bought Northvale Life's retail book; @People.Sophie.Name underwrites alterations and reinstatements on it
             and sees everything linked to the same person in Caldova Life's book — a customer 360, a relationship map, decision logic drawn
             as a flow with what-if, the AI's reasoning with every step cited, decisions with the disclosure record, and a rules studio.
+            Pick one of @DeskScenarios.All.Count scenarios and step through each agent's session and each person's review, or run it end to end.
             <a href="desk">Open the desk →</a>
         </p>
     </div>

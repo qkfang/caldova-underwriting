@@ -21,39 +21,64 @@ public static class Books
 
 public record DeskPerson(
     string Id, string Name, string Initials, DateOnly DateOfBirth, string Suburb, string State, string Occupation,
-    decimal Income, int CustomerSince, int HeightCm, decimal WeightKg, bool Restricted = false, string? Relationship = null);
+    decimal Income, int CustomerSince, int HeightCm, decimal WeightKg, bool Restricted = false, string? Relationship = null,
+    string He = "they", string His = "their")
+{
+    public string First => Name.Split(' ')[0];
 
-public record DeskAdviser(string Id, string Name, string Practice, string Relationship);
+    public string Him => He switch { "he" => "him", "she" => "her", _ => "them" };
+}
 
-public record DeskEmployer(string Id, string Name, int Since);
+public record DeskAdviser(string Id, string Name, string Practice, string Relationship, string Book = Books.Northvale);
 
-/// <summary>A term on a benefit, e.g. "+50% loading · BMI" (kind loading) or "Exclusion · lumbar spine" (kind exclusion).</summary>
+public record DeskEmployer(string Id, string Name, int Since, string Kind = "Employer");
+
+/// <summary>A term on a benefit, e.g. "+50% loading · BMI" (kind loading), "Exclusion · lumbar spine" (kind exclusion) or "Smoker rates" (kind rates).</summary>
 public record TermTag(string Text, string Kind);
 
 public record DeskBenefit(string Name, decimal SumInsured, IReadOnlyList<TermTag> Terms);
 
 public record DeskPolicy(
     string Number, string Book, string Product, string Status, DateOnly Issued, string AdviserId, string InsuredId,
-    IReadOnlyList<DeskBenefit> Benefits, string GioLimit, string GioTerms, string TreatyId, IReadOnlyList<string> BeneficiaryIds);
+    IReadOnlyList<DeskBenefit> Benefits, string GioLimit, string GioTerms, string TreatyId, IReadOnlyList<string> BeneficiaryIds,
+    string? StatusNote = null)
+{
+    public decimal Life => Benefits.FirstOrDefault(b => b.Name == "Life")?.SumInsured ?? 0m;
+    public bool InForce => Status.Equals("In force", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The policy with one benefit's terms changed.</summary>
+    public DeskPolicy WithTerms(Func<DeskBenefit, bool> which, Func<IReadOnlyList<TermTag>, IEnumerable<TermTag>> change) =>
+        this with { Benefits = Benefits.Select(b => which(b) ? b with { Terms = change(b.Terms).ToList() } : b).ToList() };
+}
 
 public record DeskApplication(
     string Number, string Book, string PersonId, decimal Life, string Status, string Route, DateOnly Lodged, string AdviserId, string TreatyId);
 
 public record DeskGroupCover(string Id, string Book, string Fund, string PersonId, decimal DeathTpd, string Extra, int MemberSince, string EmployerId);
 
-public record DeskClaim(string Id, string Book, string Type, int Year, string Status, string Duration, string Cause, string Visibility, string Summary);
+public record DeskClaim(string Id, string Book, string Type, int Year, string Status, string Duration, string Cause, string Visibility, string Summary)
+{
+    public bool Open => Status.Equals("Open", StringComparison.OrdinalIgnoreCase);
+}
+
+/// <summary>Another policy on the same life in the other book (for example income protection), with its underwriting decision.</summary>
+public record OtherPolicy(string Number, string Book, string Product, string Cover, string Status, DateOnly Issued, string Terms, string Summary, string? DecisionCase = null);
+
+/// <summary>A record that matched on name only and turned out to be someone else: shown so the underwriter can rule it out, never linked.</summary>
+public record PossibleMatch(string Id, string Name, string Born, string Place, string Book, string Record, string Verdict);
 
 public record DeskTreaty(string Id, string Name, string Book, string Reinsurer, decimal Retention, decimal AutoLimit, string Version);
 
 public record DocPage(int Number, string Text);
 
-/// <summary>A document on the case. Pages hold the original text, which stays in the secured store; tools only ever return the screened working copy.</summary>
+/// <summary>
+/// A document on the case. Pages hold the original text, which stays in the
+/// secured store; tools only ever return the screened working copy. Agents
+/// cite pages as "<see cref="Cite"/> p.N".
+/// </summary>
 public record DeskDocument(
     string Id, string FileName, string Title, string ShortName, string Type, string Source, DateOnly Received,
-    IReadOnlyList<DocPage> Pages, bool Medical, string Summary);
-
-/// <summary>One line of the adviser's request, split by intake into a decision item.</summary>
-public record RequestLine(int N, string Title, string Kind, string Basis, string RuleSet, string Short);
+    IReadOnlyList<DocPage> Pages, bool Medical, string Summary, string Cite);
 
 public record DisclosureAnswer(string Question, string Answer);
 
@@ -85,11 +110,13 @@ public record IntakeItem(int N, string Title, string Kind, string Basis, string 
 
 public record IntakePayload(IReadOnlyList<IntakeItem> Items, string Note);
 
+/// <summary>What the link-finding agent found. <see cref="Note"/> is the note it drafts for a linked record (empty when none needs one).</summary>
 public record LinkPayload(
     IReadOnlyList<TaggedLine> NeedToKnow, string LinkFound, string Suggested,
-    IReadOnlyList<string> WhyItMatters, IReadOnlyList<string> WhyNot, string ExposureNote);
+    IReadOnlyList<string> WhyItMatters, IReadOnlyList<string> WhyNot, string Note);
 
-public record ActionPayload(string Recommendation, IReadOnlyList<CitedLine> Reasons, IReadOnlyList<string> PlannedCalls, string Confidence);
+/// <summary>The reasoning agent's recommended action on a contractual item. <see cref="Outcome"/> is the item's option it recommends.</summary>
+public record ActionPayload(string Recommendation, IReadOnlyList<CitedLine> Reasons, IReadOnlyList<string> PlannedCalls, string Confidence, string? Outcome = null);
 
 public record ChainEvidence(string DocumentId, string Label, string Note, bool Restricted);
 
@@ -98,8 +125,6 @@ public record ChainRule(string Rule, string Text);
 public record ChainPayload(
     IReadOnlyList<ChainEvidence> Evidence, IReadOnlyList<CitedLine> Findings, ChainRule Manual, ChainRule? AlsoChecked,
     string Outcome, string Confidence, IReadOnlyList<string> WouldChange, string NoneFound);
-
-public record LoadingPayload(string Suggestion, IReadOnlyList<CitedLine> Reasons, IReadOnlyList<string> WouldChange, string Confidence, ChainRule? AlsoChecked);
 
 public record SimilarOutlier(string Case, string Why);
 
@@ -111,10 +136,22 @@ public record ChangeNotePayload(string ChangeNote, string AdviserVersion, IReadO
 
 // ── Runtime records ──────────────────────────────────────────────────────────
 
-/// <summary>A person's decision on a decision item, stored against the AI recommendation it agreed with or overrode.</summary>
-public record ItemDecision(int N, string Outcome, string AiSuggestion, bool AgreesWithAi, string? Reason, string By, DateTimeOffset At, bool ReviewTask, string? AiRecommendationId);
+/// <summary>
+/// A person's decision on a decision item, stored against the AI recommendation
+/// it agreed with or overrode. When the outcome is above the decider's
+/// authority it waits for a co-signature (<see cref="CoSignNeeded"/>).
+/// </summary>
+public record ItemDecision(
+    int N, string Outcome, string AiSuggestion, bool AgreesWithAi, string? Reason, string By, DateTimeOffset At, bool ReviewTask, string? AiRecommendationId,
+    bool Scripted = false, string? CoSignNeeded = null, string? CoSignWhy = null, string? CoSignedBy = null, DateTimeOffset? CoSignedAt = null)
+{
+    public bool AwaitingCoSign => CoSignNeeded is not null && CoSignedBy is null;
+}
 
 public record DeskNote(string Id, string To, string Text, string By, DateTimeOffset At, string? AiRecommendationId);
+
+/// <summary>A task created by a decision: a review, a follow-up or a facultative referral.</summary>
+public record DeskTask(string Id, string Kind, string Text, string By, DateTimeOffset At, int? Item = null);
 
 public record Redaction(string AuditId, string DocumentId, string DocumentTitle, string FileName, int Page, string Category, int Passages, DateTimeOffset At, string By);
 
@@ -125,6 +162,31 @@ public record ToolCall(long Seq, DateTimeOffset At, string Tool, string Display,
 public record EngineRunRecord(DateTimeOffset At, string RuleSet, string Version, string Summary, string By);
 
 public record VariationRecord(string Id, DateTimeOffset At, string Summary, IReadOnlyList<string> Lines, string By);
+
+/// <summary>A person's review of one step of the scenario: what they chose, why, and whether it came from the scenario's script.</summary>
+public record StepReview(string StepId, string By, string Role, string Choice, string? Reason, DateTimeOffset At, bool Scripted, string? RecId, string? Feedback = null)
+{
+    public bool Returned => Choice == ReviewChoices.Returned;
+}
+
+public static class ReviewChoices
+{
+    public const string Returned = "Returned to the agent";
+    public const string Confirmed = "Confirmed";
+    public const string Shared = "Note shared";
+    public const string NotShared = "Not shared";
+    public const string Approved = "Approved";
+    public const string Sent = "Sent for compliance review";
+}
+
+/// <summary>Something that happened in an agent run (queued, retried, response received…), for the session timeline.</summary>
+public record RunEvent(DateTimeOffset At, string Kind, string Text);
+
+/// <summary>One item of a Foundry response: an MCP call, a knowledge search, a web search or the message.</summary>
+public record SessionItem(string Type, string Label);
+
+/// <summary>What the guardrails checked on an AI result: figures, citations and planned calls.</summary>
+public record GuardReport(IReadOnlyList<string> Figures, IReadOnlyList<string> Cites, IReadOnlyList<string> Calls);
 
 public enum DeskStart
 {
@@ -150,7 +212,7 @@ public static class DeskFmt
         return TimeZoneInfo.Utc;
     }
 
-    public static string Money(decimal v) => v.ToString("$#,##0", Au);
+    public static string Money(decimal v) => v == decimal.Truncate(v) ? v.ToString("$#,##0", Au) : v.ToString("$#,##0.00", Au);
 
     /// <summary>"$2.46m", "$1.4m", "$435k", "$500k".</summary>
     public static string Compact(decimal v)
@@ -170,10 +232,16 @@ public static class DeskFmt
 
     public static string ShortYear(DateOnly d) => d.ToString("d MMM yyyy", Au);
 
+    public static string Month(DateOnly d) => d.ToString("MMM yyyy", Au);
+
     public static DateTimeOffset Local(DateTimeOffset t) => TimeZoneInfo.ConvertTime(t, Sydney);
 
     /// <summary>"25 Nov 14:05" in Sydney time.</summary>
     public static string Stamp(DateTimeOffset t) => Local(t).ToString("d MMM HH:mm", Au);
 
     public static string Time(DateTimeOffset t) => Local(t).ToString("HH:mm:ss", Au);
+
+    public static string Seconds(TimeSpan t) => t.TotalSeconds < 10 ? $"{t.TotalSeconds:0.0} s" : $"{t.TotalSeconds:0} s";
+
+    public static string Plural(int n, string one, string? many = null) => $"{n} {(n == 1 ? one : many ?? one + "s")}";
 }

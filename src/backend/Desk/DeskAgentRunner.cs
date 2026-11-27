@@ -8,29 +8,16 @@ using CaldovaUnderwriting.App.Services;
 namespace CaldovaUnderwriting.App.Desk;
 
 /// <summary>
-/// Runs the desk's agents. Each task goes to one Foundry agent (live) with MCP
-/// tools, or is replayed offline from the same records and rules engine. The
-/// result is parsed, checked by <see cref="DeskGuard"/> and stored as an AI
-/// recommendation with the model, prompt version, sources and tool calls used.
-/// A live run that fails falls back to the offline result and says so.
+/// Runs the desk's agents on a scenario's case. Each task goes to one Foundry
+/// agent (live) with MCP tools, or is replayed offline from the same records
+/// and rules engine. The run's events, live output and tool calls are kept for
+/// the session view; the result is parsed, checked by <see cref="DeskGuard"/>
+/// and stored as an AI recommendation with the model, prompt version, sources
+/// and tool calls used. A live run that fails falls back to the offline result
+/// and says so.
 /// </summary>
 public sealed class DeskAgentRunner
 {
-    public static readonly IReadOnlyDictionary<string, (string Agent, int? Item, string Title)> Tasks =
-        new Dictionary<string, (string, int?, string)>
-        {
-            ["screen"] = ("screen", null, "Genetic screen of every document"),
-            ["intake"] = ("intake", null, "Split the request into decision items"),
-            ["link"] = ("link", null, "Find linked records across both books"),
-            ["item1"] = ("reasoning", 1, "Recommend an action on item 1"),
-            ["item2"] = ("reasoning", 2, "Reason from the evidence to the manual on item 2"),
-            ["item3"] = ("reasoning", 3, "Suggest an outcome on item 3"),
-            ["similar2"] = ("similar", 2, "Find similar decisions for item 2"),
-            ["letter"] = ("issue", null, "Draft the adviser letter"),
-            ["close"] = ("issue", null, "Send the variation and draft the adviser letter"),
-            ["changenote"] = ("rules", null, "Draft the change note"),
-        };
-
     private static readonly TimeSpan RunTimeout = TimeSpan.FromMinutes(5);
 
     /// <summary>
@@ -39,24 +26,28 @@ public sealed class DeskAgentRunner
     /// </summary>
     private static readonly SemaphoreSlim LiveSlots = new(3);
 
-    private readonly DeskState _s;
+    private static readonly JsonSerializerOptions ParseOptions = new()
+    {
+        PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true,
+    };
+
+    private readonly DeskHub _hub;
     private readonly DeskTools _tools;
     private readonly UnderwritingAgentFactory _factory;
     private readonly ILogger<DeskAgentRunner> _logger;
-    private int _replaying;
 
-    public DeskAgentRunner(DeskState state, DeskTools tools, UnderwritingAgentFactory factory, ILogger<DeskAgentRunner> logger)
+    public DeskAgentRunner(DeskHub hub, DeskTools tools, UnderwritingAgentFactory factory, ILogger<DeskAgentRunner> logger)
     {
-        _s = state;
+        _hub = hub;
         _tools = tools;
         _factory = factory;
         _logger = logger;
     }
 
+    public DeskHub Hub => _hub;
     public bool LiveAvailable => _factory.IsConfigured;
     public bool McpConnected => _factory.Options.McpConfigured;
     public string Model => _factory.Options.ModelDeploymentName ?? "model";
-    public bool Replaying => Volatile.Read(ref _replaying) == 1;
 
     public static string PromptVersion(string agentKey)
     {
@@ -66,136 +57,163 @@ public sealed class DeskAgentRunner
 
     // ── Scenario control ────────────────────────────────────────────────────
 
-    /// <summary>Resets to the morning: the request has arrived and the agents' offline results are in.</summary>
-    public void ResetMorning()
+    /// <summary>Resets a scenario to its morning: the request has arrived and the agents' offline results are in; nothing is reviewed or decided.</summary>
+    public void ResetMorning(DeskState s)
     {
-        _s.Clear(DeskStart.Morning);
-        _tools.ClearReservations();
-        _s.SetSeedClock(DeskSeed.ArrivedAt);
+        s.Clear(DeskStart.Morning);
+        if (s.Sc.RulesChange) s.Studio.Clear();
+        s.SetSeedClock(s.Sc.ArrivedAt);
         try
         {
-            _s.MarkRequestArrived(DeskSeed.ArrivedAt);
-            foreach (var task in new[] { "screen", "intake", "link", "item1", "item2", "item3", "similar2" })
-                RunOfflineCore(task, StartRun(task, "offline"), delays: false).GetAwaiter().GetResult();
+            s.MarkRequestArrived(s.Sc.ArrivedAt);
+            LogArrival(s);
+            foreach (var task in DeskTasks.Morning(s.Sc))
+                RunOfflineCore(s, task, StartRun(s, task, "offline", null), delays: false, null, null).GetAwaiter().GetResult();
         }
         finally
         {
-            _s.SetSeedClock(null);
+            s.SetSeedClock(null);
         }
-        _s.NotifyChanged();
+        s.NotifyChanged();
     }
 
-    /// <summary>Resets to before the request arrives.</summary>
-    public void ResetFresh()
+    public void ResetAllMorning()
     {
-        _s.Clear(DeskStart.Fresh);
-        _tools.ClearReservations();
+        foreach (var s in _hub.States) ResetMorning(s);
     }
 
-    /// <summary>
-    /// The adviser's request arrives and the agents work it: the genetic screen,
-    /// intake and link-finding run together, then the reasoning on each item and
-    /// the similar-decisions search.
-    /// </summary>
-    public async Task ReplayArrivalAsync(bool live)
+    /// <summary>Resets a scenario to before the request arrives.</summary>
+    public void ResetFresh(DeskState s)
     {
-        if (Interlocked.Exchange(ref _replaying, 1) == 1) return;
-        try
-        {
-            ResetFresh();
-            await Task.Delay(600);
-            _s.MarkRequestArrived(DateTimeOffset.UtcNow);
-            _s.LogTool("dataverse_create", $"dataverse.create(UW case {DeskSeed.CaseNumber} · alteration request)", "created by the workflow", null, null, "workflow", "Adviser portal (workflow)");
-            await Task.WhenAll(RunAsync("screen", live), RunAsync("intake", live), RunAsync("link", live));
-            await Task.WhenAll(RunAsync("item1", live), RunAsync("item2", live), RunAsync("item3", live), RunAsync("similar2", live));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Desk replay failed");
-        }
-        finally
-        {
-            Volatile.Write(ref _replaying, 0);
-            _s.NotifyChanged();
-        }
+        s.Clear(DeskStart.Fresh);
+        if (s.Sc.RulesChange) s.Studio.Clear();
     }
+
+    /// <summary>The adviser lodges the request and the workflow opens the case.</summary>
+    public void Arrive(DeskState s)
+    {
+        if (s.RequestArrived) return;
+        s.MarkRequestArrived(DateTimeOffset.UtcNow);
+        LogArrival(s);
+    }
+
+    private static void LogArrival(DeskState s) =>
+        s.LogTool("dataverse_create", $"dataverse.create(UW case {s.Sc.CaseNumber} · {s.Sc.RequestType})", "created by the workflow", null, null, "workflow", "Adviser portal (workflow)");
 
     /// <summary>Starts a task in the background (used by the screens' buttons).</summary>
-    public void Start(string task, bool live) => _ = Task.Run(() => RunAsync(task, live));
+    public void Start(DeskState s, string task, bool live, string? feedback = null) => _ = Task.Run(() => RunAsync(s, task, live, feedback));
 
     // ── One task ────────────────────────────────────────────────────────────
 
-    private DeskRun StartRun(string task, string mode)
+    private DeskRun StartRun(DeskState s, string task, string mode, string? feedback)
     {
-        var (agent, item, title) = Tasks[task];
-        return _s.StartRun(task, item, agent, title, mode);
+        var (agent, item, title) = DeskTasks.Info(s.Sc, task);
+        var run = s.StartRun(task, item, agent, title, mode, feedback);
+        var profile = AgentProfiles.Find(agent);
+        s.AddRunEvent(run.Id, "start", mode == "live"
+            ? $"{profile?.Name} started on Foundry ({profile?.AgentId})"
+            : $"{profile?.Name} started offline: replaying its tool plan on the same records and rules engine");
+        if (!string.IsNullOrWhiteSpace(feedback)) s.AddRunEvent(run.Id, "feedback", $"Reviewer feedback goes into the prompt — {feedback}");
+        return run;
     }
 
-    public async Task<AiRec?> RunAsync(string task, bool live)
+    public async Task<AiRec?> RunAsync(DeskState s, string task, bool live, string? feedback = null)
     {
-        if (!Tasks.ContainsKey(task)) throw new ArgumentException($"Unknown desk task '{task}'.");
-        if (_s.ActiveRun(task) is not null) return null;
+        if (!DeskTasks.IsTask(s.Sc, task)) throw new ArgumentException($"Unknown desk task '{task}' on {s.Sc.CaseNumber}.");
+        if (s.ActiveRun(task) is not null) return null;
 
         var useLive = live && LiveAvailable;
-        var run = StartRun(task, useLive ? "live" : "offline");
-        if (!useLive) return await RunOfflineCore(task, run, delays: true);
+        var run = StartRun(s, task, useLive ? "live" : "offline", feedback);
+        if (!useLive) return await RunOfflineCore(s, task, run, delays: true, null, feedback);
 
         try
         {
             using var cts = new CancellationTokenSource(RunTimeout);
-            return await RunLiveCore(task, run, cts.Token);
+            return await RunLiveCore(s, task, run, feedback, cts.Token);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Desk task {Task} failed live; using the offline result", task);
+            _logger.LogWarning(ex, "Desk task {Task} on {Case} failed live; using the offline result", task, s.Sc.CaseNumber);
             var reason = Short(ex is OperationCanceledException ? "the run took too long" : ex.Message);
-            _s.UpdateRun(run.Id, r => r with { Mode = "offline", Note = $"Live run failed ({reason}) — offline result" });
-            return await RunOfflineCore(task, run, delays: true, liveFailure: reason);
+            s.AddRunEvent(run.Id, "fallback", $"Live run failed ({reason}) — using the offline result from the same records and rules");
+            s.UpdateRun(run.Id, r => r with { Mode = "offline", Note = $"Live run failed ({reason}) — offline result" });
+            return await RunOfflineCore(s, task, run, delays: true, reason, feedback);
         }
     }
 
-    private async Task<AiRec> RunOfflineCore(string task, DeskRun run, bool delays, string? liveFailure = null)
+    private async Task<AiRec> RunOfflineCore(DeskState s, string task, DeskRun run, bool delays, string? liveFailure, string? feedback)
     {
-        var started = _s.Now();
-        var (agentKey, item, _) = Tasks[task];
+        var started = run.StartedAt;
+        var (agentKey, item, _) = DeskTasks.Info(s.Sc, task);
         var profile = AgentProfiles.Find(agentKey)!;
         var ctx = ToolCtx.Agent(agentKey, run.Id, "offline");
-        foreach (var (_, call) in DeskPrompts.ToolPlan(task))
+        var plan = DeskPrompts.ToolPlan(s, task);
+        if (delays) s.AddRunEvent(run.Id, "plan", $"Tool plan: {DeskFmt.Plural(plan.Count, "call")} through the desk's MCP tools");
+        foreach (var (_, call) in plan)
         {
             if (delays) await Task.Delay(180);
             try { call(_tools, ctx); }
             catch (Exception ex) { _logger.LogDebug(ex, "Offline tool call for {Task} failed", task); }
         }
-        if (delays) await Task.Delay(250);
 
-        object payload = OfflinePayload(task);
+        var payload = DeskOffline.Payload(s, task);
+        var text = OfflineText(payload);
+        if (delays)
+        {
+            s.AddRunEvent(run.Id, "stream", "Writing the result");
+            foreach (var chunk in Chunks(text, 64))
+            {
+                s.AppendStream(run.Id, chunk);
+                await Task.Delay(10);
+            }
+        }
+
         var notes = new List<string>();
         if (liveFailure is not null) notes.Add($"Live run failed ({liveFailure}); this is the offline result from the same records and rules.");
-        var rec = new AiRec(
-            _tools.ReservedRecId(run.Id) ?? _s.NextRecId(), task, item, agentKey, profile.AgentId, profile.Name, "offline",
-            "offline replay", PromptVersion(agentKey), null, null, started, _s.Now(), payload, OfflineText(task, payload), null,
-            Sources(task, payload, []), notes, run.Id);
-        Apply(task, rec);
-        _s.AddRec(rec);
-        _s.UpdateRun(run.Id, r => r with { Status = "done", EndedAt = rec.CompletedAt, RecId = rec.Id });
+        var prompt = DeskPrompts.Build(task, run, s, _tools, mcpConnected: true, feedback);
+        var rec = Settle(new AiRec(
+            s.ReservedRecId(run.Id) ?? s.NextRecId(), task, item, agentKey, profile.AgentId, profile.Name, "offline",
+            "offline replay", PromptVersion(agentKey), null, null, started, s.Now(), payload, text, prompt,
+            Sources(task, payload, []), notes, run.Id,
+            Feedback: feedback,
+            Items: [new SessionItem("replay", $"{DeskFmt.Plural(plan.Count, "tool call")} replayed"), new SessionItem("message", "Result built from the same records and rules engine")],
+            Checks: DeskGuard.Audit(payload)));
+        Apply(s, task, rec);
+        s.AddRec(rec);
+        s.AddRunEvent(run.Id, "stored", StoredEvent(rec));
+        s.UpdateRun(run.Id, r => r with { Status = "done", EndedAt = rec.CompletedAt, RecId = rec.Id });
         return rec;
     }
 
-    private async Task<AiRec> RunLiveCore(string task, DeskRun run, CancellationToken ct)
+    /// <summary>The genetic screen is an automatic control: its redactions apply before anyone reads the file, so its result is stored as applied, not proposed.</summary>
+    private static AiRec Settle(AiRec rec) => rec.Task == "screen"
+        ? rec with { Status = "Applied", DecisionNote = "Applied to the working copies before anyone read them" }
+        : rec;
+
+    private static string StoredEvent(AiRec rec) => rec.Status == "Applied"
+        ? $"Stored as AI recommendation {rec.Id} — applied automatically (a control, not a decision); the audit records each redaction"
+        : $"Stored as AI recommendation {rec.Id} — proposed; a person decides";
+
+    private async Task<AiRec> RunLiveCore(DeskState s, string task, DeskRun run, string? feedback, CancellationToken ct)
     {
         var started = DateTimeOffset.UtcNow;
-        var (agentKey, item, _) = Tasks[task];
+        var (agentKey, item, _) = DeskTasks.Info(s.Sc, task);
         var profile = AgentProfiles.Find(agentKey)!;
-        var prompt = DeskPrompts.Build(task, run, _s, _tools, McpConnected);
+        var prompt = DeskPrompts.Build(task, run, s, _tools, McpConnected, feedback);
+        s.UpdateRun(run.Id, r => r with { Prompt = prompt });
+        s.AddRunEvent(run.Id, "prompt", McpConnected
+            ? $"Prompt built ({prompt.Length:N0} characters); the agent calls the desk's tools through MCP"
+            : $"Prompt built ({prompt.Length:N0} characters); MCP isn't connected, so the desk ran the tools and put their results in the prompt");
 
         AgentTraceResult? trace = null;
         UnderwritingAgentBase? agent = null;
         var attempts = 0;
         if (!LiveSlots.Wait(0))
         {
-            _s.UpdateRun(run.Id, r => r with { Note = "Queued — waiting for the model" });
+            s.UpdateRun(run.Id, r => r with { Note = "Queued — waiting for the model" });
+            s.AddRunEvent(run.Id, "queued", "Queued: three agents are already working on the model");
             await LiveSlots.WaitAsync(ct);
-            _s.UpdateRun(run.Id, r => r with { Note = null });
+            s.UpdateRun(run.Id, r => r with { Note = null });
         }
         try
         {
@@ -205,17 +223,32 @@ public sealed class DeskAgentRunner
                 try
                 {
                     agent = _factory.Create(agentKey);
+                    s.AddRunEvent(run.Id, "sent", $"Sent to {profile.AgentId}{(agent.Version is { } v ? $" v{v}" : "")} on Foundry (Responses API, streaming){(attempt > 1 ? $" · attempt {attempt}" : "")}");
+                    s.ResetStream(run.Id);
+                    var first = true;
                     await foreach (var ev in agent.RunStreamingTraceAsync(prompt, ct))
-                        if (ev is AgentStreamingCompleted done) trace = done.Trace;
+                    {
+                        if (ev is AgentStreamingDelta d)
+                        {
+                            if (first)
+                            {
+                                first = false;
+                                s.AddRunEvent(run.Id, "stream", "The model started writing its answer");
+                            }
+                            s.AppendStream(run.Id, d.Text);
+                        }
+                        else if (ev is AgentStreamingCompleted done) trace = done.Trace;
+                    }
                     if (string.IsNullOrWhiteSpace(trace?.Text)) throw new InvalidOperationException("The agent returned no text.");
                     break;
                 }
                 catch (Exception ex) when (IsRateLimited(ex) && attempt < 4 && !ct.IsCancellationRequested)
                 {
                     // Through MCP the agent starts again from the beginning: its earlier calls belong to the failed attempt.
-                    if (McpConnected) _s.RetagToolCalls(run.Id, $"{run.Id}·try{attempt}");
+                    if (McpConnected) s.RetagToolCalls(run.Id, $"{run.Id}·try{attempt}");
                     var wait = TimeSpan.FromSeconds(8 * attempt + Random.Shared.Next(0, 4));
-                    _s.UpdateRun(run.Id, r => r with { Note = $"Model busy — retrying in {wait.TotalSeconds:0} s" });
+                    s.UpdateRun(run.Id, r => r with { Note = $"Model busy — retrying in {wait.TotalSeconds:0} s", Attempts = attempt + 1 });
+                    s.AddRunEvent(run.Id, "retry", $"Model busy (rate limit) on attempt {attempt} — retrying in {wait.TotalSeconds:0} s");
                     await Task.Delay(wait, ct);
                 }
             }
@@ -226,79 +259,125 @@ public sealed class DeskAgentRunner
         }
 
         var text = BaseAgent.StripSourceMarkers(trace!.Text);
+        var items = SessionItems(trace.OutputItems);
+        s.AddRunEvent(run.Id, "response", $"Response received in {DeskFmt.Seconds(TimeSpan.FromMilliseconds(trace.DurationMs))}: {Summarise(items)}");
         var notes = new List<string>();
-        var payload = ParseLive(task, text, notes);
-        var rec = new AiRec(
-            _tools.ReservedRecId(run.Id) ?? _s.NextRecId(), task, item, agentKey, profile.AgentId, profile.Name, "live",
+        var payload = ParseLive(s, task, text, notes);
+        s.AddRunEvent(run.Id, "guard", notes.Count == 0
+            ? "Guardrails checked the figures, citations, withheld pages and planned calls: no corrections"
+            : $"Guardrails made {DeskFmt.Plural(notes.Count, "correction")}");
+        var rec = Settle(new AiRec(
+            s.ReservedRecId(run.Id) ?? s.NextRecId(), task, item, agentKey, profile.AgentId, profile.Name, "live",
             $"{Model} (Foundry)", PromptVersion(agentKey), agent?.Version, trace.ResponseId, started, DateTimeOffset.UtcNow,
-            payload, text, prompt, Sources(task, payload, trace.Citations.Select(c => c.Title)), notes, run.Id);
-        Apply(task, rec);
-        _s.AddRec(rec);
-        var note = notes.Count > 0 ? $"{notes.Count} guardrail correction{(notes.Count == 1 ? "" : "s")}" : null;
+            payload, text, prompt, Sources(task, payload, trace.Citations.Select(c => c.Title)), notes, run.Id,
+            Feedback: feedback, Items: items, Checks: DeskGuard.Audit(payload)));
+        Apply(s, task, rec);
+        s.AddRec(rec);
+        s.AddRunEvent(run.Id, "stored", StoredEvent(rec));
+        var note = notes.Count > 0 ? $"{DeskFmt.Plural(notes.Count, "guardrail correction")}" : null;
         if (attempts > 1) note = note is null ? $"done on attempt {attempts} (model busy)" : $"{note} · attempt {attempts}";
-        _s.UpdateRun(run.Id, r => r with { Status = "done", EndedAt = DateTimeOffset.UtcNow, RecId = rec.Id, Note = note });
+        s.UpdateRun(run.Id, r => r with { Status = "done", EndedAt = DateTimeOffset.UtcNow, RecId = rec.Id, Note = note, Attempts = attempts });
         return rec;
     }
 
     // ── Results ─────────────────────────────────────────────────────────────
 
-    private object OfflinePayload(string task) => task switch
-    {
-        "screen" => DeskOffline.Screen(_s),
-        "intake" => DeskOffline.Intake(),
-        "link" => DeskOffline.Link(_s),
-        "item1" => DeskOffline.Item1(_s),
-        "item2" => DeskOffline.Item2(_s),
-        "item3" => DeskOffline.Item3(_s),
-        "similar2" => DeskOffline.Similar2(),
-        "letter" or "close" => DeskOffline.Letter(_s),
-        "changenote" => DeskOffline.ChangeNote(_s),
-        _ => throw new ArgumentException(task),
-    };
-
-    private static string OfflineText(string task, object payload) =>
+    private static string OfflineText(object payload) =>
         payload is LetterPayload l ? l.Markdown : JsonSerializer.Serialize(payload, payload.GetType(), DeskPrompts.Json);
 
-    /// <summary>Side effects of a finished task on the case (items for intake, the note draft for link-finding).</summary>
-    private void Apply(string task, AiRec rec)
+    private static IEnumerable<string> Chunks(string text, int size)
+    {
+        for (var i = 0; i < text.Length; i += size)
+            yield return text.Substring(i, Math.Min(size, text.Length - i));
+    }
+
+    /// <summary>What the Foundry response held: MCP calls, searches, reasoning and the message.</summary>
+    private static IReadOnlyList<SessionItem> SessionItems(IReadOnlyList<JsonElement> output)
+    {
+        var list = new List<SessionItem>();
+        foreach (var item in output)
+        {
+            if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("type", out var typeEl)) continue;
+            var type = typeEl.GetString() ?? "";
+            string? Prop(string name) => item.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+            switch (type)
+            {
+                case "mcp_call":
+                    list.Add(new SessionItem("mcp", $"{Prop("name") ?? "tool"}{(Prop("server_label") is { } l ? $" · {l}" : "")}{(Prop("error") is { Length: > 0 } e ? $" · error: {Short(e, 60)}" : "")}"));
+                    break;
+                case "mcp_list_tools":
+                    list.Add(new SessionItem("mcp_list", $"listed the tools on {Prop("server_label") ?? "the MCP server"}"));
+                    break;
+                case "mcp_approval_request":
+                    list.Add(new SessionItem("approval", $"{Prop("name") ?? "tool"} · approval request (auto-approved for reads)"));
+                    break;
+                case "message":
+                    list.Add(new SessionItem("message", "the agent's answer"));
+                    break;
+                case "reasoning":
+                    list.Add(new SessionItem("reasoning", "reasoning"));
+                    break;
+                default:
+                    if (type.EndsWith("_call", StringComparison.Ordinal))
+                        list.Add(new SessionItem("search", type.Replace("_call", "").Replace('_', ' ')));
+                    break;
+            }
+        }
+        return list;
+    }
+
+    private static string Summarise(IReadOnlyList<SessionItem> items)
+    {
+        var parts = new List<string>();
+        var mcp = items.Count(i => i.Type == "mcp");
+        if (mcp > 0) parts.Add(DeskFmt.Plural(mcp, "MCP tool call"));
+        var search = items.Count(i => i.Type == "search");
+        if (search > 0) parts.Add(DeskFmt.Plural(search, "knowledge search", "knowledge searches"));
+        if (items.Any(i => i.Type == "message")) parts.Add("the answer");
+        return parts.Count == 0 ? "the answer" : string.Join(" · ", parts);
+    }
+
+    /// <summary>Side effects of a finished task on the case (items for intake, the note draft for link-finding, the change note).</summary>
+    private static void Apply(DeskState s, string task, AiRec rec)
     {
         switch (task)
         {
             case "intake" when rec.Payload is IntakePayload p:
-                foreach (var line in DeskSeed.RequestLines)
+                foreach (var line in s.Sc.Items)
                 {
-                    if (_s.Item(line.N) is not null) continue;
+                    if (s.Item(line.N) is not null) continue;
                     var it = p.Items.FirstOrDefault(i => i.N == line.N);
-                    _s.UpsertItem(line.N, it?.Title, it?.Kind, it?.Basis, fromAgent: rec.Mode == "live");
+                    s.UpsertItem(line.N, it?.Title, it?.Kind, it?.Basis, fromAgent: rec.Mode == "live");
                 }
                 break;
             case "link" when rec.Payload is LinkPayload lp:
-                if (!_s.ExposureShared) _s.SetNoteDraft(lp.ExposureNote);
+                if (s.Sc.NoteTo is not null && !s.NoteShared) s.SetNoteDraft(string.IsNullOrWhiteSpace(lp.Note) ? null : lp.Note);
                 break;
             case "changenote" when rec.Payload is ChangeNotePayload cp:
-                _s.SetChangeNote(cp.ChangeNote);
+                s.Studio.SetChangeNote(cp.ChangeNote);
                 break;
         }
     }
 
-    private object ParseLive(string task, string text, List<string> notes)
+    private sealed record LinkDto(List<TaggedLine>? NeedToKnow, string? LinkFound, string? Suggested, List<string>? WhyItMatters, List<string>? WhyNot, string? Note, string? ExposureNote);
+
+    private object ParseLive(DeskState s, string task, string text, List<string> notes)
     {
+        var sc = s.Sc;
+        var g = DeskGuard.For(s);
         if (task is "letter" or "close")
         {
             var md = Regex.Replace(text, @"(?im)^\s*Sources:.*$", "").Trim();
-            var allowedL = DeskGuard.AllowedAmounts(_s);
-            var bad = DeskGuard.UnknownFigures(md, allowedL);
+            var bad = g.UnknownFigures(md);
             if (bad.Count > 0)
             {
                 notes.Add($"Letter: replaced — it contained {string.Join(", ", bad)}, which isn't a figure from the rules engine or the records.");
-                return DeskOffline.Letter(_s);
+                return DeskOffline.Letter(s);
             }
-            return new LetterPayload(md, _s.Variation?.Id);
+            return new LetterPayload(md, s.Variation?.Id);
         }
 
         var json = ExtractJson(text);
-        var allowed = DeskGuard.AllowedAmounts(_s);
-        var opts = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
         try
         {
             switch (task)
@@ -306,157 +385,203 @@ public sealed class DeskAgentRunner
                 case "screen":
                 {
                     // The tools did the screening; the banner always states what they found.
-                    var fallback = DeskOffline.Screen(_s);
-                    var p = json is null ? null : JsonSerializer.Deserialize<ScreenPayload>(json, opts);
-                    if (p is not null && !string.IsNullOrWhiteSpace(p.Banner) && !p.Banner.Contains(_s.Redactions().Sum(r => r.Passages).ToString(), StringComparison.Ordinal) && _s.Redactions().Count > 0)
+                    var fallback = DeskOffline.Screen(s);
+                    var p = json is null ? null : JsonSerializer.Deserialize<ScreenPayload>(json, ParseOptions);
+                    var withheld = s.Redactions().Sum(r => r.Passages);
+                    if (p is not null && !string.IsNullOrWhiteSpace(p.Banner) && withheld > 0 && !p.Banner.Contains(withheld.ToString(), StringComparison.Ordinal))
                         notes.Add("Banner: replaced with the screen's own count of withheld passages.");
                     return fallback;
                 }
                 case "intake":
                 {
-                    var p = json is null ? null : JsonSerializer.Deserialize<IntakePayload>(json, opts);
-                    var items = DeskSeed.RequestLines.Select(l =>
+                    var p = json is null ? null : JsonSerializer.Deserialize<IntakePayload>(json, ParseOptions);
+                    var items = sc.Items.Select(l =>
                     {
+                        var lineKind = l.Contractual ? "contractual" : "judgement";
                         var it = p?.Items?.FirstOrDefault(i => i?.N == l.N);
-                        if (it is null) { notes.Add($"Item {l.N}: missing from the agent's split — taken from the request."); return new IntakeItem(l.N, l.Title, l.Kind, l.Basis, l.RuleSet); }
-                        var kind = it.Kind?.ToLowerInvariant() is "contractual" or "judgement" ? it.Kind.ToLowerInvariant() : l.Kind;
-                        if (kind != l.Kind) notes.Add($"Item {l.N}: the agent called it {kind}; the request line is {l.Kind}.");
-                        return new IntakeItem(l.N, DeskGuard.Check(it.Title, l.Title, $"Item {l.N} title", allowed, notes), kind, string.IsNullOrWhiteSpace(it.Basis) ? l.Basis : it.Basis!, l.RuleSet);
+                        if (it is null)
+                        {
+                            notes.Add($"Item {l.N}: missing from the agent's split — taken from the request.");
+                            return new IntakeItem(l.N, l.Title, lineKind, l.Basis, l.RuleSet);
+                        }
+                        var kind = it.Kind?.ToLowerInvariant() is "contractual" or "judgement" ? it.Kind.ToLowerInvariant() : lineKind;
+                        if (kind != lineKind) notes.Add($"Item {l.N}: the agent called it {kind}; the request line is {lineKind}.");
+                        return new IntakeItem(l.N, g.Check(it.Title, l.Title, $"Item {l.N} title", notes), kind, string.IsNullOrWhiteSpace(it.Basis) ? l.Basis : it.Basis!, l.RuleSet);
                     }).ToList();
-                    return new IntakePayload(items, p?.Note ?? DeskOffline.Intake().Note);
+                    return new IntakePayload(items, string.IsNullOrWhiteSpace(p?.Note) ? sc.IntakeNote : g.Check(p.Note, sc.IntakeNote, "Note", notes));
                 }
                 case "link":
                 {
-                    var f = DeskOffline.Link(_s);
-                    var p = json is null ? null : JsonSerializer.Deserialize<LinkPayload>(json, opts);
-                    if (p is null) { notes.Add("No JSON result — used the offline result."); return f; }
+                    var f = DeskOffline.Link(s);
+                    var p = json is null ? null : JsonSerializer.Deserialize<LinkDto>(json, ParseOptions);
+                    if (p is null)
+                    {
+                        notes.Add("No JSON result — used the offline result.");
+                        return f;
+                    }
                     var lines = (p.NeedToKnow ?? []).Where(l => l is not null && !string.IsNullOrWhiteSpace(l.Text)).Take(5).Select((l, i) =>
-                        new TaggedLine(DeskGuard.Check(l.Text, i < f.NeedToKnow.Count ? f.NeedToKnow[i].Text : "", $"What you need to know {i + 1}", allowed, notes),
-                            DeskGuard.Resolve(l.Tag))).Where(l => l.Text.Length > 0).ToList();
+                        new TaggedLine(g.Check(l.Text, i < f.NeedToKnow.Count ? f.NeedToKnow[i].Text : "", $"What you need to know {i + 1}", notes), g.Resolve(l.Tag)))
+                        .Where(l => l.Text.Length > 0).ToList();
+                    var note = sc.NoteTo is null ? "" : g.Check(p.Note ?? p.ExposureNote, f.Note, "Note", notes);
+                    if (sc.NoteTo is null && !string.IsNullOrWhiteSpace(p.Note ?? p.ExposureNote))
+                        notes.Add("Note: dropped — no other team needs a note on this case.");
                     return new LinkPayload(lines.Count > 0 ? lines : f.NeedToKnow,
-                        DeskGuard.Check(p.LinkFound, f.LinkFound, "Link found", allowed, notes),
-                        DeskGuard.Check(p.Suggested, f.Suggested, "Suggested", allowed, notes),
-                        CheckList(p.WhyItMatters, f.WhyItMatters, "Why it matters", allowed, notes),
-                        CheckList(p.WhyNot, f.WhyNot, "Why it doesn't", allowed, notes),
-                        DeskGuard.Check(p.ExposureNote, f.ExposureNote, "Exposure note", allowed, notes));
-                }
-                case "item1":
-                {
-                    var f = DeskOffline.Item1(_s);
-                    var p = json is null ? null : JsonSerializer.Deserialize<ActionPayload>(json, opts);
-                    if (p is null) { notes.Add("No JSON result — used the offline result."); return f; }
-                    var reasons = (p.Reasons ?? []).Where(r => r is not null && !string.IsNullOrWhiteSpace(r.Text))
-                        .Select((r, i) => new CitedLine(DeskGuard.Check(r.Text, i < f.Reasons.Count ? f.Reasons[i].Text : f.Reasons[0].Text, $"Reason {i + 1}", allowed, notes), DeskGuard.Cites(r.Cites, $"Reason {i + 1}", notes))).ToList();
-                    var calls = NormaliseCalls(p.PlannedCalls, f.PlannedCalls, notes);
-                    return new ActionPayload(DeskGuard.Check(p.Recommendation, f.Recommendation, "Recommendation", allowed, notes), reasons.Count > 0 ? reasons : f.Reasons, calls, Confidence(p.Confidence, f.Confidence));
-                }
-                case "item2":
-                {
-                    var f = DeskOffline.Item2(_s);
-                    var p = json is null ? null : JsonSerializer.Deserialize<ChainPayload>(json, opts);
-                    if (p is null) { notes.Add("No JSON result — used the offline result."); return f; }
-                    var evidence = (p.Evidence ?? []).Where(e => e is not null).Select(e =>
-                    {
-                        var known = f.Evidence.FirstOrDefault(x => x.DocumentId.Equals(e.DocumentId, StringComparison.OrdinalIgnoreCase));
-                        if (known is null) { notes.Add($"Evidence \"{e.Label}\": dropped — not a document or record on this case."); return null; }
-                        var label = e.Label ?? known.Label;
-                        if (label.Contains("p.2", StringComparison.OrdinalIgnoreCase) && known.DocumentId == "DOC-SPEC") label = known.Label;
-                        return new ChainEvidence(known.DocumentId, label, string.IsNullOrWhiteSpace(e.Note) ? known.Note : e.Note!, known.Restricted);
-                    }).Where(e => e is not null).Cast<ChainEvidence>().ToList();
-                    var findings = (p.Findings ?? []).Where(x => x is not null && !string.IsNullOrWhiteSpace(x.Text))
-                        .Select((x, i) => new CitedLine(DeskGuard.Check(x.Text, x.Text, $"Finding {i + 1}", allowed, notes), DeskGuard.Cites(x.Cites, $"Finding {i + 1}", notes)))
-                        .Where(x => x.Cites.Count > 0 || x.Text.Length > 0).ToList();
-                    var manual = p.Manual is not null && DeskRules.Lookup(p.Manual.Rule) is { } rule ? new ChainRule(rule.Id, string.IsNullOrWhiteSpace(p.Manual.Text) ? rule.Text : p.Manual.Text) : f.Manual;
-                    if (p.Manual is not null && DeskRules.Lookup(p.Manual.Rule) is null) notes.Add($"Manual rule \"{p.Manual.Rule}\": replaced — not a rule in either book's manual.");
-                    var also = p.AlsoChecked is not null && DeskRules.Lookup(p.AlsoChecked.Rule) is { } alsoRule ? new ChainRule(alsoRule.Id, p.AlsoChecked.Text ?? "gives the same result") : f.AlsoChecked;
-                    var outcome = (p.Outcome ?? "").ToLowerInvariant() switch
-                    {
-                        var o when o.Contains("narrow") => "Narrow exclusion",
-                        var o when o.Contains("keep") => "Keep exclusion",
-                        var o when o.Contains("remove") => "Remove exclusion",
-                        _ => f.Outcome,
-                    };
-                    return new ChainPayload(evidence.Count > 0 ? evidence : f.Evidence, findings.Count > 0 ? findings : f.Findings, manual, also, outcome,
-                        Confidence(p.Confidence, f.Confidence), CheckList(p.WouldChange, f.WouldChange, "What would change this", allowed, notes),
-                        string.IsNullOrWhiteSpace(p.NoneFound) ? f.NoneFound : p.NoneFound!);
-                }
-                case "item3":
-                {
-                    var f = DeskOffline.Item3(_s);
-                    var p = json is null ? null : JsonSerializer.Deserialize<LoadingPayload>(json, opts);
-                    if (p is null) { notes.Add("No JSON result — used the offline result."); return f; }
-                    var suggestion = (p.Suggestion ?? "").ToLowerInvariant() switch
-                    {
-                        var s when s.Contains("reduce") => "Reduce loading",
-                        var s when s.Contains("keep") => "Keep loading",
-                        var s when s.Contains("remove") => "Remove loading",
-                        _ => f.Suggestion,
-                    };
-                    var reasons = (p.Reasons ?? []).Where(r => r is not null && !string.IsNullOrWhiteSpace(r.Text))
-                        .Select((r, i) => new CitedLine(DeskGuard.Check(r.Text, i < f.Reasons.Count ? f.Reasons[i].Text : f.Reasons[0].Text, $"Reason {i + 1}", allowed, notes), DeskGuard.Cites(r.Cites, $"Reason {i + 1}", notes))).ToList();
-                    var also = p.AlsoChecked is not null && DeskRules.Lookup(p.AlsoChecked.Rule) is { } r2 ? new ChainRule(r2.Id, p.AlsoChecked.Text ?? "gives the same result") : f.AlsoChecked;
-                    return new LoadingPayload(suggestion, reasons.Count > 0 ? reasons : f.Reasons, CheckList(p.WouldChange, f.WouldChange, "What would change this", allowed, notes), Confidence(p.Confidence, f.Confidence), also);
-                }
-                case "similar2":
-                {
-                    var f = DeskOffline.Similar2();
-                    var p = json is null ? null : JsonSerializer.Deserialize<SimilarPayload>(json, opts);
-                    if (p is null) { notes.Add("No JSON result — used the offline result."); return f; }
-                    var outliers = (p.Outliers ?? []).Where(o => o is not null && !string.IsNullOrWhiteSpace(o.Case)).Select(o =>
-                    {
-                        if (DeskSeed.PastDecisions.Any(d => d.Case.Equals(o.Case.Trim(), StringComparison.OrdinalIgnoreCase)))
-                            return new SimilarOutlier(o.Case.Trim(), DeskGuard.Check(o.Why, "", $"Outlier {o.Case}", allowed, notes));
-                        notes.Add($"Outlier {o.Case}: dropped — not among the similar decisions found.");
-                        return null;
-                    }).Where(o => o is not null && o.Why.Length > 0).Cast<SimilarOutlier>().ToList();
-                    return new SimilarPayload(DeskGuard.Check(p.Summary, f.Summary, "Summary", allowed, notes), DeskGuard.Check(p.ComparableBecause, f.ComparableBecause, "Comparable because", allowed, notes), outliers.Count > 0 ? outliers : f.Outliers);
+                        g.Check(p.LinkFound, f.LinkFound, "Link found", notes),
+                        g.Check(p.Suggested, f.Suggested, "Suggested", notes),
+                        g.CheckList(p.WhyItMatters, f.WhyItMatters, "Why it matters", notes),
+                        g.CheckList(p.WhyNot, f.WhyNot, "Why it doesn't", notes),
+                        note);
                 }
                 case "changenote":
                 {
-                    var f = DeskOffline.ChangeNote(_s);
-                    var p = json is null ? null : JsonSerializer.Deserialize<ChangeNotePayload>(json, opts);
-                    if (p is null) { notes.Add("No JSON result — used the offline result."); return f; }
+                    var f = DeskOffline.ChangeNote(s);
+                    var p = json is null ? null : JsonSerializer.Deserialize<ChangeNotePayload>(json, ParseOptions);
+                    if (p is null)
+                    {
+                        notes.Add("No JSON result — used the offline result.");
+                        return f;
+                    }
                     return new ChangeNotePayload(
-                        DeskGuard.Check(p.ChangeNote, f.ChangeNote, "Change note", allowed, notes),
-                        DeskGuard.Check(p.AdviserVersion, f.AdviserVersion, "Adviser version", allowed, notes),
+                        g.Check(p.ChangeNote, f.ChangeNote, "Change note", notes),
+                        g.Check(p.AdviserVersion, f.AdviserVersion, "Adviser version", notes),
                         (p.EdgeCases ?? []).Where(e => !string.IsNullOrWhiteSpace(e)).Take(12).ToList() is { Count: > 0 } edges ? edges : f.EdgeCases,
-                        DeskGuard.Check(p.ImpactSummary, f.ImpactSummary, "Impact", allowed, notes));
+                        g.Check(p.ImpactSummary, f.ImpactSummary, "Impact", notes));
                 }
+            }
+
+            if (DeskTasks.ItemOf(task) is { } n && sc.ItemOrNull(n) is { } item)
+            {
+                if (task.StartsWith("similar", StringComparison.Ordinal)) return ParseSimilar(item, json, g, notes);
+                return item.Contractual ? ParseAction(s, item, json, g, notes) : ParseChain(s, item, json, g, notes);
             }
         }
         catch (JsonException ex)
         {
             notes.Add($"The agent's JSON didn't parse ({Short(ex.Message, 80)}) — used the offline result.");
         }
-        return OfflinePayload(task);
+        return DeskOffline.Payload(s, task);
     }
 
-    private static IReadOnlyList<string> CheckList(IReadOnlyList<string>? items, IReadOnlyList<string> fallback, string field, IReadOnlyList<decimal> allowed, List<string> notes)
+    private static ActionPayload ParseAction(DeskState s, ScenarioItem item, string? json, GuardScope g, List<string> notes)
     {
-        var kept = (items ?? []).Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => (x, bad: DeskGuard.UnknownFigures(x, allowed))).ToList();
-        foreach (var (x, bad) in kept.Where(k => k.bad.Count > 0))
-            notes.Add($"{field}: dropped a line with {string.Join(", ", bad)} — not a figure from the rules engine or the records.");
-        var ok = kept.Where(k => k.bad.Count == 0).Select(k => k.x.Trim()).Take(6).ToList();
-        return ok.Count > 0 ? ok : fallback;
+        var f = DeskOffline.Action(s, item);
+        var p = json is null ? null : JsonSerializer.Deserialize<ActionPayload>(json, ParseOptions);
+        if (p is null)
+        {
+            notes.Add("No JSON result — used the offline result.");
+            return f;
+        }
+        var option = DeskOutcomes.Match(item, p.Outcome) ?? DeskOutcomes.Match(item, p.Recommendation);
+        if (option is null) notes.Add($"Outcome \"{p.Outcome ?? p.Recommendation}\": not one of the item's options — used the rules engine's outcome.");
+        else if (!option.IsAvailable(s)) notes.Add($"Outcome \"{option.Outcome}\": the rules engine says it isn't available on this case — kept for the underwriter to see, but she can't choose it.");
+        var reasons = (p.Reasons ?? []).Where(r => r is not null && !string.IsNullOrWhiteSpace(r.Text))
+            .Select((r, i) => (r, text: g.UnknownFigures(r.Text), i))
+            .Where(x =>
+            {
+                if (x.text.Count == 0) return true;
+                notes.Add($"Reason {x.i + 1}: dropped — it contained {string.Join(", ", x.text)}, which isn't a figure from the rules engine or the records.");
+                return false;
+            })
+            .Select(x => new CitedLine(DeskGuard.Tidy(x.r.Text), g.Cites(x.r.Cites, $"Reason {x.i + 1}", notes))).ToList();
+        var allowed = option?.Calls is { Count: > 0 } oc ? oc : item.Options.SelectMany(o => o.Calls ?? []).Distinct().ToList();
+        var calls = NormaliseCalls(p.PlannedCalls, allowed, option?.Calls ?? f.PlannedCalls, notes);
+        return new ActionPayload(
+            g.Check(p.Recommendation, f.Recommendation, "Recommendation", notes),
+            reasons.Count > 0 ? reasons : f.Reasons, calls, Confidence(p.Confidence, f.Confidence),
+            option?.Outcome ?? f.Outcome);
     }
 
-    private static readonly string[] AllowedCalls =
-    [
-        $"rules.evaluate({DeskRules.GioSet}, {DeskRules.GioVersion})",
-        $"dataverse.create(note → {DeskSeed.ApplicationNumber})",
-        "dataverse.update(UW item 1 → approved)",
-    ];
-
-    private static IReadOnlyList<string> NormaliseCalls(IReadOnlyList<string>? calls, IReadOnlyList<string> fallback, List<string> notes)
+    private static ChainPayload ParseChain(DeskState s, ScenarioItem item, string? json, GuardScope g, List<string> notes)
     {
+        var sc = s.Sc;
+        var f = DeskOffline.Chain(s, item);
+        var p = json is null ? null : JsonSerializer.Deserialize<ChainPayload>(json, ParseOptions);
+        if (p is null)
+        {
+            notes.Add("No JSON result — used the offline result.");
+            return f;
+        }
+        var withheld = DeskTools.GeneticPages(sc);
+        var records = sc.RecordIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var evidence = (p.Evidence ?? []).Where(e => e is not null && !string.IsNullOrWhiteSpace(e.DocumentId)).Select(e =>
+        {
+            var known = f.Evidence.FirstOrDefault(x => x.DocumentId.Equals(e.DocumentId.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (known is null && sc.DocumentOrNull(e.DocumentId) is { } doc) known = new ChainEvidence(doc.Id, doc.Title, doc.Summary, false);
+            if (known is null && records.Contains(e.DocumentId.Trim())) known = new ChainEvidence(e.DocumentId.Trim().ToUpperInvariant(), e.Label ?? e.DocumentId, e.Note ?? "summary only", true);
+            if (known is null)
+            {
+                notes.Add($"Evidence \"{e.Label ?? e.DocumentId}\": dropped — not a document or record on this case.");
+                return null;
+            }
+            var label = string.IsNullOrWhiteSpace(e.Label) ? known.Label : e.Label!;
+            if (withheld.Any(w => w.DocumentId == known.DocumentId && Regex.IsMatch(label, $@"p\.?\s?{w.Page}\b|p\.?\s?\d\s*[–-]\s*{w.Page}\b")))
+            {
+                notes.Add($"Evidence \"{label}\": the withheld page can't be cited — label corrected.");
+                label = known.Label;
+            }
+            return new ChainEvidence(known.DocumentId, label, g.Check(e.Note, known.Note, $"Evidence {known.DocumentId}", notes), known.Restricted);
+        }).OfType<ChainEvidence>().ToList();
+
+        var findings = new List<CitedLine>();
+        foreach (var (x, i) in (p.Findings ?? []).Where(x => x is not null && !string.IsNullOrWhiteSpace(x.Text)).Select((x, i) => (x, i)))
+        {
+            var bad = g.UnknownFigures(x.Text);
+            if (bad.Count > 0)
+            {
+                notes.Add($"Finding {i + 1}: dropped — it contained {string.Join(", ", bad)}, which isn't a figure from the rules engine or the records.");
+                continue;
+            }
+            findings.Add(new CitedLine(DeskGuard.Tidy(x.Text), g.Cites(x.Cites, $"Finding {i + 1}", notes)));
+        }
+
+        var manual = p.Manual is not null && DeskRules.Lookup(p.Manual.Rule) is { } rule ? new ChainRule(rule.Id, string.IsNullOrWhiteSpace(p.Manual.Text) ? rule.Text : g.Check(p.Manual.Text, rule.Text, "Manual rule", notes)) : f.Manual;
+        if (p.Manual is not null && DeskRules.Lookup(p.Manual.Rule) is null) notes.Add($"Manual rule \"{p.Manual.Rule}\": replaced — not a rule in either book's manual.");
+        var also = p.AlsoChecked is not null && DeskRules.Lookup(p.AlsoChecked.Rule) is { } alsoRule
+            ? new ChainRule(alsoRule.Id, g.Check(p.AlsoChecked.Text, "gives the same result", "Also checked", notes)) : f.AlsoChecked;
+        var option = DeskOutcomes.Match(item, p.Outcome);
+        if (option is null) notes.Add($"Outcome \"{p.Outcome}\": not one of the item's options — used the offline suggestion.");
+        return new ChainPayload(evidence.Count > 0 ? evidence : f.Evidence, findings.Count > 0 ? findings : f.Findings, manual, also, option?.Outcome ?? f.Outcome,
+            Confidence(p.Confidence, f.Confidence), g.CheckList(p.WouldChange, f.WouldChange, "What would change this", notes),
+            string.IsNullOrWhiteSpace(p.NoneFound) ? f.NoneFound : g.Check(p.NoneFound, f.NoneFound, "None found", notes));
+    }
+
+    private static SimilarPayload ParseSimilar(ScenarioItem item, string? json, GuardScope g, List<string> notes)
+    {
+        var f = DeskOffline.Similar(item);
+        var p = json is null ? null : JsonSerializer.Deserialize<SimilarPayload>(json, ParseOptions);
+        if (p is null)
+        {
+            notes.Add("No JSON result — used the offline result.");
+            return f;
+        }
+        var cases = DeskSeed.Decisions(item.Topic).Select(d => d.Case).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var outliers = (p.Outliers ?? []).Where(o => o is not null && !string.IsNullOrWhiteSpace(o.Case)).Select(o =>
+        {
+            if (cases.Contains(o.Case.Trim())) return new SimilarOutlier(o.Case.Trim().ToUpperInvariant(), g.Check(o.Why, "", $"Outlier {o.Case}", notes));
+            notes.Add($"Outlier {o.Case}: dropped — not among the similar decisions found.");
+            return null;
+        }).Where(o => o is not null && o.Why.Length > 0).Cast<SimilarOutlier>().ToList();
+        return new SimilarPayload(g.Check(p.Summary, f.Summary, "Summary", notes), g.Check(p.ComparableBecause, f.ComparableBecause, "Comparable because", notes), outliers.Count > 0 ? outliers : f.Outliers);
+    }
+
+    /// <summary>Maps the agent's planned calls to the item's approved calls; anything else is dropped (the desk runs only approved actions, after a person decides).</summary>
+    private static IReadOnlyList<string> NormaliseCalls(IReadOnlyList<string>? calls, IReadOnlyList<string> allowed, IReadOnlyList<string> fallback, List<string> notes)
+    {
+        static string Fn(string c) => c.Split('(')[0].Trim().ToLowerInvariant().Replace('_', '.');
+        static HashSet<string> Tokens(string c) => Regex.Matches(c.ToLowerInvariant(), "[a-z0-9]+").Select(m => m.Value).ToHashSet();
+        static double Jaccard(HashSet<string> a, HashSet<string> b) => a.Count + b.Count == 0 ? 0 : (double)a.Intersect(b).Count() / a.Union(b).Count();
+
         var result = new List<string>();
         foreach (var c in calls ?? [])
         {
             if (string.IsNullOrWhiteSpace(c)) continue;
-            var key = Regex.Replace(c.ToLowerInvariant(), @"[^a-z0-9]", "");
-            var match = AllowedCalls.FirstOrDefault(a => key.Contains(Regex.Replace(a.ToLowerInvariant(), @"[^a-z0-9]", "")[..14]));
-            if (match is not null) { if (!result.Contains(match)) result.Add(match); }
-            else notes.Add($"Planned call \"{c}\": dropped — the desk only runs approved actions after the underwriter decides.");
+            var tokens = Tokens(c);
+            var best = allowed.Where(a => Fn(a) == Fn(c)).Select(a => (a, score: Jaccard(tokens, Tokens(a)))).OrderByDescending(x => x.score).FirstOrDefault();
+            if (best.a is not null && best.score >= 0.4)
+            {
+                if (!result.Contains(best.a)) result.Add(best.a);
+            }
+            else notes.Add($"Planned call \"{c}\": dropped — the desk only runs the item's approved actions after a person decides.");
         }
         return result.Count > 0 ? result : fallback;
     }
@@ -486,10 +611,6 @@ public sealed class DeskAgentRunner
             case ActionPayload a:
                 list.AddRange(a.Reasons.SelectMany(r => r.Cites));
                 break;
-            case LoadingPayload l:
-                list.AddRange(l.Reasons.SelectMany(r => r.Cites));
-                if (l.AlsoChecked is not null) list.Add(l.AlsoChecked.Rule);
-                break;
             case LinkPayload:
                 list.Add("EXP-01");
                 list.Add("FIN-NV-03");
@@ -503,7 +624,7 @@ public sealed class DeskAgentRunner
                 break;
         }
         if (task == "screen") list.Add("Caldova Group — Genetic screen and redaction");
-        return list.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToList();
+        return list.Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
     }
 
     private static bool IsRateLimited(Exception ex) => ex switch

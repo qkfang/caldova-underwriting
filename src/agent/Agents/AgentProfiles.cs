@@ -265,14 +265,14 @@ public static class AgentProfiles
         Accent: "#f97316",
         ConsoleColor: "\u001b[33m",
         Tagline: "Everything connected to one person, across both books — and why it matters, or doesn't.",
-        Purpose: "Searches both books — Northvale Life and Caldova Life — for anything connected to the life insured: policies, applications, group cover, claims, advisers and family. Explains why each link matters and when it doesn't, takes total cover on the life from the rules engine, and drafts the exposure note the underwriter shares with a linked case.",
+        Purpose: "Searches both books — Northvale Life and Caldova Life — for anything connected to the life insured: policies, applications, group cover, claims, advisers and family, and records that only look linked. Explains why each link matters and when it doesn't, takes total cover on the life from the rules engine, and drafts the note the underwriter shares with a linked case or team.",
         Responsibilities: new[]
         {
             "Search both books through the Dataverse tools, within the underwriter's security role.",
             "Take total life cover across both insurer entities from the rules engine — never add it up itself.",
-            "Spot coordination issues, such as two requests for more cover at once, without assuming misrepresentation.",
-            "Say plainly what doesn't matter: a closed claim, a restricted relative.",
-            "Draft the exposure note the underwriter shares with the linked case.",
+            "Spot coordination issues — two requests for more cover at once, a claim in progress, the same condition rated in the other book — without assuming misrepresentation.",
+            "Say plainly what doesn't matter: a closed claim, a restricted relative, a same-name record that's someone else.",
+            "Draft the note the underwriter shares with the linked case or team.",
         },
         McpTools: ["dataverse_search", "dataverse_query", "rules_evaluate", "documents_list"]);
 

@@ -1,0 +1,81 @@
+@* What the guardrails checked on an AI result before anyone saw it. *@
+@inherits DeskComponent
+
+<div class="d-guard">
+    @if (Rec is null)
+    {
+        <p class="d-empty">Checked when the agent's result comes in.</p>
+    }
+    else
+    {
+        var c = Rec.Checks ?? DeskGuard.Audit(Rec.Payload);
+        var corrections = Rec.GuardNotes.Where(n => !n.StartsWith("Live run failed", StringComparison.Ordinal)).ToList();
+        <ul class="d-guard-list">
+            <li class="ok">
+                <span class="d-ck ok">✓</span>
+                <div>
+                    <strong>Figures</strong>
+                    <span class="d-sub">@(c.Figures.Count == 0 ? "No dollar figures in the result." : $"{DeskFmt.Plural(c.Figures.Count, "figure")}, each from the rules engine or the records: {string.Join(", ", c.Figures.Take(8))}{(c.Figures.Count > 8 ? "…" : "")}")</span>
+                </div>
+            </li>
+            <li class="ok">
+                <span class="d-ck ok">✓</span>
+                <div>
+                    <strong>Citations</strong>
+                    <span class="d-sub">@(c.Cites.Count == 0 ? "No citations to check." : $"{DeskFmt.Plural(c.Cites.Count, "source")} resolved to a screened page, a record or a rule.")</span>
+                    @if (c.Cites.Count > 0)
+                    {
+                        <div><Cites Items="c.Cites" /></div>
+                    }
+                </div>
+            </li>
+            <li class="ok">
+                <span class="d-ck ok">✓</span>
+                <div>
+                    <strong>Genetic test content</strong>
+                    <span class="d-sub">@(S.Redactions().Count > 0 ? $"{DeskFmt.Plural(S.Redactions().Sum(r => r.Passages), "passage")} withheld from the working copies; no withheld page is cited." : "None found on the case; nothing withheld.")</span>
+                </div>
+            </li>
+            @if (c.Calls.Count > 0)
+            {
+                <li class="ok">
+                    <span class="d-ck ok">✓</span>
+                    <div>
+                        <strong>Planned calls</strong>
+                        <span class="d-sub">Only the item's approved actions, and they run only after a person decides.</span>
+                    </div>
+                </li>
+            }
+            <li class="ok">
+                <span class="d-ck ok">✓</span>
+                <div>
+                    <strong>People decide</strong>
+                    <span class="d-sub">Stored as AI recommendation @Rec.Id (@Rec.Status.ToLowerInvariant()); agents can't decide, share notes or change a policy.</span>
+                </div>
+            </li>
+            <li class="@(corrections.Count == 0 ? "ok" : "warn")">
+                <span class="d-ck @(corrections.Count == 0 ? "ok" : "warn")">@(corrections.Count == 0 ? "✓" : "!")</span>
+                <div>
+                    <strong>Corrections</strong>
+                    @if (corrections.Count == 0)
+                    {
+                        <span class="d-sub">None needed.</span>
+                    }
+                    else
+                    {
+                        <ul class="d-small">
+                            @foreach (var n in corrections)
+                            {
+                                <li>@n</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </li>
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter] public AiRec? Rec { get; set; }
+}

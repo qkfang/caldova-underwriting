@@ -38,12 +38,14 @@ builder.Services.AddSingleton<CaseStateStore>();
 builder.Services.AddSingleton<CaldovaSystems>();
 builder.Services.AddSingleton<WorkbenchService>();
 
-// The underwriting desk (one desk for two books): simulated Dataverse tables,
-// the rules engine, the desk's MCP tools and the agents that show their working.
-builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskState>();
+// The underwriting desk (one desk for two books): each scenario's simulated
+// Dataverse tables, the rules engine, the desk's MCP tools, the agents that
+// show their working and the step-by-step walkthrough.
+builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskHub>();
 builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskTools>();
 builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskAgentRunner>();
 builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskActions>();
+builder.Services.AddSingleton<CaldovaUnderwriting.App.Desk.DeskWalkthrough>();
 
 // MCP server (label caldova-uw-mcp) with the tools the agents call.
 builder.Services.AddMcpServer()
@@ -54,8 +56,8 @@ builder.Services.AddCors();
 
 var app = builder.Build();
 
-// The desk starts on the morning the request arrived, with the agents' offline results in.
-app.Services.GetRequiredService<CaldovaUnderwriting.App.Desk.DeskAgentRunner>().ResetMorning();
+// Every scenario starts on the morning its request arrived, with the agents' offline results in.
+app.Services.GetRequiredService<CaldovaUnderwriting.App.Desk.DeskAgentRunner>().ResetAllMorning();
 
 if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error", createScopeForErrors: true);

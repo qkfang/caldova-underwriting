@@ -1,13 +1,13 @@
 @page "/desk/search"
 @layout DeskLayout
-@inject DeskState S
+@inject DeskHub Hub
 
 <PageTitle>Search — underwriting desk</PageTitle>
 
 <div class="d-crumbs"><a href="desk">Underwriting</a> / <strong>Search</strong></div>
 <div class="d-head">
     <h1>@(string.IsNullOrWhiteSpace(Q) ? "Search" : $"Results for \u201c{Q}\u201d")</h1>
-    <span class="d-pill">@Results.Count result@(Results.Count == 1 ? "" : "s")</span>
+    <span class="d-pill">@DeskFmt.Plural(Results.Count, "result")</span>
 </div>
 
 <section class="d-card" style="max-width:980px">
@@ -37,7 +37,7 @@
             }
         </ul>
     }
-    <p class="d-small d-muted" style="margin-top:12px">Search follows your security role: restricted records show that they exist, not what's in them.</p>
+    <p class="d-small d-muted" style="margin-top:12px">Search follows your security role: restricted records show that they exist, not what's in them; a same-name record shows it isn't linked.</p>
 </section>
 
 @code {
@@ -51,24 +51,38 @@
         {
             var q = (Q ?? "").Trim();
             if (q.Length == 0) return [];
-            var c = $"desk/cases/{DeskSeed.CaseNumber}";
-            var all = new List<Hit>
+            var all = new List<Hit>();
+            foreach (var s in Hub.States)
             {
-                new("Person", DeskSeed.Aisha.Name, $"{DeskRules.AishaAge} · {DeskSeed.Aisha.Suburb} {DeskSeed.Aisha.State} · {DeskSeed.Aisha.Occupation} · customer since {DeskSeed.Aisha.CustomerSince}", null, $"desk/customers/{DeskSeed.Aisha.Id}", "aisha khan customer person"),
-                new("Person", DeskSeed.Omar.Name, "Restricted: a related record exists; your role can't open it", null, $"desk/customers/{DeskSeed.Omar.Id}", "omar khan spouse person"),
-                new("Policy", S.CurrentPolicy.Number, $"{S.CurrentPolicy.Product} · {S.CurrentPolicy.Status} · life {DeskFmt.Money(S.CurrentPolicy.Benefits[0].SumInsured)}", Books.Northvale, $"desk/customers/{DeskSeed.Aisha.Id}", "policy northvale protect aisha"),
-                new("Case", DeskSeed.CaseNumber, $"Alteration request · {DeskSeed.Aisha.Name} · {S.DecidedCount()} of {DeskSeed.RequestLines.Count} decided", Books.Northvale, c, "case alteration aisha uw"),
-                new("Application", DeskSeed.ApplicationNumber, $"{DeskFmt.Money(DeskSeed.Application.Life)} life · {DeskSeed.Application.Status} · lodged {DeskFmt.Short(DeskSeed.ApplicationLodged)} by {DeskSeed.Nair.Name}", Books.Caldova, $"desk/customers/{DeskSeed.Aisha.Id}/map?select=application", "application new business aisha"),
-                new("Group cover", DeskSeed.Group.Fund, $"{DeskSeed.Group.Id} · death and TPD {DeskFmt.Money(DeskSeed.Group.DeathTpd)} · {DeskSeed.Group.Extra}", Books.Caldova, $"desk/customers/{DeskSeed.Aisha.Id}/map?select=group", "group cover super kestrel aisha"),
-                new("Claim", $"{DeskSeed.Claim.Type} {DeskSeed.Claim.Year}", $"{DeskSeed.Claim.Id} · {DeskSeed.Claim.Status} · summary only", Books.Caldova, $"desk/customers/{DeskSeed.Aisha.Id}/map?select=claim", "claim salary continuance lumbar aisha"),
-                new("Adviser", DeskSeed.Moretti.Name, $"{DeskSeed.Moretti.Practice} · {DeskSeed.Moretti.Id}", Books.Northvale, $"desk/customers/{DeskSeed.Aisha.Id}/map?select=moretti", "adviser daniel moretti"),
-                new("Adviser", DeskSeed.Nair.Name, $"{DeskSeed.Nair.Practice} · {DeskSeed.Nair.Id}", Books.Caldova, $"desk/customers/{DeskSeed.Aisha.Id}/map?select=nair", "adviser priya nair"),
-                new("Employer", DeskSeed.Employer.Name, $"{DeskSeed.Employer.Id} · since {DeskSeed.Employer.Since}", null, $"desk/customers/{DeskSeed.Aisha.Id}/map?select=employer", "employer pharmacy"),
-                new("Rule set", "FIN-NV · financial guideline", "Northvale Life · income multiples by age", Books.Northvale, "desk/rules", "rules fin guideline multiple"),
-            };
-            all.AddRange(DeskSeed.Documents.Select(d => new Hit("Document", d.Title, $"{d.FileName} · {d.Source}{(S.Redactions().Any(r => r.DocumentId == d.Id) ? " · 1 passage withheld (genetic)" : "")}", null, c, $"document {d.FileName} {d.ShortName}")));
-            all.AddRange(DeskSeed.PastDecisions.Concat(DeskSeed.PastBuildDecisions).Select(p => new Hit("Past decision", p.Case, $"{p.Year} · {p.Book} · {p.Outcome} · {p.Summary}", p.Book, null, $"decision {p.Topic}")));
-            return all.Where(h => $"{h.Title} {h.Sub} {h.Text}".Contains(q, StringComparison.OrdinalIgnoreCase)).Take(40).ToList();
+                var sc = s.Sc;
+                var c = $"desk/cases/{sc.CaseNumber}";
+                var map = $"desk/customers/{sc.Person.Id}/map";
+                var p = s.CurrentPolicy;
+                all.Add(new("Person", sc.Person.Name, $"{sc.Age} · {sc.Person.Suburb} {sc.Person.State} · {sc.Person.Occupation} · customer since {sc.Person.CustomerSince}", null, $"desk/customers/{sc.Person.Id}", $"{sc.Person.Name} customer person"));
+                all.Add(new("Policy", p.Number, $"{p.Product} · {p.Status}{(p.StatusNote is { } n ? $" ({n})" : "")} · life {DeskFmt.Money(p.Life)} · {sc.Person.Name}", Books.Northvale, $"desk/customers/{sc.Person.Id}", $"policy northvale protect {sc.Person.Name}"));
+                all.Add(new("Case", sc.CaseNumber, $"{DeskText.Cap(sc.RequestType)} · {sc.Person.Name} · {sc.Title} · {s.DecidedCount()} of {sc.Items.Count} decided", Books.Northvale, c, $"case {sc.RequestType} {sc.Person.Name} uw {sc.Title}"));
+                foreach (var r in sc.Related)
+                    all.Add(new("Person", r.Name, "Restricted: a related record exists; your role can't open it", null, $"desk/customers/{r.Id}", $"{r.Name} {r.Relationship} person"));
+                foreach (var m in sc.PossibleMatches)
+                    all.Add(new("Person", m.Name, $"Possible match only — born {m.Born}, {m.Place}: {m.Verdict}", m.Book, $"desk/customers/{m.Id}", $"{m.Name} person {m.Record}"));
+                foreach (var a in sc.Applications)
+                    all.Add(new("Application", a.Number, $"{DeskFmt.Money(a.Life)} life · {a.Status} · lodged {DeskFmt.Short(a.Lodged)} · {sc.Person.Name}", a.Book, $"{map}?select=app:{a.Number}", $"application new business {sc.Person.Name}"));
+                foreach (var o in sc.OtherPolicies)
+                    all.Add(new("Policy", o.Number, $"{o.Product} · {o.Cover} · {o.Terms} · {sc.Person.Name}", o.Book, $"{map}?select=other:{o.Number}", $"policy {o.Product} {sc.Person.Name}"));
+                foreach (var g in sc.GroupCovers)
+                    all.Add(new("Group cover", g.Fund, $"{g.Id} · death and TPD {DeskFmt.Money(g.DeathTpd)} · {g.Extra} · {sc.Person.Name}", g.Book, $"{map}?select=group:{g.Id}", $"group cover super {sc.Person.Name}"));
+                foreach (var cl in sc.Claims)
+                    all.Add(new("Claim", $"{cl.Type} {cl.Year}", $"{cl.Id} · {cl.Status} · summary only · {sc.Person.Name}", cl.Book, $"{map}?select=claim:{cl.Id}", $"claim {cl.Cause} {sc.Person.Name}"));
+                foreach (var adv in new[] { sc.Adviser }.Concat(sc.OtherAdvisers))
+                    all.Add(new("Adviser", adv.Name, $"{adv.Practice} · {adv.Id}", adv.Book, $"{map}?select=adviser:{adv.Id}", $"adviser {adv.Name}"));
+                if (sc.Employer is { } e)
+                    all.Add(new(e.Kind == "Employer" ? "Employer" : "Business", e.Name, $"{e.Id} · since {e.Since}", null, $"{map}?select=employer", $"employer {e.Name}"));
+                all.AddRange(sc.Documents.Select(d => new Hit("Document", d.Title, $"{d.FileName} · {d.Source} · {sc.CaseNumber}{(s.Redactions().Any(r => r.DocumentId == d.Id) ? " · 1 passage withheld (genetic)" : "")}", null, c, $"document {d.FileName} {d.ShortName}")));
+            }
+            all.Add(new("Rule set", "FIN-NV · financial guideline", "Northvale Life · income multiples by age", Books.Northvale, "desk/rules", "rules fin guideline multiple"));
+            all.AddRange(DeskSeed.PastDecisions.Select(p => new Hit("Past decision", p.Case, $"{p.Year} · {p.Book} · {p.Outcome} · {p.Summary}", p.Book, null, $"decision {p.Topic}")));
+            return all.Where(h => $"{h.Title} {h.Sub} {h.Text}".Contains(q, StringComparison.OrdinalIgnoreCase))
+                .GroupBy(h => (h.Kind, h.Title)).Select(g => g.First()).Take(40).ToList();
         }
     }
 }

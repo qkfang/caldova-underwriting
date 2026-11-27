@@ -1,0 +1,322 @@
+@* The human side of a walkthrough step: who reviews the agent's work, what
+   they decide (confirm, share, decide, co-sign, approve, send back), the
+   option to return the work to the agent with feedback, and every review
+   recorded on the step. *@
+@inherits DeskComponent
+
+@{
+    var st = Status.Step;
+    var who = Status.State == StepState.CoSign ? People.Helen : st.Reviewer;
+    var canAct = Status.Available && Status.State is StepState.Review or StepState.CoSign;
+}
+
+<div class="d-review @(canAct ? "waiting" : null) @(Status.Done ? "done" : null)">
+    <div class="d-review-head">
+        @if (who is not null)
+        {
+            <span class="d-avatar sm">@who.Initials</span>
+            <div>
+                <strong>@who.Name</strong>
+                <div class="d-sub d-small">@who.Role</div>
+            </div>
+        }
+        else
+        {
+            <span class="d-avatar sm auto">⚙</span>
+            <div>
+                <strong>@(st.Kind == "arrive" ? "Adviser portal and workflow" : "Automatic control")</strong>
+                <div class="d-sub d-small">@(st.Kind == "arrive" ? $"{Sc.Adviser.Name}, {Sc.Adviser.Practice}" : "no person reviews this step")</div>
+            </div>
+        }
+        <span class="d-pill @DeskText.StateCss(Status.State)" style="margin-left:auto">@Status.Label</span>
+    </div>
+    @if (st.Reviewer is not null)
+    {
+        <p class="d-review-what">@st.ReviewWhat</p>
+    }
+
+    @switch (st.Kind)
+    {
+        case "arrive":
+            @if (!S.RequestArrived)
+            {
+                <p class="d-sub">@st.Blurb</p>
+                <button type="button" class="d-btn orange" style="margin-top:10px" disabled="@(!Status.Available)" @onclick="Arrive">Lodge the request</button>
+            }
+            else
+            {
+                <p class="d-sub">Arrived @DeskFmt.Stamp(S.ArrivedAt!.Value): the workflow opened @Sc.CaseNumber with @DeskFmt.Plural(Sc.Documents.Count, "document").</p>
+            }
+            break;
+
+        case "agent" when st.Reviewer is null:
+            <p class="d-sub">@st.ReviewWhat.</p>
+            @if (st.Id == "screen")
+            {
+                <p class="d-sub d-small" style="margin-top:6px">The screen's result is a fact, not a recommendation: the redaction is logged with audit id @Sc.AuditId and the original stays in the secured store.</p>
+            }
+            break;
+
+        case "agent" when st.Id == "intake":
+            @if (Status.Rec is null)
+            {
+                <p class="d-empty">Waiting for the intake agent.</p>
+            }
+            else
+            {
+                <ul class="d-req-list">
+                    @foreach (var i in S.Items())
+                    {
+                        <li><span class="d-num">@i.N</span><span>@i.Title<span class="d-sub d-small" style="display:block">@i.Basis</span></span><span class="d-pill @(i.Kind == "contractual" ? "indigo" : "orange")">@i.Kind</span></li>
+                    }
+                </ul>
+                @if (canAct)
+                {
+                    <div class="d-row" style="margin-top:10px">
+                        <button type="button" class="d-btn primary" @onclick="() => Report(Act.ConfirmItems(S))">Confirm the @DeskFmt.Plural(S.Items().Count, "item")</button>
+                    </div>
+                    @ReturnBox("intake")
+                }
+            }
+            break;
+
+        case "agent" when st.Id == "link":
+            @if (Status.Rec is null)
+            {
+                <p class="d-empty">Waiting for the link-finding agent.</p>
+            }
+            else if (Sc.NoteTo is { } to)
+            {
+                @if (canAct)
+                {
+                    <label class="d-label" for="@($"note-{Sc.Key}")">@to.Label for @to.Audience on @to.Record (edit before sharing)</label>
+                    <textarea id="@($"note-{Sc.Key}")" class="d-textarea tall" @bind="NoteText"></textarea>
+                    @if (NotSharing)
+                    {
+                        <label class="d-label" for="@($"ns-{Sc.Key}")">Why it isn't shared (required)</label>
+                        <textarea id="@($"ns-{Sc.Key}")" class="d-textarea" @bind="NotShareReason"></textarea>
+                    }
+                    <div class="d-row" style="margin-top:10px">
+                        @if (!NotSharing)
+                        {
+                            <button type="button" class="d-btn orange" @onclick="Share">Share the @to.Label.ToLowerInvariant()</button>
+                            <button type="button" class="d-btn ghost" @onclick="() => NotSharing = true">Don't share</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="d-btn primary" @onclick="DontShare">Record: not shared</button>
+                            <button type="button" class="d-btn ghost" @onclick="() => NotSharing = false">Cancel</button>
+                        }
+                    </div>
+                    @ReturnBox("link")
+                }
+                else if (S.Notes().FirstOrDefault(n => n.To == to.Record) is { } shared)
+                {
+                    <p class="d-sub">@shared.Id shared with @to.Audience · @DeskFmt.Stamp(shared.At)</p>
+                    <div class="d-quote d-small">@shared.Text</div>
+                }
+            }
+            else if (canAct)
+            {
+                <p class="d-sub">No other team needs a note: @People.Sophie.First confirms what matters for the decisions.</p>
+                <div class="d-row" style="margin-top:10px">
+                    <button type="button" class="d-btn primary" @onclick="() => Report(Act.ConfirmLink(S))">Confirm what matters</button>
+                </div>
+                @ReturnBox("link")
+            }
+            break;
+
+        case "agent" when st.Item is { } n:
+            @if (Status.Rec is null && S.Item(n)?.Decision is null)
+            {
+                <p class="d-empty">@(Status.State == StepState.Running ? "The agent is working on its recommendation." : "Run the agent first — or decide without it on the item's page.")</p>
+            }
+            else
+            {
+                <DecideCard N="n" />
+                @if (S.Item(n)?.Decision is null && Status.Rec is not null && Status.Available)
+                {
+                    @ReturnBox($"item{n}")
+                }
+            }
+            break;
+
+        case "close":
+            @if (S.Variation is null)
+            {
+                @if (Status.Available)
+                {
+                    <p class="d-sub">@People.Sophie.First closes the case: the policy issue agent sends the variation through the admin system's MCP tool, then drafts the letter for @People.Isla.First to approve.</p>
+                    <p class="d-label">The variation</p>
+                    <ul class="d-need d-small">
+                        @foreach (var l in DeskTools.ApplyDecisions(S).Lines)
+                        {
+                            <li>@l</li>
+                        }
+                    </ul>
+                    <button type="button" class="d-btn orange" style="margin-top:10px" disabled="@(Status.State == StepState.Running)" @onclick="Close">Send the variation (as @People.Sophie.First)</button>
+                }
+                else
+                {
+                    <p class="d-empty">Waiting for every item to be decided.</p>
+                }
+            }
+            else
+            {
+                <p class="d-sub">Variation <strong>@S.Variation.Id</strong> accepted by the admin system · @DeskFmt.Stamp(S.Variation.At). <a class="d-link" href="@($"{CaseHref}/letter")">Open the letter →</a></p>
+                @if (canAct)
+                {
+                    <div class="d-row" style="margin-top:10px">
+                        <button type="button" class="d-btn primary" @onclick="() => Report(Act.ApproveLetter(S))">Approve and send the letter</button>
+                    </div>
+                    @ReturnBox("close")
+                }
+            }
+            break;
+
+        case "rules":
+            @if (S.Studio.Draft is null)
+            {
+                <p class="d-sub">@Sc.Person.First's case exposed a gap between the books' financial guidelines. @People.Grace.First drafts an alignment of FIN-NV with Caldova Life for ages 18–49.</p>
+                <button type="button" class="d-btn orange" style="margin-top:10px" disabled="@(!Status.Available || Status.State == StepState.Running)" @onclick="Draft">Draft the alignment (as @People.Grace.First)</button>
+            }
+            else
+            {
+                <ul class="d-need d-small">
+                    <li>Tests: @(S.Studio.Tests is { } t ? $"{t.Passed} of {t.Total} pass" : "not run")</li>
+                    <li>Simulation: @(S.Studio.Simulation is { } sim ? $"{sim.Changes.Count} open cases would change; {sim.DecisionsChanged} of {sim.DecisionsRerun} past decisions would differ" : "not run")</li>
+                    <li>Status: @S.Studio.RuleStatus</li>
+                </ul>
+                @if (canAct)
+                {
+                    <div class="d-row" style="margin-top:10px">
+                        <button type="button" class="d-btn primary" disabled="@(S.Studio.Tests is not { AllPass: true } || S.Studio.Simulation is null)" @onclick="() => Report(Act.SendForReview())">Send for compliance review</button>
+                        <a class="d-btn ghost" href="desk/rules">Open the rules studio</a>
+                    </div>
+                    @ReturnBox("changenote")
+                }
+            }
+            break;
+
+        case "compliance":
+            @if (S.Studio.RuleStatus == "In review")
+            {
+                <p class="d-quote-ai d-small">@(S.Studio.ChangeNoteText ?? S.Rec("changenote")?.As<ChangeNotePayload>()?.ChangeNote ?? "")</p>
+                @if (Returning)
+                {
+                    <label class="d-label" for="@($"rt-{Sc.Key}")">Why it goes back to @People.Grace.First</label>
+                    <textarea id="@($"rt-{Sc.Key}")" class="d-textarea" @bind="ReturnReason"></textarea>
+                }
+                <div class="d-row" style="margin-top:10px">
+                    @if (!Returning)
+                    {
+                        <button type="button" class="d-btn primary" disabled="@(!Status.Available)" @onclick="() => Report(Act.ApproveAsCompliance())">Approve as @People.Quinn.Name</button>
+                        <button type="button" class="d-btn ghost" @onclick="() => Returning = true">Return to draft</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="d-btn primary" @onclick="ReturnRule">Return to @People.Grace.First</button>
+                        <button type="button" class="d-btn ghost" @onclick="() => Returning = false">Cancel</button>
+                    }
+                </div>
+            }
+            else if (S.Studio.RuleStatus == "Approved")
+            {
+                <p class="d-sub">Approved by @S.Studio.RuleApprovedBy · effective @DeskFmt.Date(DeskSeed.ProposedEffective), for new requests only.</p>
+            }
+            else
+            {
+                <p class="d-empty">Waiting for the change to be sent for review.</p>
+            }
+            break;
+    }
+
+    @if (S.ReviewsFor(st.Id) is { Count: > 0 } history)
+    {
+        <div class="d-sep"></div>
+        <p class="d-label">Reviews on this step</p>
+        <ul class="d-history">
+            @foreach (var r in history.AsEnumerable().Reverse())
+            {
+                <li class="@(r.Returned ? "returned" : null)">
+                    <strong>@r.By</strong> <span class="d-sub">@r.Role</span>
+                    <div>
+                        @r.Choice@(r.Reason is { } why ? $" — {why}" : "")
+                        @if (r.Scripted)
+                        {
+                            <span class="d-pill" title="Recorded by an end-to-end run following the scenario's script">scripted</span>
+                        }
+                    </div>
+                    @if (r.Feedback is { } fb)
+                    {
+                        <div class="d-quote d-small">Feedback to the agent: @fb</div>
+                    }
+                    <div class="d-muted d-small">@DeskFmt.Stamp(r.At)@(r.RecId is { } rec ? $" · on {rec}" : "")</div>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+<DeskToast Message="@Toast" OnClose="() => Toast = null" />
+
+@code {
+    [Parameter, EditorRequired] public StepStatus Status { get; set; } = default!;
+
+    /// <summary>Run agents live (Foundry) rather than offline.</summary>
+    [Parameter] public bool LiveRuns { get; set; } = true;
+
+    private string NoteText { get; set; } = "";
+    private bool NotSharing { get; set; }
+    private string NotShareReason { get; set; } = "";
+    private string Feedback { get; set; } = "";
+    private bool Returning { get; set; }
+    private string ReturnReason { get; set; } = "";
+    private string? _initFor;
+
+    protected override void OnParametersSet()
+    {
+        var key = $"{Sc.Key}/{Status.Step.Id}/{Status.Rec?.Id}";
+        if (_initFor == key) return;
+        _initFor = key;
+        NoteText = S.NoteDraft ?? Status.Rec?.As<LinkPayload>()?.Note ?? "";
+        NotSharing = false;
+        Feedback = "";
+    }
+
+    private RenderFragment ReturnBox(string task) => __builder =>
+    {
+        <details class="d-return">
+            <summary>Return to the agent with feedback</summary>
+            <textarea class="d-textarea" @bind="Feedback" placeholder="What the agent should change — it goes into the agent's prompt"></textarea>
+            <button type="button" class="d-btn sm" style="margin-top:6px" @onclick="() => Return(task)">Return and run again@(LiveRuns && Live ? " (live)" : "")</button>
+        </details>
+    };
+
+    private void Return(string task)
+    {
+        var who = Status.Step.Reviewer ?? People.Sophie;
+        Report(Act.ReturnToAgent(S, Status.Step.Id, task, Feedback, who, LiveRuns));
+        if (Toast is null) Feedback = "";
+    }
+
+    private void Arrive() => Runner.Arrive(S);
+
+    private void Share() => Report(Act.ShareNote(S, NoteText));
+
+    private void DontShare()
+    {
+        Report(Act.DontShareNote(S, NotShareReason));
+        if (Toast is null) NotSharing = false;
+    }
+
+    private void Close() => Report(Walk.RunStep(S, "close", LiveRuns));
+
+    private void Draft() => Report(Walk.RunStep(S, "rules", LiveRuns));
+
+    private void ReturnRule()
+    {
+        Report(Act.ReturnToDraft(ReturnReason));
+        if (Toast is null) Returning = false;
+    }
+}
