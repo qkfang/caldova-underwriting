@@ -39,8 +39,8 @@ else
                 <details class="d-menu right">
                     <summary class="d-btn ghost" title="Case administration" aria-label="Case administration">⋯</summary>
                     <div class="d-menu-body">
-                        <button type="button" class="d-btn sm ghost" disabled="@AgentsWorking" @onclick="() => Reset(DeskStart.Fresh)">Reprocess from receipt</button>
-                        <p class="d-muted d-small">Takes the case back to the request being received: every agent runs again, and every review is done again.</p>
+                        <button type="button" class="d-btn sm ghost" disabled="@AgentsWorking" @onclick="() => Reset(DeskStart.Fresh)"                        >Reset request</button>
+                                                <p class="d-muted d-small">Takes the case back to the request just received, as if it were brand new: every agent runs again and every review is done again.</p>
                         <button type="button" class="d-btn sm ghost" disabled="@AgentsWorking" @onclick="() => Reset(DeskStart.Morning)">Restore the start-of-day state</button>
                         <p class="d-muted d-small">Back where the case stood this morning, before today's reviews and runs.</p>
                     </div>

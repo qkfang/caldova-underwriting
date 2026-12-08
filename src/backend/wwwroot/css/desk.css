@@ -719,6 +719,7 @@
 .d-queue .d-pill .d-spin { width: 11px; height: 11px; border-color: rgba(15, 118, 110, 0.25); border-top-color: #0f766e; }
 .d-queue-progress { width: 140px; }
 .d-queue-progress .d-progress { margin: 2px 0 4px; }
+.d-queue-admin { width: 44px; text-align: right; }
 .d-row-link { cursor: pointer; }
 .d-row-link:hover td { background: #f8f7fd; }
 .d-cust { display: flex; gap: 10px; align-items: center; }

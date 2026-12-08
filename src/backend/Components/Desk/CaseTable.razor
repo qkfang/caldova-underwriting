@@ -15,6 +15,7 @@
             <th>Status</th>
             <th>Next</th>
             <th class="d-queue-progress">Progress</th>
+            <th class="d-queue-admin" aria-label="Case administration"></th>
         </tr>
     </thead>
     <tbody>
@@ -75,6 +76,17 @@
                     <div class="d-progress"><span style="width:@(done * 100 / total)%"></span></div>
                     <div class="d-muted d-small">@done of @total steps</div>
                 </td>
+                <td class="d-queue-admin" @onclick:stopPropagation="true">
+                    <details class="d-menu right" @key="(sc.Key, MenuTokens.GetValueOrDefault(sc.Key))">
+                        <summary class="d-btn ghost" title="Case administration" aria-label="Case administration for @sc.CaseNumber">⋯</summary>
+                        <div class="d-menu-body">
+                            <button type="button" class="d-btn sm ghost" disabled="@s.AnyActiveRuns()" @onclick="() => ResetAsync(s, DeskStart.Fresh)">Reset request</button>
+                            <p class="d-muted d-small">Takes the case back to the request just received, as if it were brand new: every agent runs again and every review is done again.</p>
+                            <button type="button" class="d-btn sm ghost" disabled="@s.AnyActiveRuns()" @onclick="() => ResetAsync(s, DeskStart.Morning)">Restore the start-of-day state</button>
+                            <p class="d-muted d-small">Back where the case stood this morning, before today's reviews and runs.</p>
+                        </div>
+                    </details>
+                </td>
             </tr>
         }
     </tbody>
@@ -89,4 +101,13 @@
     protected override bool WatchAll => true;
 
     private static string RunHrefFor(DeskScenario sc) => $"desk/run/{sc.Key}";
+
+    // Bumping a case's token re-creates its menu, which closes it after a reset.
+    private Dictionary<string, int> MenuTokens { get; } = [];
+
+    private async Task ResetAsync(DeskState s, DeskStart start)
+    {
+        await Walk.ResetAsync(s, start);
+        MenuTokens[s.Sc.Key] = MenuTokens.GetValueOrDefault(s.Sc.Key) + 1;
+    }
 }

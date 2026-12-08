@@ -38,7 +38,7 @@
 
 Ten to fifteen minutes on `/desk` (details in [desk.md](desk.md)). The home page shows the desk's agents and the day's queue; **Cases** lists all ten cases with their status — at the start of the day the older ones are further along (Rohan's is closed, Ella's waits for Helen's co-signature). Two ways to show it:
 
-**A. Step through a case (the agents and people at work).** In **Cases**, search for **Geelong** and open **Liam O'Connor**. In the case workflow (`/desk/run/liam-oconnor`) choose **⋯ → Reprocess from receipt**, so every agent runs again (on Foundry when it's configured).
+**A. Step through a case (the agents and people at work).** In **Cases**, search for **Geelong** and open **Liam O'Connor**. In the case workflow (`/desk/run/liam-oconnor`) choose **⋯ → Reset request**, so every agent runs again (on Foundry when it's configured).
 
 1. **Request arrives** — click **Lodge the request**. **Genetic screen** — click **▶ Run Genetic Screen Agent**: the session's timeline shows each MCP call (`documents.list`, `screen.genetic(…)`) as it happens and the output streams in. Point at the tabs: **Result**, **Prompt** (exactly what the agent was sent), **Raw output**, **Instructions**, and the **Guardrails** card.
 2. **Intake** — Nadia's agent splits the request into decision items; in the **human review** panel, Nadia confirms them. Try **Return to the agent with feedback** once: the agent runs again with the feedback in its prompt, and both runs stay in the audit.

@@ -21,7 +21,7 @@ The desk is laid out like the team's day-to-day application: the rail on the lef
 
 ## Ten cases
 
-When the app starts, the queue stands as it would on a working desk: the requests arrived between Tue 24 and Fri 27 Nov 2026, the older ones are further along, one case is closed and one is waiting for Helen's co-signature. Restarting the app, or **⋯ → Restore every case to the start of day** on the case list, puts every case back there. On a case, **⋯ → Reprocess from receipt** takes it back to before the request arrived, so every agent runs again and every review is done again; **⋯ → Restore the start-of-day state** puts that case back where it stood this morning.
+When the app starts, the queue stands as it would on a working desk: the requests arrived between Tue 24 and Fri 27 Nov 2026, the older ones are further along, one case is closed and one is waiting for Helen's co-signature. Restarting the app, or **⋯ → Restore every case to the start of day** on the case list, puts every case back there. On a case (in the case list or its workflow), **⋯ → Reset request** takes it back to before the request arrived, so it looks brand new, every agent runs again and every review is done again; **⋯ → Restore the start-of-day state** puts that case back where it stood this morning.
 
 | Case | Customer | The request | What it shows | Decisions | Start of the day |
 |---|---|---|---|---|---|
@@ -67,7 +67,7 @@ The header shows the customer, the request, the case's status and links to the c
 |---|---|
 | **▶ Run next step** | Runs the next step's agent (or lodges the request), or points to the review that's waiting |
 | **⏩ Run all steps** | Runs every step in order. **Stop at each review** pauses at each review for the person to act on screen; **Complete reviews automatically** records each review as the case's plan has it (marked *auto*) |
-| **⋯ → Reprocess from receipt** | Back to before the request arrived: every agent runs again and every review is done again |
+| **⋯ → Reset request** | Back to before the request arrived, so it looks brand new: every agent runs again and every review is done again |
 | **⋯ → Restore the start-of-day state** | Back where the case stood this morning |
 
 Agents run on Microsoft Foundry when it's configured, and offline — from the same records and rules engine — when it isn't (or with `UW_FORCE_OFFLINE=true`); each session says which.
