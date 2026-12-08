@@ -90,7 +90,7 @@
                         {
                             <p class="d-label" style="margin-top:8px">@(rec.Mode == "live" ? "Foundry response items" : "Rules engine run")</p>
                             <div>
-                                @foreach (var it in items)
+                                @foreach (var it in items.DistinctBy(i => (i.Type, i.Label)))
                                 {
                                     <span class="d-chip @it.Type" style="margin:0 4px 4px 0">@it.Label</span>
                                 }
