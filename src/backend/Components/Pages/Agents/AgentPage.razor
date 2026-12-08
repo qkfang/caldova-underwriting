@@ -3,12 +3,12 @@
 
 @if (Profile is null)
 {
-    <PageTitle>Agent not found — Caldova Life</PageTitle>
+    <PageTitle>Agent not found — Underwriting Agents</PageTitle>
     <section class="panel"><h1>Agent not found</h1><p><a href="/">Back to the underwriting console</a></p></section>
 }
 else
 {
-    <PageTitle>@Profile.Name — Underwriting Team in a Day</PageTitle>
+    <PageTitle>@Profile.Name — Underwriting Agents</PageTitle>
 
     <div class="agent-header" style="--accent: @Profile.Accent">
         <a class="back-link" href="/"><span aria-hidden="true">←</span> Back to the underwriting console</a>

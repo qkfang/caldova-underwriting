@@ -102,7 +102,7 @@
     background: #fff; border-bottom: 1px solid var(--d-line);
     display: flex; align-items: center; gap: 18px; padding: 0 26px;
 }
-.d-wordmark { font-weight: 700; font-size: 1.6rem; letter-spacing: -0.035em; color: var(--d-rail) !important; }
+.d-wordmark { font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; white-space: nowrap; color: var(--d-rail) !important; }
 .d-app-pill { background: var(--d-primary-soft); color: var(--d-primary-ink); font-weight: 600; font-size: 0.86rem; padding: 4px 12px; border-radius: 999px; }
 .d-search { flex: 0 1 430px; margin-left: 22px; }
 .d-search input {

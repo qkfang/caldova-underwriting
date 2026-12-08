@@ -3,7 +3,7 @@
 @rendermode InteractiveServer
 @inherits DeskComponent
 
-<PageTitle>Customers — underwriting desk</PageTitle>
+<PageTitle>Customers — Underwriting Agents</PageTitle>
 
 @{
     var rows = Hub.States.Where(Matches).OrderBy(s => s.Sc.Person.Name.Split(' ')[^1]).ToList();

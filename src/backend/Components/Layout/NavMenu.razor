@@ -1,11 +1,10 @@
-@* Site header: the Caldova Life wordmark, primary navigation (agents and
-   Cases dropdowns use native <details>; js/site-nav.js closes them) and the
-   call-to-action pills. *@
+@* Site header: the Underwriting Agents wordmark and primary navigation
+   (agents and Cases dropdowns use native <details>; js/site-nav.js closes them). *@
 @implements IDisposable
 @inject NavigationManager Nav
 
 <div class="site-container header-inner">
-    <a class="brand" href="" aria-label="Caldova Life — underwriting console home">
+    <a class="brand" href="" aria-label="Underwriting Agents — home">
         <svg class="brand-mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
             <rect width="40" height="40" rx="10" fill="#0f2a44" />
             <path d="M27.5 13.2A9.2 9.2 0 1 0 27.5 26.8" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" />
@@ -13,8 +12,7 @@
             <rect x="9" y="31.2" width="22" height="1.6" rx="0.8" fill="#14b8a6" />
         </svg>
         <span class="brand-text">
-            <span class="brand-name">Caldova Life</span>
-            <span class="brand-sub">Underwriting Team in a Day</span>
+            <span class="brand-name">Underwriting Agents</span>
         </span>
     </a>
 
@@ -22,7 +20,7 @@
 
     <div class="nav-panel">
         <nav class="primary-nav" aria-label="Main">
-            <NavLink class="pnav-link" href="" Match="NavLinkMatch.All">Agent console</NavLink>
+            <NavLink class="pnav-link" href="" Match="NavLinkMatch.All">Home</NavLink>
             <NavLink class="pnav-link" href="workbench">Workbench</NavLink>
             <NavLink class="pnav-link" href="desk">Underwriting desk</NavLink>
 
@@ -87,11 +85,6 @@
 
             <NavLink class="pnav-link" href="architecture">Architecture</NavLink>
         </nav>
-
-        <div class="header-actions">
-            <a class="cta cta-outline" href="agents/team-leader">🧭 Team Leader</a>
-            <a class="cta cta-solid" href="workbench">Open the workbench</a>
-        </div>
     </div>
 </div>
 

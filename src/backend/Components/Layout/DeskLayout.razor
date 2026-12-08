@@ -1,5 +1,5 @@
 @* The underwriting desk's shell: a navy rail on the left and a top bar with
-   the wordmark, the app (Underwriting or Rules Studio), search, the case on
+   the wordmark, the app (Desk or Rules studio), search, the case on
    screen, where the records live (Dataverse) and the signed-in person. *@
 @inherits LayoutComponentBase
 @inject NavigationManager Nav
@@ -8,7 +8,7 @@
 <div class="desk">
     <aside class="d-rail" aria-label="Underwriting desk">
         <div class="d-rail-inner">
-            <a class="d-logo" href="desk" title="Caldova Group — underwriting desk">c</a>
+            <a class="d-logo" href="desk" title="Underwriting Agents — desk">U</a>
             <nav class="d-rail-nav">
                 @foreach (var (key, href, icon, label) in Rail)
                 {
@@ -18,17 +18,17 @@
                     </a>
                 }
             </nav>
-            <a class="d-rail-item" href="" aria-label="Back to the underwriting console">
+            <a class="d-rail-item" href=""             aria-label="Back to home">
                 <DeskIcon Name="back" />
-                <span class="d-rail-tip">Back to the underwriting console</span>
+                            <span class="d-rail-tip">Back to home</span>
             </a>
         </div>
     </aside>
 
     <div class="d-main">
         <header class="d-top">
-            <a class="d-wordmark" href="desk">caldova</a>
-            <span class="d-app-pill">@(IsRules ? "Rules Studio" : "Underwriting")</span>
+            <a class="d-wordmark"             href="desk">Underwriting Agents</a>
+                        <span class="d-app-pill">@(IsRules ? "Rules studio" : "Desk")</span>
             <form class="d-search" action="desk/search" method="get" role="search">
                 <input type="search" name="q" placeholder="Search customers, policies, cases, claims..." aria-label="Search customers, policies, cases and claims" />
             </form>

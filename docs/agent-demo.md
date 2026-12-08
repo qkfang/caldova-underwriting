@@ -4,7 +4,7 @@
 
 ## Before you start
 
-- Open the **Agent console** (`/`) and the **Underwriting Workbench** (`/workbench`) in two tabs, and the Foundry portal (project `aif-caldovauw-project` → Agents) in a third.
+- Open the **Home** page (`/`) and the **Underwriting Workbench** (`/workbench`) in two tabs, and the Foundry portal (project `aif-caldovauw-project` → Agents) in a third.
 - The workbench header shows the mode: **Live — Microsoft Foundry · gpt-5.5** with **MCP tools connected** on the deployed app. Locally without a tunnel it shows "MCP not connected — system results in prompts". If Foundry can't be reached, a run switches to **offline** and still completes.
 - A live referred case takes a few minutes (each agent step streams); the offline replay takes about 15 seconds. Tick **Replay offline** for a fast run.
 
